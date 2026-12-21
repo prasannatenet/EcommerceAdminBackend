@@ -1,0 +1,17 @@
+.profit-margin-chart {
+  height: 300px;
+}
+
+.profit-margin-chart > svg {
+  height: 250px;
+}
+
+@media (min-width: 1024px) {
+  .profit-margin-chart {
+    height: 525px;
+  }
+
+  .profit-margin-chart > svg {
+    height: 500px;
+  }
+}
