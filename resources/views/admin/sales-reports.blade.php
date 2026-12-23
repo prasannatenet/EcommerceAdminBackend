@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
-  <title>Sales Reports | Sellzy Admin</title>
+  <title>Sales Reports | <x-admin.shop-name /></title>
   <meta name="description" content="Sales reports and analytics.">
 </head>
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">

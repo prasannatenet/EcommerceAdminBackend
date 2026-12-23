@@ -1,1490 +1,370 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ file_exists(public_path('css/styles.css')) ? filemtime(public_path('css/styles.css')) : time() }}">
-  <title>Return &amp; Refund | Sellzy Admin</title>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ file_exists(public_path('css/styles.css')) ? filemtime(public_path('css/styles.css')) : time() }}">
+    <title>Return &amp; Refund | <x-admin.shop-name /></title>
 </head>
+
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
-  <div class="xl:flex min-h-screen">
-    <x-admin.sidebar active="orders.return-and-refund" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
-      <x-admin.header /><main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
-          <div>
-            <div class="bg-white rounded-2xl w-full">
-              <div class="p-4 pb-4 sm:p-6 sm:pb-4">
-                <div class="flex justify-between gap-4 mb-4 sm:mb-6">
-                  <h2
-                    class="text-lg sm:text-xl font-bold text-light-primary-text"
-                  >
-                    Return &amp; Refund
-                  </h2>
-                  <button
-                    class="rounded-full inline-flex items-center justify-center cursor-pointer font-bold transition-colors focus:outline-none disabled:cursor-not-allowed bg-primary text-white hover:bg-primary-dark disabled:bg-[rgba(145,158,171,0.24)] disabled:text-[rgba(145,158,171,0.80)] disabled:opacity-100 px-4 py-1 h-9 text-sm leading-6"
-                  >
-                    Export
-                  </button>
+    <div class="xl:flex min-h-screen">
+        <x-admin.sidebar active="orders.return-and-refund" />
+        <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+            <x-admin.header />
+            <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
+                <div class="space-y-5">
+                    <section class="rounded-2xl bg-white p-4 sm:p-6">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-primary">Order management</p>
+                            <h1 class="mt-1 text-xl font-bold text-light-primary-text">Returns &amp; Refunds</h1>
+                            <p class="mt-1 text-sm text-light-secondary-text">Issue Razorpay refunds, credit Gehna Coins, record a manual bank / UPI transfer, or send a refund through an enabled payout provider.</p>
+                        </div>
+                    </section>
+
+                    @if (session('success'))
+                        <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800" role="status">{{ session('success') }}</div>
+                    @endif
+                    @if (session('warning'))
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">{{ session('warning') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{{ session('error') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                            <p class="font-semibold">Please review the refund details.</p>
+                            <ul class="mt-2 list-inside list-disc">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <section class="grid gap-4 sm:grid-cols-3" style="padding: 10px">
+                        <div class="rounded-2xl bg-white p-5">
+                            <p class="text-sm font-medium text-light-secondary-text">Paid orders</p>
+                            <p class="mt-2 text-2xl font-bold text-light-primary-text">{{ number_format($summary['paid_orders']) }}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white p-5">
+                            <p class="text-sm font-medium text-light-secondary-text">Processed refunds</p>
+                            <p class="mt-2 text-2xl font-bold text-primary">₹{{ number_format((float) $summary['refunded_total'], 2) }}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white p-5">
+                            <p class="text-sm font-medium text-light-secondary-text">Awaiting completion</p>
+                            <p class="mt-2 text-2xl font-bold text-amber-600">{{ number_format($summary['awaiting_count']) }}</p>
+                        </div>
+                    </section>
+
+                    <section class="overflow-hidden rounded-2xl bg-white">
+                        <form method="GET" action="{{ route('admin.orders.return-and-refund') }}" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-6">
+                            <input type="search" name="q" value="{{ $search }}" placeholder="Search order, customer or email" aria-label="Search refunds"
+                                class="h-10 w-full rounded-full border border-gray-300 bg-gray-50 px-4 text-sm text-light-primary-text focus:border-primary focus:outline-none sm:max-w-sm">
+                            <select name="status" aria-label="Filter by refund status" class="h-10 rounded-full border border-gray-300 bg-gray-50 px-4 text-sm text-light-primary-text">
+                                <option value="">All refund statuses</option>
+                                @foreach (['none' => 'No refund', 'pending' => 'Pending', 'partially_refunded' => 'Partially refunded', 'refunded' => 'Fully refunded'] as $value => $label)
+                                    <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <button class="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white">Apply</button>
+                            @if ($search || $status)
+                                <a href="{{ route('admin.orders.return-and-refund') }}" class="text-sm text-light-secondary-text">Clear</a>
+                            @endif
+                        </form>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[1200px] text-left text-sm">
+                                <thead class="border-y border-gray-200 bg-gray-100 text-light-primary-text">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Order</th>
+                                        <th class="px-4 py-3 font-semibold">Customer</th>
+                                        <th class="px-4 py-3 font-semibold">Payment</th>
+                                        <th class="px-4 py-3 font-semibold">Order total</th>
+                                        <th class="px-4 py-3 font-semibold">Refunded</th>
+                                        <th class="px-4 py-3 font-semibold">Remaining</th>
+                                        <th class="px-4 py-3 font-semibold">Status</th>
+                                        <th class="px-4 py-3 text-right font-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    @forelse ($orders as $order)
+                                        @php
+                                            $statusClasses = [
+                                                'none' => 'bg-gray-100 text-gray-700',
+                                                'pending' => 'bg-amber-100 text-amber-800',
+                                                'partially_refunded' => 'bg-blue-100 text-blue-800',
+                                                'refunded' => 'bg-green-100 text-green-800',
+                                            ];
+                                        @endphp
+                                        <tr class="align-top hover:bg-gray-50/60">
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                <a href="{{ route('admin.orders.show', $order->id) }}" class="font-semibold text-primary hover:underline">#{{ $order->id }}</a>
+                                                <p class="mt-1 text-xs text-light-secondary-text">{{ $order->created_at->format('d M Y, h:i A') }}</p>
+                                            </td>
+                                            <td class="px-4 py-4">
+                                                <p class="font-semibold text-light-primary-text">{{ $order->customer_name }}</p>
+                                                <p class="mt-1 text-xs text-light-secondary-text">{{ $order->customer_email }}</p>
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                <p class="font-medium text-light-primary-text">{{ $order->paymentProvider->name }}</p>
+                                                @if ($order->gateway_payment_id)
+                                                    <p class="mt-1 max-w-36 truncate text-xs text-light-secondary-text" title="{{ $order->gateway_payment_id }}">{{ $order->gateway_payment_id }}</p>
+                                                @endif
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-4 font-medium">₹{{ number_format((float) $order->total, 2) }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4 font-medium">₹{{ number_format((float) $order->refunded_total, 2) }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4 font-semibold text-light-primary-text">₹{{ number_format($order->remaining_refundable, 2) }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $statusClasses[$order->refund_status] ?? $statusClasses['none'] }}">
+                                                    {{ str($order->refund_status)->replace('_', ' ')->title() }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-4 text-right">
+                                                @if ($order->remaining_refundable > 0)
+                                                    <details class="inline-block text-left">
+                                                        <summary class="cursor-pointer rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white">Create refund</summary>
+                                                        <form method="POST" action="{{ route('admin.orders.refunds.store', $order) }}" class="mt-3 w-72 space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
+                                                            @csrf
+                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                Refund method
+                                                                <select name="method" data-refund-method required class="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm">
+                                                                    @if ($order->can_razorpay_refund)
+                                                                        <option value="razorpay">Razorpay (automatic)</option>
+                                                                    @endif
+                                                                    <option value="gehna_coins">Gehna Coins (credited immediately)</option>
+                                                                    <option value="bank_transfer">Bank / UPI (manual)</option>
+                                                                    @if ($order->payout_providers->isNotEmpty())
+                                                                        <option value="provider_payout">Payout through provider (automatic)</option>
+                                                                    @endif
+                                                                </select>
+                                                            </label>
+                                                            @if ($order->payout_providers->isNotEmpty())
+                                                                <div data-payout-fields class="hidden space-y-3">
+                                                                    <label class="block text-xs font-semibold text-light-primary-text">
+                                                                        Payout provider
+                                                                        <select name="payout_provider_id" data-payout-provider class="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm">
+                                                                            @foreach ($order->payout_providers as $payoutProvider)
+                                                                                <option value="{{ $payoutProvider->id }}" data-provider-slug="{{ $payoutProvider->slug }}" @selected((string) old('payout_provider_id') === (string) $payoutProvider->id || (! old('payout_provider_id') && $loop->first))>{{ $payoutProvider->name }}</option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </label>
+                                                                    <div data-bank-or-vpa-fields class="hidden space-y-3">
+                                                                        <label class="block text-xs font-semibold text-light-primary-text">
+                                                                            Destination
+                                                                            <select name="payout_destination_type" data-destination-type class="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm">
+                                                                                <option value="bank_account" @selected(old('payout_destination_type') === 'bank_account')>Bank account</option>
+                                                                                <option value="vpa" @selected(old('payout_destination_type') === 'vpa')>UPI ID</option>
+                                                                            </select>
+                                                                        </label>
+                                                                        <label class="block text-xs font-semibold text-light-primary-text">
+                                                                            Beneficiary name
+                                                                            <input type="text" name="beneficiary_name" value="{{ old('beneficiary_name') }}" maxlength="100" autocomplete="off" data-beneficiary-name class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                                                        </label>
+                                                                        <div data-bank-fields class="space-y-3">
+                                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                                Bank account number
+                                                                                <input type="text" name="account_number" value="{{ old('account_number') }}" maxlength="18" autocomplete="off" data-account-number class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                                                            </label>
+                                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                                IFSC
+                                                                                <input type="text" name="ifsc" value="{{ old('ifsc') }}" maxlength="11" autocomplete="off" data-ifsc class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm uppercase">
+                                                                            </label>
+                                                                        </div>
+                                                                        <div data-vpa-fields class="hidden">
+                                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                                UPI ID
+                                                                                <input type="text" name="vpa" value="{{ old('vpa') }}" maxlength="255" autocomplete="off" data-vpa class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                                                            </label>
+                                                                        </div>
+                                                                        <p class="text-xs text-light-secondary-text">Destination details are encrypted at rest and removed after the payout is confirmed.</p>
+                                                                    </div>
+                                                                    <p data-stripe-payout-note class="hidden rounded-lg bg-blue-50 p-3 text-xs text-blue-800">This sends funds to the customer's Stripe Connect account and then pays out to its linked external account. No bank details are collected here.</p>
+                                                                </div>
+                                                            @endif
+                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                Amount (₹)
+                                                                <input type="number" name="amount" min="0.01" max="{{ number_format($order->remaining_refundable, 2, '.', '') }}" step="0.01" required value="{{ old('amount') }}"
+                                                                    class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                                            </label>
+                                                            <p class="text-xs text-light-secondary-text">50 Gehna Coins = ₹1. Coin refunds must be in ₹0.02 increments. Razorpay refunds start at ₹1.</p>
+                                                            <label class="block text-xs font-semibold text-light-primary-text">
+                                                                Refund reason
+                                                                <textarea name="reason" maxlength="1000" required rows="2" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">{{ old('reason') }}</textarea>
+                                                            </label>
+                                                            <button class="w-full rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark">Submit refund</button>
+                                                        </form>
+                                                    </details>
+                                                @endif
+
+                                                @if ($order->refunds->isNotEmpty())
+                                                    <details class="mt-3 text-left">
+                                                        <summary class="cursor-pointer text-xs font-semibold text-light-secondary-text">{{ $order->refunds->count() }} refund record(s)</summary>
+                                                        <div class="mt-2 min-w-72 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                                                            @foreach ($order->refunds as $refund)
+                                                                @php
+                                                                    $methodLabel = match ($refund->method) {
+                                                                        'gehna_coins' => 'Gehna Coins',
+                                                                        'bank_transfer' => 'Bank / UPI',
+                                                                        'provider_payout' => ($refund->payoutProvider?->name ?? 'Provider').' payout',
+                                                                        default => 'Razorpay',
+                                                                    };
+                                                                    $refundStatusClasses = [
+                                                                        'processing' => 'text-amber-700',
+                                                                        'pending' => 'text-amber-700',
+                                                                        'processed' => 'text-green-700',
+                                                                        'failed' => 'text-red-700',
+                                                                        'reversed' => 'text-red-700',
+                                                                    ];
+                                                                @endphp
+                                                                <div class="border-b border-gray-200 pb-3 last:border-0 last:pb-0">
+                                                                    <div class="flex items-center justify-between gap-3">
+                                                                        <span class="font-semibold">₹{{ number_format((float) $refund->amount, 2) }} · {{ $methodLabel }}</span>
+                                                                        <span class="text-xs font-semibold {{ $refundStatusClasses[$refund->status] ?? 'text-gray-600' }}">{{ str($refund->status)->title() }}</span>
+                                                                    </div>
+                                                                    <p class="mt-1 break-all text-xs text-light-secondary-text">{{ $refund->reason }}</p>
+                                                                    @if ($refund->gateway_refund_id)
+                                                                        <p class="mt-1 break-all text-xs text-light-secondary-text">Gateway refund: {{ $refund->gateway_refund_id }}</p>
+                                                                    @endif
+                                                                    @if ($refund->method === 'provider_payout')
+                                                                        <p class="mt-1 text-xs text-light-secondary-text">Payout provider: {{ $refund->payoutProvider?->name ?? 'Provider removed' }}</p>
+                                                                        @if ($refund->gateway_payout_id)
+                                                                            <p class="mt-1 break-all text-xs text-light-secondary-text">Payout ID: {{ $refund->gateway_payout_id }}</p>
+                                                                        @endif
+                                                                        @if ($refund->gateway_transfer_id)
+                                                                            <p class="mt-1 break-all text-xs text-light-secondary-text">Stripe transfer: {{ $refund->gateway_transfer_id }}</p>
+                                                                        @endif
+                                                                    @endif
+                                                                    @if ($refund->method === 'gehna_coins' && $refund->coins_credited)
+                                                                        <p class="mt-1 text-xs text-primary">{{ number_format($refund->coins_credited) }} coins credited</p>
+                                                                    @endif
+                                                                    @if ($refund->method === 'bank_transfer' && $refund->status === 'pending')
+                                                                        <form method="POST" action="{{ route('admin.refunds.complete', $refund) }}" class="mt-2">
+                                                                            @csrf
+                                                                            @method('PATCH')
+                                                                            <button class="rounded-full border border-primary px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5">Mark transfer complete</button>
+                                                                        </form>
+                                                                    @elseif ($refund->method === 'razorpay' && $refund->status === 'processing')
+                                                                        <form method="POST" action="{{ route('admin.refunds.retry', $refund) }}" class="mt-2">
+                                                                            @csrf
+                                                                            <button class="rounded-full border border-amber-500 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">Retry same Razorpay request</button>
+                                                                        </form>
+                                                                    @elseif ($refund->method === 'provider_payout' && in_array($refund->status, ['processing', 'failed', 'reversed'], true))
+                                                                        <form method="POST" action="{{ route('admin.refunds.retry', $refund) }}" class="mt-2">
+                                                                            @csrf
+                                                                            @if (in_array($refund->status, ['failed', 'reversed'], true) && $refund->payoutProvider?->slug !== 'stripe')
+                                                                                <details class="mb-2 text-left">
+                                                                                    <summary class="cursor-pointer text-xs font-semibold text-light-secondary-text">Update payout destination (optional)</summary>
+                                                                                    <div class="mt-2 space-y-2 rounded-lg bg-white p-2">
+                                                                                        <select name="payout_destination_type" class="h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs">
+                                                                                            <option value="">Keep saved destination</option>
+                                                                                            <option value="bank_account">Bank account</option>
+                                                                                            <option value="vpa">UPI ID</option>
+                                                                                        </select>
+                                                                                        <input type="text" name="beneficiary_name" maxlength="100" placeholder="Beneficiary name" autocomplete="off" class="h-9 w-full rounded-lg border border-gray-300 px-2 text-xs">
+                                                                                        <input type="text" name="account_number" maxlength="18" placeholder="Bank account number" autocomplete="off" class="h-9 w-full rounded-lg border border-gray-300 px-2 text-xs">
+                                                                                        <input type="text" name="ifsc" maxlength="11" placeholder="IFSC" autocomplete="off" class="h-9 w-full rounded-lg border border-gray-300 px-2 text-xs uppercase">
+                                                                                        <input type="text" name="vpa" maxlength="255" placeholder="UPI ID" autocomplete="off" class="h-9 w-full rounded-lg border border-gray-300 px-2 text-xs">
+                                                                                    </div>
+                                                                                </details>
+                                                                            @endif
+                                                                            <button class="rounded-full border border-amber-500 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">Retry / check provider payout</button>
+                                                                        </form>
+                                                                    @endif
+                                                                    @if ($refund->status === 'processed' && ! $refund->credit_note_sent_at)
+                                                                        <form method="POST" action="{{ route('admin.refunds.credit-note', $refund) }}" class="mt-2">
+                                                                            @csrf
+                                                                            <button class="rounded-full border border-gray-400 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100">Retry credit-note email</button>
+                                                                        </form>
+                                                                    @endif
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                    </details>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="8" class="px-6 py-12 text-center text-sm text-light-secondary-text">No paid orders found for these filters.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="border-t border-gray-200 p-4 sm:p-6">{{ $orders->links('admin.pagination') }}</div>
+                    </section>
                 </div>
-                <div
-                  class="w-full flex flex-col lg:flex-row justify-between gap-4 lg:items-center"
-                >
-                  <div class="relative sm:w-[300px] w-full">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 16 16"
-                      class="absolute size-4 text-light-primary-text left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none"
-                    >
-                      <g clip-path="url(#search_svg__a)">
-                        <path
-                          fill="currentColor"
-                          fill-rule="evenodd"
-                          d="M7.333.583a6.75 6.75 0 1 0 4.213 12.022l2.59 2.592a.75.75 0 0 0 1.062-1.06l-2.591-2.592A6.75 6.75 0 0 0 7.334.583zm0 1.5a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5"
-                          clip-rule="evenodd"
-                        ></path>
-                      </g>
-                      <defs>
-                        <clipPath id="search_svg__a">
-                          <path fill="currentColor" d="M0 0h16v16H0z"></path>
-                        </clipPath>
-                      </defs>
-                    </svg>
-                    <div class="relative" data-headlessui-state="">
-                      <input
-                        class="pl-9 w-full pr-3.5 ring h-9 ring-gray-500/20 py-2 bg-gray-100 border-none rounded-full text-sm focus:outline-none focus:ring-primary transition-all font-normal text-light-primary-text placeholder:text-light-secondary-text"
-                        placeholder="Search..."
-                        id="headlessui-combobox-input-_R_6spanpfivabrb_"
-                        role="combobox"
-                        type="text"
-                        aria-expanded="false"
-                        aria-autocomplete="list"
-                        data-headlessui-state=""
-                      />
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <div class="min-w-[120px]">
-                      <div class="relative w-full">
-                        <div class="relative w-full" data-headlessui-state="">
-                          <button
-                            class="relative h-9 ring inline-flex text-sm items-center justify-between ring-[rgba(145,158,171,0.20)] w-full cursor-default rounded-full bg-gray-200 px-3 py-2 text-left focus:outline-none"
-                            id="headlessui-listbox-button-_R_6r9anpfivabrb_"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            data-headlessui-state=""
-                          >
-                            <span
-                              class="block truncate text-light-secondary-text"
-                              >Status</span
-                            ><span
-                              class="pointer-events-none flex items-center pl-2"
-                              ><svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 20 20"
-                                class="h-5 w-5 transition-transform"
-                              >
-                                <path
-                                  fill="currentColor"
-                                  fill-rule="evenodd"
-                                  d="M14.47 6.97a.75.75 0 1 1 1.06 1.06l-4.293 4.293c-.151.152-.318.32-.476.44a1.3 1.3 0 0 1-.64.273l-.121.007a1.23 1.23 0 0 1-.76-.28c-.16-.12-.326-.288-.477-.44L4.47 8.03a.75.75 0 1 1 1.06-1.06l4.293 4.293.177.174.177-.174z"
-                                  clip-rule="evenodd"
-                                ></path></svg
-                            ></span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="min-w-[130px]">
-                      <div class="relative w-full">
-                        <div class="relative w-full" data-headlessui-state="">
-                          <button
-                            class="relative h-9 ring inline-flex text-sm items-center justify-between ring-[rgba(145,158,171,0.20)] w-full cursor-default rounded-full bg-gray-200 px-3 py-2 text-left focus:outline-none"
-                            id="headlessui-listbox-button-_R_6t9anpfivabrb_"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            data-headlessui-state=""
-                          >
-                            <span
-                              class="block truncate text-light-secondary-text"
-                              >Order Date</span
-                            ><span
-                              class="pointer-events-none flex items-center pl-2"
-                              ><svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 20 20"
-                                class="h-5 w-5 transition-transform"
-                              >
-                                <path
-                                  fill="currentColor"
-                                  fill-rule="evenodd"
-                                  d="M14.47 6.97a.75.75 0 1 1 1.06 1.06l-4.293 4.293c-.151.152-.318.32-.476.44a1.3 1.3 0 0 1-.64.273l-.121.007a1.23 1.23 0 0 1-.76-.28c-.16-.12-.326-.288-.477-.44L4.47 8.03a.75.75 0 1 1 1.06-1.06l4.293 4.293.177.174.177-.174z"
-                                  clip-rule="evenodd"
-                                ></path></svg
-                            ></span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="min-w-[100px]">
-                      <div class="relative w-full">
-                        <div class="relative w-full" data-headlessui-state="">
-                          <button
-                            class="relative h-9 ring inline-flex text-sm items-center justify-between ring-[rgba(145,158,171,0.20)] w-full cursor-default rounded-full bg-gray-200 px-3 py-2 text-left focus:outline-none"
-                            id="headlessui-listbox-button-_R_6v9anpfivabrb_"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            data-headlessui-state=""
-                          >
-                            <span
-                              class="block truncate text-light-secondary-text"
-                              >Date</span
-                            ><span
-                              class="pointer-events-none flex items-center pl-2"
-                              ><svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 20 20"
-                                class="h-5 w-5 transition-transform"
-                              >
-                                <path
-                                  fill="currentColor"
-                                  fill-rule="evenodd"
-                                  d="M14.47 6.97a.75.75 0 1 1 1.06 1.06l-4.293 4.293c-.151.152-.318.32-.476.44a1.3 1.3 0 0 1-.64.273l-.121.007a1.23 1.23 0 0 1-.76-.28c-.16-.12-.326-.288-.477-.44L4.47 8.03a.75.75 0 1 1 1.06-1.06l4.293 4.293.177.174.177-.174z"
-                                  clip-rule="evenodd"
-                                ></path></svg
-                            ></span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="relative w-full overflow-auto">
-                <table class="w-full caption-bottom text-sm">
-                  <thead class="[&amp;_tr]:border-b">
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted bg-gray-100 hover:bg-gray-100 border-y border-gray-500/20"
-                    >
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0 w-[50px] pl-6"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        ID
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Order Number
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Amount
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Order Date
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Mail
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Reason
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Status
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        Date
-                      </th>
-                      <th
-                        class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody class="[&amp;_tr:last-child]:border-0">
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr
-                      class="transition-colors data-[state=selected]:bg-muted border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50"
-                    >
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pl-6 whitespace-nowrap"
-                      >
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          ><input type="checkbox" class="peer sr-only" />
-                          <div
-                            class="h-5 w-5 rounded border-2 border-gray-500 bg-transparent transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-checked:[&amp;_svg]:opacity-100"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="lucide lucide-check h-3.5 w-3.5 opacity-0 transition-opacity"
-                              aria-hidden="true"
-                            >
-                              <path d="M20 6 9 17l-5-5"></path>
-                            </svg></div
-                        ></label>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 font-normal whitespace-nowrap text-sm text-light-secondary-text"
-                      >
-                        #73423
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        #803
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm font-medium text-light-primary-text"
-                      >
-                        $400
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        example@gmail.com
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text max-w-[180px]"
-                      >
-                        <p class="line-clamp-2">
-                          Product does not match the description
-                        </p>
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0"
-                      >
-                        <span
-                          class="px-2 py-1 h-5.5 inline-flex items-center justify-center font-public-sans rounded-full text-xs font-medium bg-transparent border border-primary text-primary"
-                          >Paid</span
-                        >
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm whitespace-nowrap text-light-secondary-text"
-                      >
-                        12 Sept, 2027
-                      </td>
-                      <td
-                        class="px-3 py-3.5 first:pl-5 last:pr-5 align-middle [&amp;:has([role=checkbox])]:pr-0 pr-6"
-                      >
-                        <div class="flex items-center gap-2">
-                          <button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-primary transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M13.3334 4L6.00008 11.3333L2.66675 8"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg></button
-                          ><button
-                            class="inline-flex items-center justify-center cursor-pointer font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-gray-100 border-none shadow-none bg-transparent h-8 w-8 p-0 text-light-secondary-text hover:text-error transition-colors"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                d="M12 4L4 12M4 4L12 12"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              ></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div
-                class="p-4 sm:p-6 border-t border-gray-500/20 flex justify-end"
-              >
-                <div class="flex items-center gap-2">
-                  <button
-                    disabled=""
-                    class="w-10 h-7.5 flex items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 20 20"
-                      class="size-5"
-                    >
-                      <path
-                        fill="currentColor"
-                        d="M12.056 4.396a.75.75 0 1 1 .888 1.207v.001l-.002.002-.01.007-.04.03-.155.116a46 46 0 0 0-2.246 1.813c-.615.534-1.21 1.093-1.647 1.587a4.6 4.6 0 0 0-.487.635 1 1 0 0 0-.102.206c.009.027.035.093.102.206q.158.261.487.635c.436.493 1.033 1.052 1.648 1.587a43 43 0 0 0 2.4 1.93l.04.028.01.007.002.002v.001a.75.75 0 1 1-.888 1.207h-.002l-.003-.003-.055-.04-.163-.123a47 47 0 0 1-2.325-1.877c-.634-.55-1.288-1.16-1.79-1.726a6 6 0 0 1-.646-.854c-.157-.26-.322-.607-.322-.98 0-.374.165-.72.322-.98.17-.281.397-.572.647-.854.5-.567 1.155-1.176 1.789-1.727a44 44 0 0 1 2.325-1.877l.163-.122.055-.04q0-.002.003-.003h.002z"
-                      ></path>
-                    </svg>
-                  </button>
-                  <div class="flex items-center gap-1">
-                    <button
-                      class="w-10 h-7.5 flex items-center justify-center rounded-full text-sm transition-colors bg-primary-lighter text-primary-dark font-semibold"
-                    >
-                      1</button
-                    ><button
-                      class="w-10 h-7.5 flex items-center justify-center rounded-full text-sm transition-colors text-gray-600 hover:bg-gray-50 font-medium"
-                    >
-                      2
-                    </button>
-                  </div>
-                  <button
-                    class="w-10 h-7.5 flex items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 20 20"
-                      class="size-5"
-                    >
-                      <path
-                        fill="currentColor"
-                        d="M6.897 4.555a.75.75 0 0 1 1.048-.159l.002.001.003.002.054.041.164.122a46 46 0 0 1 2.325 1.877c.634.55 1.288 1.16 1.789 1.727.25.282.477.572.646.853.157.26.322.607.323.98 0 .374-.166.72-.323.981a6 6 0 0 1-.646.854c-.501.566-1.155 1.175-1.79 1.726a44 44 0 0 1-2.324 1.877l-.164.122-.054.041-.003.002-.001.001h-.001a.75.75 0 1 1-.889-1.207l.002-.003.01-.007.041-.029.154-.116a46 46 0 0 0 2.245-1.814c.616-.534 1.212-1.093 1.649-1.587a4.6 4.6 0 0 0 .486-.634c.068-.113.094-.18.103-.206a1 1 0 0 0-.103-.206 4.6 4.6 0 0 0-.486-.635c-.437-.494-1.032-1.053-1.648-1.587a43 43 0 0 0-2.246-1.814l-.154-.116-.04-.03q-.008-.003-.01-.006-.002-.001-.003-.002a.75.75 0 0 1-.159-1.049"
-                      ></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
+            </main>
+        </div>
     </div>
-  </div>
-  <script src="{{ asset('js/app.js') }}"></script>
-  <script src="{{ asset('js/admin-navigation.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/admin-navigation.js') }}"></script>
+    <script>
+        document.querySelectorAll('[data-refund-method]').forEach((method) => {
+            const form = method.closest('form');
+            const amount = form.querySelector('[name="amount"]');
+            const payoutFields = form.querySelector('[data-payout-fields]');
+            const payoutProvider = form.querySelector('[data-payout-provider]');
+            const bankOrVpaFields = form.querySelector('[data-bank-or-vpa-fields]');
+            const destinationType = form.querySelector('[data-destination-type]');
+            const stripeNote = form.querySelector('[data-stripe-payout-note]');
+            const bankFields = form.querySelector('[data-bank-fields]');
+            const vpaFields = form.querySelector('[data-vpa-fields]');
+            const nameField = form.querySelector('[data-beneficiary-name]');
+            const accountField = form.querySelector('[data-account-number]');
+            const ifscField = form.querySelector('[data-ifsc]');
+            const vpaField = form.querySelector('[data-vpa]');
+
+            const updateStep = () => {
+                amount.step = method.value === 'gehna_coins' ? '0.02' : '0.01';
+            };
+            const updatePayoutFields = () => {
+                if (!payoutFields || !payoutProvider) {
+                    return;
+                }
+
+                const isPayout = method.value === 'provider_payout';
+                payoutFields.classList.toggle('hidden', !isPayout);
+                payoutProvider.required = isPayout;
+                const providerSlug = payoutProvider.selectedOptions[0]?.dataset.providerSlug;
+                const isStripe = providerSlug === 'stripe';
+                stripeNote.classList.toggle('hidden', !isPayout || !isStripe);
+                bankOrVpaFields.classList.toggle('hidden', !isPayout || isStripe);
+                if (isPayout && !isStripe) {
+                    updateDestinationFields();
+                } else {
+                    [destinationType, nameField, accountField, ifscField, vpaField].forEach((field) => {
+                        field.required = false;
+                    });
+                    destinationType.required = false;
+                }
+            };
+            const updateDestinationFields = () => {
+                if (!destinationType) {
+                    return;
+                }
+                const isBank = destinationType.value === 'bank_account';
+                bankFields.classList.toggle('hidden', !isBank);
+                vpaFields.classList.toggle('hidden', isBank);
+                destinationType.required = true;
+                nameField.required = true;
+                accountField.required = isBank;
+                ifscField.required = isBank;
+                vpaField.required = !isBank;
+            };
+
+            method.addEventListener('change', updateStep);
+            method.addEventListener('change', updatePayoutFields);
+            payoutProvider?.addEventListener('change', updatePayoutFields);
+            destinationType?.addEventListener('change', updateDestinationFields);
+            updateStep();
+            updatePayoutFields();
+        });
+    </script>
 </body>
+
 </html>

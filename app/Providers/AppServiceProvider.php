@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +23,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        ViewFacade::composer('components.admin.header', function (View $view): void {
+            $adminId = Auth::guard('admin')->id();
+            $photoPath = $adminId
+                ? Setting::query()->where('scope', 'admin:'.$adminId)->where('key', 'photo_path')->value('value')
+                : null;
+
+            $view->with('adminPhotoUrl', filled($photoPath) ? asset('storage/'.$photoPath) : null);
+        });
+
+        ViewFacade::composer(['components.admin.sidebar', 'components.admin.settings-page', 'admin.auth.login'], function (View $view): void {
+            $branding = Setting::query()->where('scope', 'shop')->whereIn('key', ['logo_path', 'favicon_path'])->pluck('value', 'key');
+
+            $view->with('shopLogoUrl', filled($branding['logo_path'] ?? null) ? asset('storage/'.$branding['logo_path']) : null);
+            $view->with('shopFaviconUrl', filled($branding['favicon_path'] ?? null) ? asset('storage/'.$branding['favicon_path']) : null);
+        });
+
+        ViewFacade::composer('components.admin.shop-name', function (View $view): void {
+            $name = Setting::query()->where('scope', 'shop')->where('key', 'shop_name')->value('value');
+
+            $view->with('shopName', filled($name) ? trim($name) : 'Sellzy');
+        });
     }
 }

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <meta http-equiv="content-type" content="text/html;charset=utf-8" />
   <head>
@@ -8,7 +8,7 @@
  
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
-    <title>Categories | Sellzy - Admin Dashboard</title>
+    <title>Categories | <x-admin.shop-name /> - Admin Dashboard</title>
     <meta name="description" content="Manage product categories." />
     <link
       rel="icon"
@@ -178,7 +178,7 @@
                     <th class="px-4 py-3">Create by</th>
                     <th class="px-4 py-3">Date</th>
                     <th class="px-4 py-3">Parent Category</th>
-                    <th class="px-4 py-3">Action</th>
+                    <th class="sticky right-0 z-20 min-w-24 bg-gray-50 px-4 py-3 shadow-[-8px_0_12px_-10px_rgba(0,0,0,0.35)]">Action</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -190,7 +190,7 @@
                 </tbody>
               </table>
             </div>
-            <div class="border-t border-gray-500/20 p-4 sm:p-6 flex justify-end">{{ $categories->links() }}</div>
+            <div class="border-t border-gray-500/20 p-4 sm:p-6">{{ $categories->links('admin.pagination') }}</div>
           </div>
         </main>
       </div>

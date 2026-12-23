@@ -12,10 +12,13 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductReview;
 use App\Models\Tag;
+use App\Support\AdminPagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -32,13 +35,16 @@ class ProductController extends Controller
         $status = $request->query('status');
 
         $products = Product::query()
+            ->with('categoryRecord:id,name')
             ->search($search)
             ->when(in_array($status, ['published', 'draft', 'pending'], true), fn ($query) => $query->where('status', $status))
             ->latest()
-            ->paginate(10)
+            ->paginate(AdminPagination::perPage(10))
             ->withQueryString();
 
-        return view('admin.products.index', compact('products', 'search', 'status'));
+        $categories = Category::query()->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.products.index', compact('products', 'search', 'status', 'categories'));
     }
 
     public function create(): View
@@ -47,10 +53,11 @@ class ProductController extends Controller
             'product' => new Product,
             'isEditing' => false,
             'excludedVariantKeys' => [],
-            'categories' => Category::query()->where('status', 'published')->with('parent.parent')->orderBy('name')->get(),
-            'brands' => Brand::query()->where('status', 'published')->orderBy('name')->get(),
-            'productAttributes' => ProductAttribute::query()->where('status', 'published')->orderBy('name')->get(),
-            'tags' => Tag::query()->where('status', 'published')->orderBy('name')->get(),
+            'categories' => Category::query()->with('parent.parent')->orderBy('name')->get(),
+            'brands' => Brand::query()->orderBy('name')->get(),
+            'productAttributes' => $this->catalogAttributes(),
+            'tags' => Tag::query()->orderBy('name')->get(),
+            'recommendationProducts' => $this->recommendationProducts(),
         ]);
     }
 
@@ -67,7 +74,7 @@ class ProductController extends Controller
 
         $product->update(['status' => $validated['status']]);
 
-        return back()->with('success', 'Product status updated successfully.');
+        return redirect()->route('admin.products.index')->with('success', 'Product status updated successfully.');
     }
 
     public function store(StoreProductRequest $request): RedirectResponse
@@ -96,23 +103,63 @@ class ProductController extends Controller
             'isEditing' => true,
             'excludedVariantKeys' => $excludedVariantKeys,
             'categories' => Category::query()
-                ->where('status', 'published')
-                ->orWhereKey($product->category_id)
                 ->with('parent.parent')
                 ->orderBy('name')
                 ->get(),
-            'brands' => Brand::query()->where('status', 'published')->orWhereKey($product->brand_id)->orderBy('name')->get(),
-            'productAttributes' => ProductAttribute::query()
-                ->where('status', 'published')
-                ->orWhereKey($product->product_attribute_id)
-                ->orderBy('name')
-                ->get(),
+            'brands' => Brand::query()->orWhereKey($product->brand_id)->orderBy('name')->get(),
+            'productAttributes' => $this->catalogAttributes($product->product_attribute_id),
             'tags' => Tag::query()
-                ->where('status', 'published')
                 ->orWhereIn('id', $product->catalogTags->modelKeys())
                 ->orderBy('name')
                 ->get(),
+            'recommendationProducts' => $this->recommendationProducts($product),
         ]);
+    }
+
+    /** @return Collection<int, object> */
+    private function recommendationProducts(?Product $product = null): Collection
+    {
+        return Product::query()
+            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->when($product !== null, fn ($query) => $query->where('products.id', '!=', $product->id))
+            ->orderBy('products.name')
+            ->get(['products.id', 'products.name', 'products.category_id', 'products.sale_price', 'categories.name as category_name']);
+    }
+
+    /** @return Collection<int, object> */
+    private function catalogAttributes(?int $selectedAttributeId = null): Collection
+    {
+        if (Schema::hasTable('attributes')
+            && Schema::hasTable('attribute_values')) {
+            return DB::table('attributes')
+                ->where(function ($query) use ($selectedAttributeId): void {
+                    $query->where('is_active', true);
+                    if ($selectedAttributeId !== null) {
+                        $query->orWhere('id', $selectedAttributeId);
+                    }
+                })
+                ->orderBy('name')
+                ->get()
+                ->map(function (object $attribute): object {
+                    $attribute->options = DB::table('attribute_values')
+                        ->where('attribute_id', $attribute->id)
+                        ->where('is_active', true)
+                        ->orderBy('position')
+                        ->pluck('value')
+                        ->flatMap(fn (string $value): array => array_map('trim', explode(',', $value)))
+                        ->filter()
+                        ->values()
+                        ->all();
+                    $attribute->status = 'published';
+
+                    return $attribute;
+                });
+        }
+
+        return ProductAttribute::query()
+            ->when($selectedAttributeId !== null, fn ($query) => $query->orWhereKey($selectedAttributeId))
+            ->orderBy('name')
+            ->get();
     }
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
@@ -340,7 +387,7 @@ class ProductController extends Controller
             ->where('status', 'draft')
             ->search($search)
             ->latest()
-            ->paginate(10)
+            ->paginate(AdminPagination::perPage(10))
             ->withQueryString();
 
         return view('admin.products.drafts', compact('products', 'search'));
@@ -398,7 +445,7 @@ class ProductController extends Controller
             }, 'stock-products.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
-        $products = $productsQuery->paginate(10)->withQueryString();
+        $products = $productsQuery->paginate(AdminPagination::perPage(10))->withQueryString();
         $categories = Product::query()
             ->whereNotNull('category')
             ->where('category', '!=', '')
@@ -469,7 +516,7 @@ class ProductController extends Controller
             ->when($stockFilter === 'untracked', fn ($query) => $query->where('manage_stock', false))
             ->when($dateRange !== '', fn ($query) => $query->where('created_at', '>=', now()->subDays((int) $dateRange)))
             ->latest('updated_at')
-            ->paginate(10)
+            ->paginate(AdminPagination::perPage(10))
             ->withQueryString();
 
         $categories = Product::query()
@@ -495,7 +542,7 @@ class ProductController extends Controller
         $movements = $product->inventoryMovements()
             ->with('admin:id,name')
             ->latest()
-            ->paginate(15);
+            ->paginate(AdminPagination::perPage(15));
         $variants = $this->stockVariants($product);
 
         return view('admin.inventory.show', compact('product', 'movements', 'variants'));
@@ -704,7 +751,7 @@ class ProductController extends Controller
                 ->latest()
                 ->limit(1)])
             ->latest('products.id')
-            ->paginate(15)
+            ->paginate(AdminPagination::perPage(15))
             ->withQueryString();
 
         $productCount = Product::query()->count();
@@ -721,7 +768,7 @@ class ProductController extends Controller
         $reviews = $product->reviews()
             ->with('user:id,name')
             ->latest()
-            ->paginate(15);
+            ->paginate(AdminPagination::perPage(15));
 
         return view('admin.products.review-details', compact('product', 'reviews'));
     }

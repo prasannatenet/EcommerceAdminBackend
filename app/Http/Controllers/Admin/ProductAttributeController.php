@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductAttributeRequest;
 use App\Models\ProductAttribute;
+use App\Support\AdminPagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class ProductAttributeController extends Controller
             ->when($request->query('creator') === 'admin', fn ($query) => $query->whereNotNull('created_by'))
             ->when(in_array($dateRange, ['7', '30', '365'], true), fn ($query) => $query->where('created_at', '>=', now()->subDays((int) $dateRange)))
             ->orderBy('name')
-            ->paginate(10)
+            ->paginate(AdminPagination::perPage(10))
             ->withQueryString();
         $variants = ProductAttribute::query()->orderBy('name')->pluck('name');
 

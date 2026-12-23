@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Sign in to the Sellzy admin dashboard." />
-    <title>Sign in | Sellzy Admin</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon" />
+    <title>Sign in | <x-admin.shop-name /></title>
+    <link rel="icon" href="{{ $shopFaviconUrl ?? asset('images/logo/logo-white-icon.svg') }}" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/login.css') }}" />
     <script src="{{ asset('js/login.js') }}" defer></script>
@@ -14,7 +14,7 @@
     <main class="login-shell">
       <section class="login-brand" aria-label="About Sellzy">
         <a class="login-brand__logo" href="{{ route('admin.login') }}" aria-label="Sellzy admin login">
-          <img src="{{ asset('images/logo/logo-white.svg') }}" alt="Sellzy" />
+          <img src="{{ $shopLogoUrl ?? asset('images/logo/logo-white.svg') }}" alt="Sellzy" />
         </a>
 
         <div class="login-brand__content">

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <meta http-equiv="content-type" content="text/html;charset=utf-8" />
   <head>
@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
 
-    <title>Dashboard | Sellzy - Admin Dashboard</title>
+    <title>Dashboard | <x-admin.shop-name /> - Admin Dashboard</title>
     <meta name="description" content="Sellzy Admin Dashboard overview." />
     <link
       rel="icon"

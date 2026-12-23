@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -22,7 +22,7 @@
     .reviews-btn-clear{display:inline-flex;align-items:center;justify-content:center;height:2.5rem;padding:0 1rem;border-radius:.625rem;border:1px solid rgba(145,158,171,.2);background:var(--color-gray-100);color:var(--color-light-primary-text);font-size:.875rem;font-weight:500}
     @media(max-width:768px){.reviews-kpi-grid{grid-template-columns:1fr}}
   </style>
-  <title>Product Reviews | Sellzy Admin</title>
+  <title>Product Reviews | <x-admin.shop-name /></title>
 </head>
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
@@ -55,7 +55,7 @@
           @empty
             <tr><td colspan="5" class="px-5 py-12 text-center text-light-secondary-text">No products found.</td></tr>
           @endforelse
-        </tbody></table></div><div class="p-4">{{ $products->links() }}</div></div>
+        </tbody></table></div><div class="p-4">{{ $products->links('admin.pagination') }}</div></div>
       </main>
     </div>
   </div>

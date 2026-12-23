@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        $middleware->preventRequestForgery(except: ['payment/webhooks/*']);
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('account', 'checkout', 'checkout/*') ? route('customer.login') : route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

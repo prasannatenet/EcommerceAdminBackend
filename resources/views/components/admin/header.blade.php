@@ -5,7 +5,7 @@
 
 <header class="bg-white border-b z-40 px-4 lg:px-6 xl:px-10 py-4 border-gray-100 flex items-center justify-between sticky top-0">
   <div class="flex items-center gap-4">
-    <button type="button" class="xl:hidden p-2 text-light-primary-text hover:bg-gray-100 rounded-md" aria-label="Open navigation">
+    <button type="button" data-admin-sidebar-open class="xl:hidden p-2 text-light-primary-text hover:bg-gray-100 rounded-md" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32" class="size-5.5" aria-hidden="true">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M26.667 16H13.333M26.667 6.667H5.333M26.667 25.333H5.333"></path>
       </svg>
@@ -52,7 +52,13 @@
     <div class="text-right">
       <div class="relative inline-block text-left">
         <button class="inline-flex items-center gap-2 w-full justify-center focus:outline-none text-sm" id="admin-profile-menu" type="button" aria-haspopup="menu" aria-expanded="false" data-dashboard-menu-type="profile">
-          <span class="h-8 w-8 relative rounded-full overflow-hidden flex items-center justify-center bg-primary-lighter text-primary-dark text-sm font-bold" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth('admin')->user()?->name ?? 'A', 0, 1)) }}</span>
+          <span class="h-8 w-8 relative rounded-full overflow-hidden flex items-center justify-center bg-primary-lighter text-primary-dark text-sm font-bold" aria-hidden="true">
+            @if ($adminPhotoUrl)
+              <img data-admin-profile-avatar src="{{ $adminPhotoUrl }}" alt="" class="h-full w-full object-cover">
+            @else
+              {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth('admin')->user()?->name ?? 'A', 0, 1)) }}
+            @endif
+          </span>
           <span class="hidden text-left md:block">
             <span class="text-sm font-semibold text-text-primary-text block">{{ auth('admin')->user()?->name ?? 'Admin' }}</span>
             <span class="text-xs text-text-secondary-text block capitalize">Administrator</span>

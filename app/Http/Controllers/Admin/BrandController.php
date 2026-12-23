@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreBrandRequest;
 use App\Models\Brand;
 use App\Models\Product;
+use App\Support\AdminPagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -21,7 +22,7 @@ class BrandController extends Controller
             ->withCount('products')
             ->when($search !== '', fn ($query) => $query->whereLike('name', "%{$search}%"))
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate(AdminPagination::perPage(12))
             ->withQueryString();
 
         return view('admin.catalog-metadata.index', [

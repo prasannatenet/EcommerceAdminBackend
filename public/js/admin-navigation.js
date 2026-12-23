@@ -9,6 +9,9 @@
     return;
   }
 
+  let navigationSequence = 0;
+  let loadingTimer;
+
   document.head.querySelectorAll('link[rel="stylesheet"][href]').forEach((link) => {
     const pathname = new URL(link.href, window.location.href).pathname;
     if (pathname !== "/css/styles.css") {
@@ -28,21 +31,16 @@
 
   const updateSidebar = (path) => {
     const sidebarLinks = Array.from(sidebar.querySelectorAll("a[href]"));
-    const standalonePaths = new Set([
-      "/admin/inventory",
-      "/admin/abandoned-cart",
-      "/admin/transactions",
-      "/admin/customers",
-    ]);
+    const activePath = path === "/admin/abandoned-cart"
+      ? "/admin/orders/abandoned-cart"
+      : path;
+    const standaloneLinks = Array.from(
+      sidebar.querySelectorAll("a[data-admin-sidebar-active][href]"),
+    );
+    const activeStandaloneLink = resolveActiveLink(standaloneLinks, activePath);
 
-    sidebarLinks.forEach((link) => {
-      const linkPath = new URL(link.href, window.location.href).pathname;
-      if (!standalonePaths.has(linkPath)) {
-        return;
-      }
-
-      const isActive = path === linkPath ||
-        (["/admin/inventory", "/admin/customers"].includes(linkPath) && path.startsWith(`${linkPath}/`));
+    standaloneLinks.forEach((link) => {
+      const isActive = link === activeStandaloneLink;
       link.classList.toggle("bg-primary-lighter", isActive);
       link.classList.toggle("text-primary", isActive);
       link.classList.toggle("text-white", !isActive);
@@ -81,8 +79,9 @@
       }
 
       const links = Array.from(submenu.querySelectorAll("a[href]"));
-      const activeLink = resolveActiveLink(links, path);
-      const isExpanded = Boolean(activeLink);
+      const activeLink = resolveActiveLink(links, activePath);
+      const isSellerSection = button.textContent.trim().startsWith("Sellers");
+      const isExpanded = !isSellerSection && Boolean(activeLink);
       button.setAttribute("aria-expanded", String(isExpanded));
       button.classList.toggle("admin-sidebar-section-active", isExpanded);
       button.classList.toggle("bg-primary-lighter", isExpanded);
@@ -150,21 +149,27 @@
     });
   };
 
-  const loadPageStylesheets = async (nextDocument, baseUrl) => {
-    document.head.querySelectorAll('link[data-admin-page-stylesheet="true"]').forEach((link) => link.remove());
-
-    const pageStylesheets = Array.from(nextDocument.head.querySelectorAll('link[rel="stylesheet"][href]'))
-      .filter((link) => new URL(link.href, baseUrl).pathname !== "/css/styles.css");
-
-    await Promise.all(pageStylesheets.map((sourceLink) => new Promise((resolve) => {
+  const loadPageStylesheets = async (nextDocument, baseUrl, sequence) => {
+    const currentLinks = Array.from(document.head.querySelectorAll('link[data-admin-page-stylesheet="true"]'));
+    const stylesheetUrls = Array.from(nextDocument.head.querySelectorAll('link[rel="stylesheet"][href]'))
+      .map((link) => new URL(link.getAttribute("href"), baseUrl))
+      .filter((url) => url.pathname !== "/css/styles.css")
+      .map((url) => url.href);
+    await Promise.all(stylesheetUrls.filter((url) => !currentLinks.some((link) => link.href === url)).map((url) => new Promise((resolve) => {
       const pageLink = document.createElement("link");
       pageLink.rel = "stylesheet";
-      pageLink.href = new URL(sourceLink.getAttribute("href"), baseUrl).href;
+      pageLink.href = url;
       pageLink.dataset.adminPageStylesheet = "true";
       pageLink.onload = resolve;
       pageLink.onerror = resolve;
       document.head.appendChild(pageLink);
     })));
+
+    if (sequence !== navigationSequence) {
+      return;
+    }
+
+    currentLinks.filter((link) => !stylesheetUrls.includes(link.href)).forEach((link) => link.remove());
   };
 
   const loadPageScripts = async (nextDocument, baseUrl) => {
@@ -197,9 +202,23 @@
         });
       }
     }
+
+    nextDocument.querySelectorAll("script:not([src])").forEach((sourceScript) => {
+      if (!sourceScript.textContent.trim()) {
+        return;
+      }
+
+      const pageScript = document.createElement("script");
+      pageScript.textContent = sourceScript.textContent;
+      document.body.appendChild(pageScript);
+      pageScript.remove();
+    });
   };
 
   const replaceMain = async (url, { pushHistory = true, method = "GET", body = null } = {}) => {
+    const sequence = ++navigationSequence;
+    window.clearTimeout(loadingTimer);
+    document.body.classList.remove("admin-page-loading");
     const currentMain = document.querySelector("main");
     if (!currentMain) {
       window.location.assign(url);
@@ -207,7 +226,11 @@
     }
 
     currentMain.setAttribute("aria-busy", "true");
-    currentMain.style.opacity = ".65";
+    loadingTimer = window.setTimeout(() => {
+      if (sequence === navigationSequence) {
+        document.body.classList.add("admin-page-loading");
+      }
+    }, 160);
 
     try {
       const response = await window.fetch(url, {
@@ -216,8 +239,14 @@
         headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" },
         credentials: "same-origin",
       });
+      if (sequence !== navigationSequence) {
+        return;
+      }
       const responseUrl = new URL(response.url, window.location.href);
       const html = await response.text();
+      if (sequence !== navigationSequence) {
+        return;
+      }
       const nextDocument = new DOMParser().parseFromString(html, "text/html");
       const nextMain = nextDocument.querySelector("main");
       const nextToast = nextDocument.querySelector("[data-server-toast]");
@@ -231,8 +260,21 @@
       }
 
       const previousPath = window.location.pathname;
-      await loadPageStylesheets(nextDocument, responseUrl);
+      await loadPageStylesheets(nextDocument, responseUrl, sequence);
+      if (sequence !== navigationSequence) {
+        return;
+      }
+      nextMain.classList.add("admin-page-entering");
       currentMain.replaceWith(nextMain);
+      nextMain.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: "auto" });
+      window.clearTimeout(loadingTimer);
+      document.body.classList.remove("admin-page-loading");
+      nextMain.getBoundingClientRect();
+      window.requestAnimationFrame(() => {
+        nextMain.classList.remove("admin-page-entering");
+      });
+      document.dispatchEvent(new CustomEvent("admin:main-updated", { detail: { path: responseUrl.pathname } }));
       document.title = nextDocument.title;
       document.head
         .querySelectorAll("style[data-admin-page-style]")
@@ -264,8 +306,15 @@
       clearSavedSidebarPositions();
       updateSidebar(responseUrl.pathname);
       await loadPageScripts(nextDocument, responseUrl);
-      nextMain.scrollTop = 0;
+      if (sequence !== navigationSequence) {
+        return;
+      }
     } catch (error) {
+      if (sequence !== navigationSequence) {
+        return;
+      }
+      window.clearTimeout(loadingTimer);
+      document.body.classList.remove("admin-page-loading");
       console.error("Admin page navigation failed.", error);
       window.location.assign(url);
     }
@@ -301,7 +350,7 @@
     const url = new URL(form.action, window.location.href);
     if (
       url.origin !== window.location.origin ||
-      !(url.pathname.startsWith("/admin/products") || url.pathname.startsWith("/admin/categories") || url.pathname.startsWith("/admin/catalog"))
+      !(url.pathname.startsWith("/admin/products") || url.pathname.startsWith("/admin/categories") || url.pathname.startsWith("/admin/catalog") || url.pathname.startsWith("/admin/combos"))
     ) {
       return;
     }

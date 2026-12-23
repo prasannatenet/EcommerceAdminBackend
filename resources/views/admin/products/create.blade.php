@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 
@@ -9,7 +9,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
-  <title>Add Product | Sellzy - Admin Dashboard</title>
+  <title>Add Product | <x-admin.shop-name /> - Admin Dashboard</title>
   <meta name="description" content="Add a new product to your catalog." />
   <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="38x38" type="image/x-icon" />
 </head>
@@ -470,7 +470,7 @@
               </section>
 
               <section class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-500/20"
-                aria-labelledby="product-recommendations-heading">
+                aria-labelledby="product-recommendations-heading" data-product-recommendations data-products='@json($recommendationProducts)' data-current-category="{{ $product->category_id }}">
                 <h2 id="product-recommendations-heading" class="text-lg font-bold text-gray-900 mb-4 sm:mb-6">
                   Product Recommendations
                 </h2>
@@ -479,11 +479,14 @@
                     Upsells
                   </label>
                   <p class="mb-2 text-xs text-light-secondary-text">
-                    Choose higher-priced products from this product's category.
+                    Search for one or more products from this product's category.
                   </p>
-                  <input id="upsell-search" name="upsell_search" type="search" value="{{ old('upsell_search', $product->upsell_search) }}"
+                  <input id="upsell-search" type="search" value="" 
                     placeholder="Search upsell products by name"
+                    autocomplete="off" data-recommendation-search="upsell" aria-controls="upsell-results"
                     class="h-11 w-full rounded-full border border-gray-500/20 bg-transparent px-3.5 text-sm text-light-primary-text focus:border-primary focus:outline-none" />
+                  <div id="upsell-results" class="hidden max-h-48 overflow-auto rounded-xl border border-gray-200 bg-white shadow-lg" role="listbox"></div>
+                  <input type="hidden" name="upsell_search" value="{{ old('upsell_search', $product->upsell_search) }}" data-recommendation-value="upsell">
                   <div id="selected-upsells" class="mt-2 min-h-6 text-sm text-light-secondary-text" aria-live="polite">
                     No upsells selected.
                   </div>
@@ -499,12 +502,15 @@
                     class="h-11 w-full rounded-full border border-gray-500/20 bg-white px-3.5 text-sm text-light-primary-text focus:border-primary focus:outline-none">
                     <option value="">Select a category</option>
                     @foreach ($categories as $categoryOption)
-                      <option value="{{ $categoryOption->name }}" @selected(old('cross_sell_category', $product->cross_sell_category) === $categoryOption->name)>{{ $categoryOption->parent ? $categoryOption->parent->name . ' / ' : '' }}{{ $categoryOption->name }}</option>
+                      <option value="{{ $categoryOption->id }}" @selected((string) old('cross_sell_category', $product->cross_sell_category) === (string) $categoryOption->id || old('cross_sell_category', $product->cross_sell_category) === $categoryOption->name)>{{ $categoryOption->parent ? $categoryOption->parent->name . ' / ' : '' }}{{ $categoryOption->name }}</option>
                     @endforeach
                   </select>
-                  <input id="cross-sell-search" name="cross_sell_search" type="search" value="{{ old('cross_sell_search', $product->cross_sell_search) }}"
+                  <input id="cross-sell-search" type="search" value=""
                     placeholder="Search cross-sell products by name"
+                    autocomplete="off" data-recommendation-search="cross-sell" aria-controls="cross-sell-results"
                     class="mt-3 h-11 w-full rounded-full border border-gray-500/20 bg-transparent px-3.5 text-sm text-light-primary-text focus:border-primary focus:outline-none" />
+                  <div id="cross-sell-results" class="hidden max-h-48 overflow-auto rounded-xl border border-gray-200 bg-white shadow-lg" role="listbox"></div>
+                  <input type="hidden" name="cross_sell_search" value="{{ old('cross_sell_search', $product->cross_sell_search) }}" data-recommendation-value="cross-sell">
                   <div id="selected-cross-sells" class="mt-2 min-h-6 text-sm text-light-secondary-text"
                     aria-live="polite">
                     No cross-sells selected.
@@ -598,6 +604,7 @@
   <script src="{{ asset('js/app.js') }}"></script>
   <script src="{{ asset('js/add.js') }}?v={{ file_exists(public_path('js/add.js')) ? filemtime(public_path('js/add.js')) : time() }}"></script>
   <script src="{{ asset('js/product-tags.js') }}"></script>
+  <script src="{{ asset('js/product-recommendations.js') }}"></script>
     <script src="{{ asset('js/product-attributes.js') }}"></script>
     <script src="{{ asset('js/admin-navigation.js') }}"></script>
 </body>

@@ -35,8 +35,11 @@
   <td class="whitespace-nowrap px-4 py-3 text-sm text-light-secondary-text">{{ $category->creator?->name ?? '—' }}</td>
   <td class="whitespace-nowrap px-4 py-3 text-sm text-light-secondary-text">{{ $category->created_at?->format('d M, Y') ?? '—' }}</td>
   <td class="whitespace-nowrap px-4 py-3 text-sm text-light-secondary-text">{{ $category->parent?->name ?? '—' }}</td>
-  <td class="whitespace-nowrap px-4 py-3">
+  <td class="sticky right-0 z-10 whitespace-nowrap bg-white px-4 py-3 shadow-[-8px_0_12px_-10px_rgba(0,0,0,0.25)]">
     <div class="flex items-center gap-1">
+      <a href="{{ route('admin.categories.edit', $category) }}" class="inline-flex size-8 items-center justify-center rounded-lg text-light-primary-text transition-colors hover:bg-gray-100 hover:text-primary" aria-label="Edit {{ $category->name }}" title="Edit category">
+        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 0 1 2.828 2.828l-8.5 8.5a1 1 0 0 1-.464.263l-3.5.875.875-3.5a1 1 0 0 1 .263-.464zM12.172 5 5.8 11.372l-.44 1.768 1.768-.442L13.5 6.328z"/><path d="M4 16.5a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H4.75a.75.75 0 0 1-.75-.75"/></svg>
+      </a>
       <a href="{{ route('admin.categories.create', ['parent_id' => $category->id]) }}" class="inline-flex size-8 items-center justify-center rounded-lg text-light-primary-text transition-colors hover:bg-gray-100 hover:text-primary" aria-label="Add subcategory under {{ $category->name }}" title="Add subcategory">
         <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.25 5a.75.75 0 0 1 1.5 0v4.25H15a.75.75 0 0 1 0 1.5h-4.25V15a.75.75 0 0 1-1.5 0v-4.25H5a.75.75 0 0 1 0-1.5h4.25z" /></svg>
       </a>

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
-  <title>{{ $title }} | Sellzy Admin</title>
+  <title>{{ $title }} | <x-admin.shop-name /></title>
 </head>
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
@@ -49,7 +49,7 @@
               @empty
                 <p class="col-span-full py-12 text-center text-sm text-light-secondary-text">No brands found. Create a brand to manage it and assign it to products.</p>
               @endforelse
-              @if ($items->hasPages())<div class="col-span-full flex justify-end border-t border-gray-500/20 pt-4">{{ $items->links() }}</div>@endif
+              <div class="col-span-full border-t border-gray-500/20 pt-4">{{ $items->links('admin.pagination') }}</div>
             </div>
           @else
             <div class="w-full overflow-x-auto border-t border-gray-500/20">
@@ -95,7 +95,7 @@
                 </tbody>
               </table>
             </div>
-            <div class="flex justify-end border-t border-gray-500/20 p-4 sm:p-6">{{ $items->links() }}</div>
+            <div class="border-t border-gray-500/20 p-4 sm:p-6">{{ $items->links('admin.pagination') }}</div>
           @endif
         </section>
       </main>

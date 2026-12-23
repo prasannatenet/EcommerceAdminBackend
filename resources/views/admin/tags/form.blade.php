@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
-  <title>{{ $isEditing ? 'Edit Tag' : 'Create New Tag' }} | Sellzy Admin</title>
+  <title>{{ $isEditing ? 'Edit Tag' : 'Create New Tag' }} | <x-admin.shop-name /></title>
 </head>
 <body class="antialiased">
   <div class="xl:flex min-h-screen">

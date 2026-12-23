@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ file_exists(public_path('css/styles.css')) ? filemtime(public_path('css/styles.css')) : time() }}">
-  <title>Inventory | Sellzy Admin</title>
+  <title>Inventory | <x-admin.shop-name /></title>
   <meta name="description" content="Review product stock levels and inventory status.">
 </head>
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
@@ -158,9 +158,7 @@
             </table>
           </div>
 
-          @if ($products->hasPages())
-            <div class="border-t border-gray-500/20 p-4 sm:p-5">{{ $products->links() }}</div>
-          @endif
+            <div class="border-t border-gray-500/20 p-4 sm:p-5">{{ $products->links('admin.pagination') }}</div>
         </section>
       </main>
     </div>

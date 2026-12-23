@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,6 +32,30 @@ class AdminProductTest extends TestCase
             ->assertSee(route('admin.products.create'), false)
             ->assertSee('data-product-create-link', false)
             ->assertSee('aria-current="page"', false);
+    }
+
+    public function test_admin_product_pagination_changes_rows_and_keeps_filters(): void
+    {
+        $admin = Admin::factory()->create();
+
+        for ($number = 1; $number <= 26; $number++) {
+            Product::factory()->create(['name' => 'Pagination Item '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)]);
+        }
+
+        $firstPage = $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.index', ['q' => 'Pagination Item', 'per_page' => 25]))
+            ->assertOk()
+            ->assertSee('Rows per page')
+            ->assertSee('value="25" selected', false)
+            ->assertSee('per_page=25', false)
+            ->assertSee('q=Pagination', false);
+        $this->assertSame(25, substr_count($firstPage->getContent(), 'data-product-status-form'));
+
+        $secondPage = $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.index', ['q' => 'Pagination Item', 'per_page' => 25, 'page' => 2]))
+            ->assertOk()
+            ->assertSee('value="2" inputmode="numeric"', false);
+        $this->assertSame(1, substr_count($secondPage->getContent(), 'data-product-status-form'));
     }
 
     public function test_admin_can_change_a_product_status_from_the_list_action(): void
@@ -118,13 +143,20 @@ class AdminProductTest extends TestCase
     {
         $admin = Admin::factory()->create();
         $attribute = ProductAttribute::factory()->create(['name' => 'Size', 'options' => ['Small', 'Medium']]);
-        $product = Product::factory()->create(['name' => 'Old Product', 'regular_price' => 40, 'sale_price' => 40]);
+        $category = Category::factory()->create(['name' => 'Product Edit Category']);
+        $product = Product::factory()->create([
+            'name' => 'Old Product',
+            'category_id' => $category->id,
+            'regular_price' => 40,
+            'sale_price' => 40,
+        ]);
 
         $this->actingAs($admin, 'admin')
             ->get(route('admin.products.edit', $product))
             ->assertOk()
             ->assertSeeText('Edit Product')
-            ->assertSee('value="'.$product->name.'"', false);
+            ->assertSee('value="'.$product->name.'"', false)
+            ->assertSee('value="'.$category->id.'" selected', false);
 
         $this->actingAs($admin, 'admin')
             ->put(route('admin.products.update', $product), [

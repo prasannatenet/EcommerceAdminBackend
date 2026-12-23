@@ -7,6 +7,7 @@ use App\Http\Requests\StoreTagRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Tag;
+use App\Support\AdminPagination;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class TagController extends Controller
             ->when($categoryId !== '' && ctype_digit($categoryId), fn (Builder $query): Builder => $query->whereHas('products', fn (Builder $products): Builder => $products->where('category_id', (int) $categoryId)))
             ->when(in_array($dateRange, ['7', '30', '365'], true), fn (Builder $query): Builder => $query->where('created_at', '>=', now()->subDays((int) $dateRange)))
             ->orderBy('name')
-            ->paginate(10)
+            ->paginate(AdminPagination::perPage(10))
             ->withQueryString();
 
         foreach ($items as $tag) {

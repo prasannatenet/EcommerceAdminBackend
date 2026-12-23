@@ -86,6 +86,17 @@
     return;
   }
 
+  if (sidebar.dataset.shopFaviconUrl) {
+    let favicon = document.querySelector('link[rel="icon"]');
+    if (!favicon) {
+      favicon = document.createElement("link");
+      favicon.rel = "icon";
+      document.head.appendChild(favicon);
+    }
+    favicon.removeAttribute("type");
+    favicon.href = sidebar.dataset.shopFaviconUrl;
+  }
+
   let toastTimer;
   const showToast = (message) => {
     let toast = document.querySelector("[data-dashboard-toast]");
@@ -119,106 +130,64 @@
     window.setTimeout(dismissToast, 4500);
   });
 
-  const navButtons = sidebar.querySelectorAll("button");
-  const desktopCollapseButton = navButtons[0];
-  const mobileCloseButton = navButtons[1];
-  const mobileToggleButton = header.querySelector(":scope > div > button");
+  const desktopCollapseButton = sidebar.querySelector("[data-admin-sidebar-collapse]");
+  const mobileCloseButton = sidebar.querySelector("[data-admin-sidebar-close]");
+  const mobileToggleButton = header.querySelector("[data-admin-sidebar-open]");
   const mobileOverlay = document.createElement("button");
 
   mobileOverlay.type = "button";
   mobileOverlay.setAttribute("aria-label", "Close navigation");
-  mobileOverlay.style.cssText =
-    "position:fixed;inset:0;z-index:40;border:0;background:#0006;display:none";
+  mobileOverlay.className = "admin-sidebar-overlay";
   document.body.appendChild(mobileOverlay);
 
   const setMobileSidebarOpen = (open) => {
-    const isDesktop = window.matchMedia("(min-width: 1280px)").matches;
-    if (isDesktop) {
+    if (window.matchMedia("(min-width: 1280px)").matches) {
       return;
     }
 
     sidebar.classList.toggle("-translate-x-full", !open);
-    mobileOverlay.style.display = open ? "block" : "none";
-    document.body.style.overflow = open ? "hidden" : "";
-    if (mobileToggleButton) {
-      mobileToggleButton.setAttribute("aria-expanded", String(open));
-    }
+    mobileOverlay.classList.toggle("is-visible", open);
+    document.body.classList.toggle("admin-sidebar-open", open);
+    mobileToggleButton?.setAttribute("aria-expanded", String(open));
   };
 
-  if (mobileToggleButton) {
-    mobileToggleButton.setAttribute("aria-label", "Open navigation");
-    mobileToggleButton.setAttribute("aria-expanded", "false");
-    mobileToggleButton.addEventListener("click", () =>
-      setMobileSidebarOpen(true),
-    );
-  }
-  if (mobileCloseButton) {
-    mobileCloseButton.setAttribute("aria-label", "Close navigation");
-    mobileCloseButton.addEventListener("click", () =>
-      setMobileSidebarOpen(false),
-    );
-  }
+  mobileToggleButton?.addEventListener("click", () => setMobileSidebarOpen(true));
+  mobileCloseButton?.addEventListener("click", () => setMobileSidebarOpen(false));
   mobileOverlay.addEventListener("click", () => setMobileSidebarOpen(false));
   sidebar.addEventListener("click", (event) => {
-    if (event.target.closest("a")) {
+    if (event.target.closest("a[href]")) {
       setMobileSidebarOpen(false);
     }
   });
+
   window.addEventListener("resize", () => {
     if (window.matchMedia("(min-width: 1280px)").matches) {
-      mobileOverlay.style.display = "none";
-      document.body.style.overflow = "";
+      setMobileSidebarOpen(false);
       sidebar.classList.remove("-translate-x-full");
+    } else {
+      sidebar.classList.toggle("-translate-x-full", !mobileToggleButton || mobileToggleButton.getAttribute("aria-expanded") !== "true");
     }
   });
 
   if (desktopCollapseButton) {
-    desktopCollapseButton.setAttribute("aria-label", "Collapse navigation");
-    desktopCollapseButton.setAttribute("aria-expanded", "true");
     desktopCollapseButton.addEventListener("click", () => {
-      const collapsed = sidebar.classList.toggle("dashboard-sidebar-collapsed");
-      sidebar.style.width = collapsed ? "5rem" : "";
-      content.style.marginLeft = collapsed ? "5rem" : "17.5rem";
+      const collapsed = sidebar.classList.toggle("admin-sidebar-collapsed");
       desktopCollapseButton.setAttribute("aria-expanded", String(!collapsed));
       desktopCollapseButton.setAttribute(
         "aria-label",
         collapsed ? "Expand navigation" : "Collapse navigation",
       );
-
-      sidebar
-        .querySelectorAll(
-          "span.font-medium.text-sm, .text-xs.font-medium.tracking-wider",
-        )
-        .forEach((label) => {
-          label.style.display = collapsed ? "none" : "";
-        });
-      sidebar.querySelectorAll("a").forEach((link) => {
-        link.style.justifyContent = collapsed ? "center" : "";
-        link.style.paddingLeft = collapsed ? ".75rem" : "";
-        link.style.paddingRight = collapsed ? ".75rem" : "";
-      });
-      sidebar.querySelectorAll("button.w-full").forEach((button) => {
-        button.style.justifyContent = collapsed ? "center" : "";
-      });
-      sidebar.querySelectorAll(".grid.transition-all").forEach((submenu) => {
-        submenu.style.display = collapsed ? "none" : "";
-      });
-
-      const logoLinks = sidebar.firstElementChild.querySelectorAll("a");
-      if (logoLinks.length > 1) {
-        logoLinks[0].style.visibility = collapsed ? "hidden" : "";
-        logoLinks[1].style.visibility = collapsed ? "visible" : "";
-      }
     });
   }
-
-  sidebar.querySelectorAll("button").forEach((button) => {
+  sidebar.querySelectorAll("button[data-admin-sidebar-submenu]").forEach((button) => {
     const submenu = button.nextElementSibling;
     if (!submenu || !submenu.classList.contains("grid")) {
       return;
     }
 
-    const currentPath = window.location.pathname;
+    const currentPath = window.location.pathname === "/admin/abandoned-cart"
+      ? "/admin/orders/abandoned-cart"
+      : window.location.pathname;
     const isCurrentSection = Array.from(submenu.querySelectorAll("a[href]")).some(
       (link) => {
         const linkPath = new URL(link.href, window.location.href).pathname;
@@ -227,6 +196,7 @@
       },
     );
     button.setAttribute("aria-expanded", String(isCurrentSection));
+    button.setAttribute("aria-haspopup", "true");
     button.classList.toggle("admin-sidebar-section-active", isCurrentSection);
     submenu.style.gridTemplateRows = isCurrentSection ? "1fr" : "0fr";
     submenu.style.opacity = isCurrentSection ? "1" : "0";
@@ -398,7 +368,7 @@
         href: link.getAttribute("href"),
         label: link.textContent.replace(/\s+/g, " ").trim(),
       }))
-      .filter((page) => page.href && page.label);
+      .filter((page) => page.href && page.href !== "#" && page.label);
 
     const renderResults = () => {
       const query = searchBox.value.trim().toLowerCase();

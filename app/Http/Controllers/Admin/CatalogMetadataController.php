@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\AdminPagination;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -37,7 +38,7 @@ class CatalogMetadataController extends Controller
             $items = $items->filter(fn (object $item): bool => $item->created_at !== null && $item->created_at->gte(now()->subDays((int) $dateRange)))->values();
         }
 
-        $perPage = $type === 'brands' ? 12 : 10;
+        $perPage = AdminPagination::perPage($type === 'brands' ? 12 : 10, $request);
         $page = max(1, $request->integer('page', 1));
         $items = new LengthAwarePaginator(
             $items->forPage($page, $perPage)->values(),

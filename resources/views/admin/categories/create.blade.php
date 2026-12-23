@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <meta http-equiv="content-type" content="text/html;charset=utf-8" />
   <head>
@@ -8,7 +8,7 @@
  
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
-    <title>Add Category | Sellzy - Admin Dashboard</title>
+    <title>Add Category | <x-admin.shop-name /> - Admin Dashboard</title>
     <meta name="description" content="Create a new product category." />
     <link
       rel="icon"
@@ -47,8 +47,9 @@
           @if ($errors->any())
             <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">Please correct the highlighted category details.</div>
           @endif
-          <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" data-category-form>
+          <form action="{{ $isEditing ? route('admin.categories.update', $category) : route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" data-category-form>
             @csrf
+            @if ($isEditing) @method('PUT') @endif
           <div class="w-full bg-white rounded-2xl p-4 sm:p-6">
             <div
               class="flex gap-4 flex-col sm:flex-row sm:items-center mb-4 sm:mb-6 justify-between"
@@ -74,7 +75,7 @@
                   <h2
                     class="text-lg sm:text-xl font-bold text-light-primary-text"
                   >
-                    Create New Categories
+                    {{ $isEditing ? 'Edit Category' : 'Create New Categories' }}
                   </h2>
                 </div>
               </div>
@@ -138,7 +139,7 @@
                   <div class="relative">
                     <input
                       type="text"
-                      id="category-name" name="name" value="{{ old('name') }}" required maxlength="255"
+                      id="category-name" name="name" value="{{ old('name', $category->name) }}" required maxlength="255"
                       class="block px-3.5 py-4 w-full h-14 text-sm text-light-primary-text bg-transparent rounded-full border border-gray-500/20 appearance-none focus:outline-none focus:ring-0 focus:border-primary peer"
                       placeholder=" "
                     /><label
@@ -152,7 +153,7 @@
                     <select name="parent_id" id="parent-category" class="h-14 w-full rounded-full border border-gray-500/20 bg-white px-3.5 text-sm text-light-primary-text focus:border-primary focus:outline-none">
                       <option value="">No parent category</option>
                       @foreach ($categories as $categoryOption)
-                        <option value="{{ $categoryOption->id }}" @selected((string) old('parent_id', $parentId) === (string) $categoryOption->id)>{{ $categoryOption->parent?->parent ? $categoryOption->parent->parent->name.' / ' : '' }}{{ $categoryOption->parent ? $categoryOption->parent->name.' / ' : '' }}{{ $categoryOption->name }}{{ $categoryOption->status === 'draft' ? ' (Draft)' : '' }}</option>
+                        <option value="{{ $categoryOption->id }}" @selected((string) old('parent_id', $parentId) === (string) $categoryOption->id)>{{ $categoryOption->parent?->parent ? $categoryOption->parent->parent->name.' / ' : '' }}{{ $categoryOption->parent ? $categoryOption->parent->name.' / ' : '' }}{{ $categoryOption->name }}</option>
                       @endforeach
                     </select>
                     <label for="parent-category" class="absolute start-1 bg-white px-1 origin-left text-sm left-3.5 -top-2 text-light-secondary-text">Parent Category</label>
@@ -164,7 +165,7 @@
                     id="category-description" name="description" maxlength="2000"
                     class="block px-3.5 py-4 w-full text-sm text-light-primary-text bg-transparent rounded-2xl border border-gray-500/20 appearance-none focus:outline-none focus:ring-0 focus:border-primary peer resize-none h-32"
                     placeholder=" "
-                  >{{ old('description') }}</textarea
+                  >{{ old('description', $category->description) }}</textarea
                   ><label
                     for="category-description"
                     class="absolute text-sm text-primary duration-300 transform -translate-y-4 scale-75 top-2 z-10 left-3.5 origin-left bg-white peer-placeholder-shown:bg-transparent peer-focus:bg-white px-1 peer-focus:px-2 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:text-light-disabled-text peer-placeholder-shown:translate-y-3 peer-placeholder-shown:top-1 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto start-1 cursor-text"
@@ -180,7 +181,7 @@
                 Cancel</a><button type="submit"
                 class="rounded-full inline-flex items-center justify-center cursor-pointer font-bold transition-colors focus:outline-none disabled:cursor-not-allowed bg-primary text-white hover:bg-primary-dark disabled:bg-[rgba(145,158,171,0.24)] disabled:text-[rgba(145,158,171,0.80)] disabled:opacity-100 px-4 py-1 h-9 text-sm leading-6"
               >
-                Save
+                {{ $isEditing ? 'Update' : 'Save' }}
               </button>
             </div>
           </div>

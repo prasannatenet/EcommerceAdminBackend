@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ file_exists(public_path('css/styles.css')) ? filemtime(public_path('css/styles.css')) : time() }}">
-  <title>{{ $product->name }} Reviews | Sellzy Admin</title>
+  <title>{{ $product->name }} Reviews | <x-admin.shop-name /></title>
 </head>
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
@@ -75,9 +75,7 @@
             @endforelse
           </div>
 
-          @if ($reviews->hasPages())
-            <div class="mt-5 border-t border-gray-500/20 pt-4">{{ $reviews->links() }}</div>
-          @endif
+            <div class="mt-5 border-t border-gray-500/20 pt-4">{{ $reviews->links('admin.pagination') }}</div>
         </section>
       </main>
     </div>

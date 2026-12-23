@@ -40,6 +40,7 @@
       sku: row.dataset.productSku || "",
       type: row.dataset.productType || "simple",
       category: row.dataset.productCategory || "",
+      categoryId: row.dataset.productCategoryId || "",
       brand: row.dataset.productBrand || "",
       tags: (row.dataset.productTags || "").split(/\s+/).filter(Boolean),
     };
@@ -125,7 +126,26 @@
     return select;
   };
   const typeFilter = makeFilter("Type", "All Types", products, (product) => [product.type]);
-  const categoryFilter = makeFilter("Category", "All Categories", products, (product) => [product.category]);
+  let categoryOptions = [];
+  try {
+    categoryOptions = JSON.parse(table.dataset.categoryOptions || "[]");
+  } catch (error) {
+    console.error("Unable to load product category filters.", error);
+  }
+  const categoryFilter = document.createElement("select");
+  categoryFilter.setAttribute("aria-label", "Filter by category");
+  categoryFilter.className = "h-10 min-w-[130px] rounded-full border border-gray-300 bg-gray-50 px-3 text-sm text-light-primary-text focus:border-primary focus:outline-none";
+  const allCategories = document.createElement("option");
+  allCategories.value = "";
+  allCategories.textContent = "All Categories";
+  categoryFilter.appendChild(allCategories);
+  categoryOptions.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = String(category.id);
+    option.textContent = category.name;
+    categoryFilter.appendChild(option);
+  });
+  filters.appendChild(categoryFilter);
   const brandFilter = makeFilter("Brand", "All Brands", products, (product) => [product.brand]);
   const tagFilter = makeFilter("Tag", "All Tags", products, (product) => product.tags);
   const apply = document.createElement("button");
@@ -145,7 +165,7 @@
     products.forEach((product) => {
       const matches = (!query || product.name.toLowerCase().includes(query) || product.sku.toLowerCase().includes(query)) &&
         (!typeFilter.value || product.type === typeFilter.value) &&
-        (!categoryFilter.value || product.category === categoryFilter.value) &&
+        (!categoryFilter.value || product.categoryId === categoryFilter.value) &&
         (!brandFilter.value || product.brand === brandFilter.value) &&
         (!tagFilter.value || product.tags.includes(tagFilter.value));
       product.row.hidden = !matches;

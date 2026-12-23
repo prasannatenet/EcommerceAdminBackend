@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
-  <title>Draft Products | Sellzy Admin</title>
+  <title>Draft Products | <x-admin.shop-name /></title>
 </head>
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
@@ -102,9 +102,7 @@
               </tbody>
             </table>
           </div>
-          @if ($products->hasPages())
-            <div class="border-t border-gray-500/20 p-4 sm:p-6">{{ $products->links() }}</div>
-          @endif
+            <div class="border-t border-gray-500/20 p-4 sm:p-6">{{ $products->links('admin.pagination') }}</div>
         </section>
       </main>
     </div>

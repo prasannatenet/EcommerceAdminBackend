@@ -6,7 +6,7 @@
   <meta name="admin-logout-url" content="{{ route('admin.logout') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
-  <title>{{ $product->name }} Inventory | Sellzy Admin</title>
+  <title>{{ $product->name }} Inventory | <x-admin.shop-name /></title>
 </head>
 <body class="antialiased">
   @php
@@ -175,7 +175,7 @@
                     </tbody>
                   </table>
                 </div>
-                <div class="border-t border-gray-100 p-4">{{ $movements->links() }}</div>
+                <div class="border-t border-gray-100 p-4">{{ $movements->links('admin.pagination') }}</div>
               @endif
             </section>
           </div>

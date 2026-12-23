@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <meta http-equiv="content-type" content="text/html;charset=utf-8" />
   <head>
@@ -8,7 +8,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
-    <title>Products | Sellzy - Admin Dashboard</title>
+    <title>Products | <x-admin.shop-name /> - Admin Dashboard</title>
     <meta name="description" content="Manage your product catalog." />
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="38x38" type="image/x-icon" />
   </head>
@@ -94,7 +94,7 @@
               </div>
             </div>
             <div class="relative w-full overflow-auto">
-              <table class="w-full caption-bottom text-sm">
+              <table class="w-full caption-bottom text-sm" data-category-options='@json($categories->map(fn ($category) => ["id" => $category->id, "name" => $category->name])->values())'>
                 <thead class="[&amp;_tr]:border-b">
                   <tr class="transition-colors data-[state=selected]:bg-muted bg-gray-100 hover:bg-gray-100 border-y border-gray-500/20">
                     <th class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0 w-[50px] pl-6">
@@ -131,11 +131,11 @@
                 </thead>
                 <tbody class="[&amp;_tr:last-child]:border-0" data-total-count="{{ $products->total() }}">
 @forelse ($products as $product)
-<tr class="transition-colors border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50" data-product-name="{{ $product->name }}" data-product-sku="{{ $product->sku }}" data-product-type="{{ $product->product_type }}" data-product-category="{{ $product->category }}" data-product-brand="{{ $product->brand }}" data-product-tags="{{ implode(' ', $product->tags ?? []) }}" data-product-stock="{{ $product->manage_stock ? $product->stock_quantity : '-' }}">
+<tr class="transition-colors border-b last:border-0 border-gray-500/20 hover:bg-gray-50/50" data-product-name="{{ $product->name }}" data-product-sku="{{ $product->sku }}" data-product-type="{{ $product->product_type }}" data-product-category-id="{{ $product->categoryRecord?->id }}" data-product-category="{{ $product->categoryRecord?->name ?? $product->category }}" data-product-brand="{{ $product->brand }}" data-product-tags="{{ implode(' ', $product->tags ?? []) }}" data-product-stock="{{ $product->manage_stock ? $product->stock_quantity : '-' }}">
 <td class="px-3 py-3.5 pl-6"><input type="checkbox" aria-label="Select {{ $product->name }}"></td>
 <td class="px-3 py-3.5 font-mono text-xs text-light-secondary-text">{{ sprintf('PRD-%06d', $product->id) }}</td>
 <td class="px-3 py-3.5"><div class="flex min-w-0 items-center gap-3">@if ($product->primary_image)<img class="product-table-thumbnail" src="{{ Storage::disk('public')->url($product->primary_image) }}" alt="{{ $product->name }}" loading="lazy">@else<div class="product-table-thumbnail flex items-center justify-center bg-gray-100 text-xs font-semibold text-gray-400" aria-label="No product image">No image</div>@endif<span class="truncate text-sm font-medium text-light-primary-text">{{ $product->name }}</span></div></td>
-<td class="px-3 py-3.5 text-light-secondary-text">{{ $product->category ?: '-' }}</td>
+<td class="px-3 py-3.5 text-light-secondary-text">{{ $product->categoryRecord?->name ?? $product->category ?? '-' }}</td>
 <td class="px-3 py-3.5 font-semibold text-sm text-primary">&#8377;{{ number_format((float) $product->sale_price, 2) }}</td>
 <td class="px-3 py-3.5 text-light-secondary-text">{{ $product->seller ?: '-' }}</td>
 <td class="px-3 py-3.5"><form method="POST" action="{{ route('admin.products.status', $product) }}" data-product-status-form>@csrf @method('PATCH')<label class="sr-only" for="product-status-{{ $product->id }}">Change status for {{ $product->name }}</label><select id="product-status-{{ $product->id }}" name="status" class="rounded-full border-0 px-2.5 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary {{ $product->status === 'published' ? 'bg-primary-alpha-16 text-primary-dark' : ($product->status === 'draft' ? 'bg-warning-alpha-16 text-warning-dark' : 'bg-info-lighter text-info-dark') }}">@foreach (['published' => 'Published', 'draft' => 'Draft', 'pending' => 'Pending'] as $statusValue => $statusLabel)<option value="{{ $statusValue }}" @selected($product->status === $statusValue)>{{ $statusLabel }}</option>@endforeach</select></form></td>
@@ -147,7 +147,7 @@
 </tbody>
               </table>
             </div>
-            {{ $products->links() }}
+            {{ $products->links('admin.pagination') }}
           </div>
         </main>
       </div>

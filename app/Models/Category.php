@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'description', 'image', 'parent_id', 'created_by', 'status'])]
+#[Fillable(['name', 'slug', 'description', 'image', 'parent_id', 'position', 'created_by', 'status'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
