@@ -28,10 +28,12 @@
             </a>
           </div>
 
-          <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)]">
-            <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-4">
               @if ($product->primary_image)
-                <img src="{{ Storage::disk('public')->url($product->primary_image) }}" alt="{{ $product->name }}" class="mx-auto max-h-[28rem] w-full rounded-lg object-contain">
+                <div class="flex min-h-64 items-center justify-center rounded-lg bg-white p-4">
+                  <img src="{{ Storage::disk('public')->url($product->primary_image) }}" alt="{{ $product->name }}" class="max-h-60 max-w-[280px] w-full object-contain">
+                </div>
               @else
                 <div class="flex min-h-64 items-center justify-center rounded-lg bg-gray-100 text-sm font-medium text-light-secondary-text">No product image available</div>
               @endif
@@ -52,6 +54,7 @@
                   <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $product->status === 'published' ? 'bg-primary-alpha-16 text-primary-dark' : ($product->status === 'draft' ? 'bg-warning-alpha-16 text-warning-dark' : 'bg-info-lighter text-info-dark') }}">{{ ucfirst($product->status) }}</span>
                 </div>
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
+                  <div><dt class="text-light-secondary-text">Title Name</dt><dd class="mt-1 font-semibold text-light-primary-text">{{ $product->title_name ?: '—' }}</dd></div>
                   <div><dt class="text-light-secondary-text">SKU</dt><dd class="mt-1 font-semibold text-light-primary-text">{{ $product->sku ?: '—' }}</dd></div>
                   <div><dt class="text-light-secondary-text">Category</dt><dd class="mt-1 font-semibold text-light-primary-text">{{ $product->category ?: '—' }}</dd></div>
                   <div><dt class="text-light-secondary-text">Brand</dt><dd class="mt-1 font-semibold text-light-primary-text">{{ $product->brand ?: '—' }}</dd></div>
@@ -67,7 +70,7 @@
                 <div class="rounded-xl border border-gray-200 p-4">
                   <h2 class="mb-3 text-lg font-bold text-light-primary-text">Description</h2>
                   @if ($product->short_description)<p class="mb-3 text-sm font-medium text-light-primary-text">{{ $product->short_description }}</p>@endif
-                  @if ($product->description)<p class="whitespace-pre-line text-sm leading-6 text-light-secondary-text">{{ $product->description }}</p>@endif
+                  @if ($product->description)<div class="product-description text-sm leading-6 text-light-secondary-text">{!! \App\Support\ProductDescriptionHtml::clean($product->description) !!}</div>@endif
                 </div>
               @endif
 

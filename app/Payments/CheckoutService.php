@@ -2,22 +2,24 @@
 
 namespace App\Payments;
 
-use App\Models\CartSession;
-use App\Models\CustomerEvent;
-use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\PaymentProvider;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutService
 {
-    /** @param array<string, string> $address */
-    public function createOrder(User $user, PaymentProvider $provider, array $address, string $token): Order
+    public function __construct(private OrderService $orders) {}
+
+    /** @param array<string, string> $address
+     * @param  array<string, mixed>  $options
+     */
+    public function createOrder(User $user, PaymentProvider $provider, array $address, string $token, array $options = []): Order
     {
-        return DB::transaction(function () use ($user, $provider, $address, $token): Order {
+        return DB::transaction(function () use ($user, $provider, $address, $token, $options): Order {
             $existing = Order::query()->where('checkout_token', $token)->lockForUpdate()->first();
             if ($existing) {
                 abort_unless($existing->user_id === $user->id && $existing->payment_provider_id === $provider->id, 409);
@@ -32,7 +34,7 @@ class CheckoutService
 
             $products = Product::query()->whereIn('id', $cart->pluck('product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $items = [];
-            $totalPaise = 0;
+            $subtotalPaise = 0;
             foreach ($cart as $cartItem) {
                 $product = $products->get($cartItem->product_id);
                 if (! $product || $product->status !== 'published' || $product->product_type !== 'simple' || ($product->manage_stock && $product->stock_quantity < $cartItem->quantity)) {
@@ -43,8 +45,69 @@ class CheckoutService
                     throw ValidationException::withMessages(['cart' => 'A cart item has an invalid price.']);
                 }
                 $linePaise = $unitPaise * $cartItem->quantity;
-                $totalPaise += $linePaise;
+                $subtotalPaise += $linePaise;
                 $items[] = ['product_id' => $product->id, 'product_name' => $product->name, 'sku' => $product->sku, 'quantity' => $cartItem->quantity, 'unit_price' => $unitPaise / 100, 'line_total' => $linePaise / 100];
+            }
+
+            $remainingQuantities = $cart->pluck('quantity', 'product_id')->map(fn ($quantity): int => (int) $quantity)->all();
+            $comboDiscountPaise = 0;
+            $combos = DB::table('combos')->where('is_active', true)
+                ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+                ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', now()))->get();
+            foreach ($combos as $combo) {
+                $productIds = DB::table('combo_product')->where('combo_id', $combo->id)->pluck('product_id')->all();
+                if (count($productIds) < 2 || collect($productIds)->contains(fn ($id): bool => ! isset($remainingQuantities[$id]))) {
+                    continue;
+                }
+                $sets = min(array_map(fn ($id): int => $remainingQuantities[$id], $productIds));
+                if ($sets < 1) {
+                    continue;
+                }
+                $setTotalPaise = array_sum(array_map(fn ($id): int => (int) round((float) $products[$id]->sale_price * 100), $productIds));
+                $discountPerSet = $combo->discount_type === 'percent'
+                    ? (int) round($setTotalPaise * (float) $combo->discount_value / 100)
+                    : (int) round((float) $combo->discount_value * 100);
+                $comboDiscountPaise += min($setTotalPaise, max(0, $discountPerSet)) * $sets;
+                foreach ($productIds as $id) {
+                    $remainingQuantities[$id] -= $sets;
+                }
+            }
+            $comboDiscountPaise = min($comboDiscountPaise, $subtotalPaise);
+
+            $couponCode = trim((string) ($options['coupon_code'] ?? ''));
+            $couponDiscountPaise = 0;
+            $couponRewardCoins = 0;
+            if ($couponCode !== '') {
+                $coupon = DB::table('coupons')->where('code', $couponCode)->lockForUpdate()->first();
+                if (! $coupon || ! $coupon->is_active || ($coupon->starts_at && $coupon->starts_at > now())
+                    || ($coupon->expires_at && $coupon->expires_at < now())
+                    || ($coupon->max_uses !== null && $coupon->used_count >= $coupon->max_uses)
+                    || ($coupon->min_order_amount !== null && $subtotalPaise < (int) round((float) $coupon->min_order_amount * 100))) {
+                    throw ValidationException::withMessages(['coupon_code' => 'This coupon is unavailable for this order.']);
+                }
+                $eligiblePaise = $subtotalPaise - $comboDiscountPaise;
+                $couponDiscountPaise = match ($coupon->type) {
+                    'percent' => (int) round($eligiblePaise * (float) $coupon->amount / 100),
+                    'fixed' => (int) round((float) $coupon->amount * 100),
+                    'buy_get' => $this->buyGetDiscount($items, (int) $coupon->buy_quantity, (int) $coupon->get_quantity),
+                    'gehna_coins' => 0,
+                    default => throw ValidationException::withMessages(['coupon_code' => 'This coupon type cannot be used at checkout.']),
+                };
+                $couponRewardCoins = $coupon->type === 'gehna_coins' ? (int) $coupon->reward_coins : 0;
+                $couponDiscountPaise = min($eligiblePaise, max(0, $couponDiscountPaise));
+                DB::table('coupons')->where('id', $coupon->id)->increment('used_count');
+            }
+
+            $shippingChargePaise = max(0, (int) round((float) (Setting::query()->where('scope', 'shop')->where('key', 'shipping_charge')->value('value') ?? 0) * 100));
+            $coins = (int) ($options['coins_to_redeem'] ?? 0);
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            $payableBeforeCoins = $subtotalPaise - $comboDiscountPaise - $couponDiscountPaise + $shippingChargePaise;
+            if ($coins < 0 || $coins > $user->gehna_coins || $coins * 2 > $payableBeforeCoins) {
+                throw ValidationException::withMessages(['coins_to_redeem' => 'The selected Gehna Coins exceed your balance or order total.']);
+            }
+            $totalPaise = $payableBeforeCoins - $coins * 2;
+            if ($totalPaise < 1) {
+                throw ValidationException::withMessages(['cart' => 'The order total must be at least ₹0.01.']);
             }
 
             $order = Order::query()->create([
@@ -53,64 +116,55 @@ class CheckoutService
                 'checkout_token' => $token,
                 'status' => 'pending',
                 'payment_status' => $provider->slug === 'cod' ? 'pending' : 'initiated',
-                'subtotal' => $totalPaise / 100,
+                'subtotal' => $subtotalPaise / 100,
+                'combo_discount' => $comboDiscountPaise / 100,
+                'coupon_discount' => $couponDiscountPaise / 100,
+                'coins_discount' => $coins * 2 / 100,
+                'shipping_charge' => $shippingChargePaise / 100,
+                'coupon_code' => $couponCode ?: null,
+                'coins_redeemed' => $coins,
+                'coupon_reward_coins' => $couponRewardCoins,
                 'total' => $totalPaise / 100,
                 'customer_name' => $user->name,
                 'customer_email' => $user->email,
                 'customer_phone' => $address['phone'],
                 'shipping_address' => $address,
+                'billing_address' => $options['billing_address'] ?? $address,
             ]);
             $order->items()->createMany($items);
             $order->transactions()->create(['payment_provider_id' => $provider->id, 'status' => $provider->slug === 'cod' ? 'pending' : 'initiated', 'amount' => $order->total, 'currency' => 'INR']);
+            if ($coins > 0) {
+                $user->decrement('gehna_coins', $coins);
+                DB::table('order_coin_redemptions')->insert(['order_id' => $order->id, 'user_id' => $user->id, 'coins' => $coins, 'created_at' => now(), 'updated_at' => now()]);
+            }
 
             return $order;
         });
     }
 
+    /** @param array<int, array<string, mixed>> $items */
+    private function buyGetDiscount(array $items, int $buyQuantity, int $getQuantity): int
+    {
+        if ($buyQuantity < 1 || $getQuantity < 1) {
+            return 0;
+        }
+        $unitPrices = [];
+        foreach ($items as $item) {
+            array_push($unitPrices, ...array_fill(0, $item['quantity'], (int) round($item['unit_price'] * 100)));
+        }
+        sort($unitPrices);
+        $freeUnits = intdiv(count($unitPrices), $buyQuantity + $getQuantity) * $getQuantity;
+
+        return array_sum(array_slice($unitPrices, 0, $freeUnits));
+    }
+
     public function complete(Order $order, ?string $gatewayPaymentId = null): Order
     {
-        return DB::transaction(function () use ($order, $gatewayPaymentId): Order {
-            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            $isCod = $locked->paymentProvider->slug === 'cod';
-            if ($locked->stock_deducted_at || $locked->payment_status === 'paid') {
-                return $locked;
-            }
+        return $this->orders->markPaid($order, $gatewayPaymentId);
+    }
 
-            $items = $locked->items()->orderBy('product_id')->get();
-            $products = Product::query()->whereIn('id', $items->pluck('product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $hasShortfall = $items->contains(fn ($item): bool => ($product = $products->get($item->product_id)) === null || ($product->manage_stock && $product->stock_quantity < $item->quantity));
-
-            if (! $hasShortfall) {
-                foreach ($items as $item) {
-                    $product = $products->get($item->product_id);
-                    if ($product->manage_stock) {
-                        $before = $product->stock_quantity;
-                        $product->decrement('stock_quantity', $item->quantity);
-                        InventoryMovement::query()->create(['product_id' => $product->id, 'type' => 'sale', 'quantity' => $item->quantity, 'stock_before' => $before, 'stock_after' => $before - $item->quantity, 'reference' => 'Order #'.$locked->id]);
-                    }
-                    $cartItem = DB::table('customer_cart_items')->where('user_id', $locked->user_id)->where('product_id', $item->product_id)->where('variation_key', '')->first();
-                    if ($cartItem) {
-                        $remaining = $cartItem->quantity - $item->quantity;
-                        if ($remaining > 0) {
-                            DB::table('customer_cart_items')->where('id', $cartItem->id)->update(['quantity' => $remaining, 'updated_at' => now()]);
-                        } else {
-                            DB::table('customer_cart_items')->where('id', $cartItem->id)->delete();
-                        }
-                    }
-                }
-                $locked->stock_deducted_at = now();
-                CartSession::query()->where('user_id', $locked->user_id)->where('status', 'active')->update(['status' => 'converted', 'converted_at' => now()]);
-            }
-
-            $locked->status = $hasShortfall ? 'requires_attention' : ($isCod ? 'pending' : 'processing');
-            $locked->payment_status = $isCod ? 'pending' : 'paid';
-            $locked->gateway_payment_id = $gatewayPaymentId;
-            $locked->paid_at = $isCod ? null : now();
-            $locked->save();
-            $locked->transactions()->where('type', 'payment')->latest('id')->first()?->update(['status' => $isCod ? 'pending' : 'captured', 'gateway_payment_id' => $gatewayPaymentId]);
-            CustomerEvent::query()->create(['user_id' => $locked->user_id, 'event_type' => $isCod ? 'order_placed' : 'payment_captured', 'total' => $locked->total, 'order_reference' => (string) $locked->id, 'occurred_at' => now()]);
-
-            return $locked;
-        });
+    public function confirmCod(Order $order): Order
+    {
+        return $this->orders->confirmCod($order);
     }
 }

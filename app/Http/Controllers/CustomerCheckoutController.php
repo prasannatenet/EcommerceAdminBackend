@@ -8,6 +8,7 @@ use App\Models\PaymentProvider;
 use App\Models\Product;
 use App\Payments\CheckoutService;
 use App\Payments\GatewayService;
+use App\Payments\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class CustomerCheckoutController extends Controller
             $request->session()->put('checkout_token', $checkoutToken);
         }
 
-        return view('customer-checkout', compact('items', 'products', 'providers', 'checkoutToken', 'user'));
+        return view('frontend.customer-checkout', compact('items', 'products', 'providers', 'checkoutToken', 'user'));
     }
 
     public function place(Request $request, CheckoutService $checkout, GatewayService $gateways): View|RedirectResponse
@@ -49,6 +50,13 @@ class CustomerCheckoutController extends Controller
             'city' => ['required', 'string', 'max:120'],
             'state' => ['required', 'string', 'max:120'],
             'postal_code' => ['required', 'string', 'max:20'],
+            'billing_line1' => ['nullable', 'required_with:billing_line2,billing_city,billing_state,billing_postal_code', 'string', 'max:255'],
+            'billing_line2' => ['nullable', 'string', 'max:255'],
+            'billing_city' => ['nullable', 'required_with:billing_line1', 'string', 'max:120'],
+            'billing_state' => ['nullable', 'required_with:billing_line1', 'string', 'max:120'],
+            'billing_postal_code' => ['nullable', 'required_with:billing_line1', 'string', 'max:20'],
+            'coupon_code' => ['nullable', 'string', 'max:255'],
+            'coins_to_redeem' => ['nullable', 'integer', 'min:0'],
         ]);
         abort_unless(hash_equals((string) $request->session()->get('checkout_token'), $data['checkout_token']), 419);
         $provider = PaymentProvider::query()->findOrFail($data['payment_provider_id']);
@@ -57,9 +65,15 @@ class CustomerCheckoutController extends Controller
         }
 
         $address = array_intersect_key($data, array_flip(['phone', 'line1', 'line2', 'city', 'state', 'postal_code']));
-        $order = $checkout->createOrder($user, $provider, $address, $data['checkout_token']);
+        $billingAddress = filled($data['billing_line1'] ?? null)
+            ? ['line1' => $data['billing_line1'], 'line2' => $data['billing_line2'] ?? '', 'city' => $data['billing_city'], 'state' => $data['billing_state'], 'postal_code' => $data['billing_postal_code']]
+            : $address;
+        $order = $checkout->createOrder($user, $provider, $address, $data['checkout_token'], [...array_intersect_key($data, array_flip(['coupon_code', 'coins_to_redeem'])), 'billing_address' => $billingAddress]);
+        if ($order->payment_status === 'paid' || $order->status === 'cancelled') {
+            return redirect()->route('customer.checkout.order', $order);
+        }
         if ($provider->slug === 'cod') {
-            $checkout->complete($order);
+            $checkout->confirmCod($order);
             $request->session()->forget('checkout_token');
 
             return redirect()->route('customer.checkout.order', $order);
@@ -77,15 +91,27 @@ class CustomerCheckoutController extends Controller
             return redirect()->away($payment['url']);
         }
 
-        return view('customer-payment', compact('order', 'payment', 'provider'));
+        return view('frontend.customer-payment', compact('order', 'payment', 'provider'));
     }
 
     public function order(Request $request, Order $order): View
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        $order->load(['items', 'paymentProvider']);
+        $order->load(['items', 'paymentProvider', 'returnRequests.items.orderItem', 'shipments']);
 
-        return view('customer-order', compact('order'));
+        return view('frontend.customer-order', compact('order'));
+    }
+
+    public function cancel(Request $request, Order $order, OrderService $orders): RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+        $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
+        if (! in_array($order->status, ['pending', 'processing'], true)) {
+            return back()->withErrors(['order' => 'Only pending or processing orders can be cancelled.']);
+        }
+        $orders->changeStatus($order, 'cancelled', $data['reason'], true);
+
+        return redirect()->route('customer.checkout.order', $order)->with('success', 'Order cancelled. Paid orders still require an admin refund.');
     }
 
     public function returned(Request $request, Order $order, GatewayService $gateways, CheckoutService $checkout): RedirectResponse
@@ -109,7 +135,7 @@ class CustomerCheckoutController extends Controller
         return redirect()->route('customer.checkout.order', $order);
     }
 
-    public function confirmRazorpay(Request $request, Order $order, GatewayService $gateways, CheckoutService $checkout): JsonResponse
+    public function confirmRazorpay(Request $request, Order $order, GatewayService $gateways, CheckoutService $checkout, OrderService $orders): JsonResponse
     {
         abort_unless($order->user_id === $request->user()->id, 404);
         abort_unless($order->paymentProvider->slug === 'razorpay', 404);
@@ -126,7 +152,13 @@ class CustomerCheckoutController extends Controller
             return response()->json(['message' => 'Payment signature mismatch.'], 422);
         }
         try {
-            if (! $gateways->razorpayIsCaptured($order, $data['razorpay_payment_id'])) {
+            $paymentState = $gateways->razorpayPaymentState($order, $data['razorpay_payment_id']);
+            if ($paymentState === 'failed') {
+                $orders->changePaymentStatus($order, 'failed');
+
+                return response()->json(['message' => 'Payment failed. You can retry checkout.'], 422);
+            }
+            if ($paymentState !== 'captured') {
                 return response()->json(['message' => 'Payment has not been captured.'], 422);
             }
         } catch (Throwable $exception) {

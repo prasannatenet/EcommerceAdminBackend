@@ -31,7 +31,7 @@ class CustomerAuthController extends Controller
 
         $this->captureAttribution($request);
 
-        return view('customer-register');
+        return view('frontend.customer-register');
     }
 
     public function register(Request $request): RedirectResponse
@@ -68,7 +68,7 @@ class CustomerAuthController extends Controller
 
         $this->captureAttribution($request);
 
-        return view('customer-login');
+        return view('frontend.customer-login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -115,7 +115,7 @@ class CustomerAuthController extends Controller
         $cartItems = DB::table('customer_cart_items')->where('user_id', $customer->id)->count();
         $wishlistItems = DB::table('customer_wishlist_items')->where('user_id', $customer->id)->count();
 
-        return view('customer-account', compact('customer', 'cartItems', 'wishlistItems'));
+        return view('frontend.customer-account', compact('customer', 'cartItems', 'wishlistItems'));
     }
 
     private function captureAttribution(Request $request): void

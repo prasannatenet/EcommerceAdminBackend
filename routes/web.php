@@ -8,22 +8,36 @@ use App\Http\Controllers\Admin\ComboController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeliveryPartnerController;
+use App\Http\Controllers\Admin\EmailController;
+use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PasswordResetController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductAttributeController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\ReturnRequestController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShipmentController;
+use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerCheckoutController;
+use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\CustomerShoppingController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Models\Category;
+use App\Models\Faq;
+use App\Models\Slider;
+use App\Models\Testimonial;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
-Route::get('/', fn () => view('welcome'));
+Route::get('/', fn (): View => view('frontend.home', [
+    'sliders' => Slider::query()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->get(),
+]))->name('home');
 
 Route::get('/register', [CustomerAuthController::class, 'registrationForm'])->name('customer.register');
 Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1')->name('customer.register.store');
@@ -32,7 +46,7 @@ Route::post('/login', [CustomerAuthController::class, 'login'])->name('customer.
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:web')->name('customer.logout');
 Route::get('/account', [CustomerAuthController::class, 'account'])->middleware('auth:web')->name('customer.account');
 Route::get('/shop', [CustomerShoppingController::class, 'catalog'])->name('customer.shop');
-Route::get('/shop/products/{product}', [CustomerShoppingController::class, 'product'])->name('customer.product');
+Route::get('/shop/products/{product}', [CustomerShoppingController::class, 'legacyProduct'])->name('customer.product.legacy');
 Route::get('/cart', [CustomerShoppingController::class, 'cart'])->name('customer.cart');
 Route::post('/cart', [CustomerShoppingController::class, 'addToCart'])->name('customer.cart.add');
 Route::put('/cart/{product}', [CustomerShoppingController::class, 'updateCart'])->name('customer.cart.update');
@@ -45,6 +59,8 @@ Route::middleware('auth:web')->group(function (): void {
     Route::get('/checkout', [CustomerCheckoutController::class, 'show'])->name('customer.checkout.show');
     Route::post('/checkout', [CustomerCheckoutController::class, 'place'])->name('customer.checkout.place');
     Route::get('/checkout/orders/{order}', [CustomerCheckoutController::class, 'order'])->name('customer.checkout.order');
+    Route::post('/checkout/orders/{order}/cancel', [CustomerCheckoutController::class, 'cancel'])->name('customer.checkout.cancel');
+    Route::post('/checkout/orders/{order}/returns', [CustomerReturnController::class, 'store'])->name('customer.checkout.returns.store');
     Route::get('/checkout/orders/{order}/return', [CustomerCheckoutController::class, 'returned'])->name('customer.checkout.return');
     Route::post('/checkout/orders/{order}/razorpay/confirm', [CustomerCheckoutController::class, 'confirmRazorpay'])->name('customer.checkout.razorpay.confirm');
 });
@@ -54,8 +70,13 @@ Route::post('/payment/webhooks/cashfree', [PaymentWebhookController::class, 'cas
 Route::post('/payment/webhooks/stripe-payouts', [PaymentWebhookController::class, 'stripePayout'])->name('payment.webhook.stripe-payouts');
 Route::post('/payment/webhooks/razorpay-payouts', [PaymentWebhookController::class, 'razorpayPayout'])->name('payment.webhook.razorpay-payouts');
 Route::post('/payment/webhooks/cashfree-payouts', [PaymentWebhookController::class, 'cashfreePayout'])->name('payment.webhook.cashfree-payouts');
+Route::post('/api/admin/settings/test-email', [EmailController::class, 'test'])
+    ->middleware(['auth:admin', 'throttle:5,1'])
+    ->name('admin.email.test');
 
 Route::get('/categories/add.html', fn () => redirect()->route('admin.categories.create'));
+Route::get('/gehna/api/v1/faqs', fn () => response()->json(Faq::query()->where('is_active', true)->orderBy('sort_order')->orderByDesc('id')->get()))->name('content.faqs');
+Route::get('/gehna/api/v1/testimonials', fn () => response()->json(Testimonial::query()->where('is_active', true)->orderBy('sort_order')->orderByDesc('id')->get()))->name('content.testimonials');
 Route::get('/categories/attributes/add.html', fn () => redirect()->route('admin.attributes.create'));
 Route::get('/categories/tags/add.html', fn () => redirect()->route('admin.tags.create'));
 Route::get('/categories/brands/add.html', fn () => redirect()->route('admin.brands.create'));
@@ -89,12 +110,27 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/products/{product}/reviews', [ProductController::class, 'productReviews'])->name('products.reviews');
     Route::get('/inventory/{product}', [ProductController::class, 'inventoryShow'])->name('inventory.show');
     Route::get('/inventory', [ProductController::class, 'inventory'])->name('inventory.index');
-    Route::view('/orders', 'admin.orders.index')->name('orders.index');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::resource('sliders', SliderController::class)->except('show');
+    Route::resource('faqs', FaqController::class);
+    Route::resource('testimonials', TestimonialController::class);
+    Route::get('/delivery-partners', [DeliveryPartnerController::class, 'index'])->name('delivery-partners.index');
+    Route::get('/delivery-partners/create', [DeliveryPartnerController::class, 'create'])->name('delivery-partners.create');
+    Route::post('/delivery-partners', [DeliveryPartnerController::class, 'store'])->name('delivery-partners.store');
+    Route::get('/delivery-partners/{deliveryPartner}/edit', [DeliveryPartnerController::class, 'edit'])->name('delivery-partners.edit');
+    Route::put('/delivery-partners/{deliveryPartner}', [DeliveryPartnerController::class, 'update'])->name('delivery-partners.update');
+    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
     Route::view('/sales-reports', 'admin.sales-reports')->name('sales-reports.index');
+    Route::view('/affiliate-marketing', 'admin.affiliate-marketing')->name('affiliate-marketing.index');
+    Route::view('/sellers', 'admin.sellers', ['title' => 'All Sellers'])->name('sellers.index');
+    Route::view('/sellers/grid', 'admin.sellers', ['title' => 'Seller Grid'])->name('sellers.grid');
+    Route::view('/sellers/pending', 'admin.sellers', ['title' => 'Pending Sellers'])->name('sellers.pending');
     Route::get('/settings/general', [SettingsController::class, 'general'])->name('settings.general');
     Route::patch('/settings/general', [SettingsController::class, 'updateGeneral'])->name('settings.general.update');
     Route::get('/settings/shop', [SettingsController::class, 'shop'])->name('settings.shop');
     Route::patch('/settings/shop', [SettingsController::class, 'updateShop'])->name('settings.shop.update');
+    Route::get('/email', [EmailController::class, 'index'])->name('email.index');
+    Route::patch('/email', [EmailController::class, 'update'])->name('email.update');
     Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
     Route::get('/coupons/create', [CouponController::class, 'create'])->name('coupons.create');
     Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
@@ -113,6 +149,7 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('/refunds/{refund}/retry', [RefundController::class, 'retry'])->whereNumber('refund')->name('refunds.retry');
     Route::patch('/refunds/{refund}/complete', [RefundController::class, 'completeManualTransfer'])->whereNumber('refund')->name('refunds.complete');
     Route::post('/refunds/{refund}/credit-note', [RefundController::class, 'retryCreditNote'])->whereNumber('refund')->name('refunds.credit-note');
+    Route::get('/refunds/{refund}/credit-note.pdf', [RefundController::class, 'creditNotePdf'])->whereNumber('refund')->name('refunds.credit-note.pdf');
     Route::view('/orders/abandoned-cart', 'admin.orders.abandon-cart')->name('orders.abandoned-cart');
     Route::get('/orders/abandoned-cart/{cartId}', [AbandonedCartController::class, 'show'])->whereNumber('cartId')->name('orders.abandoned-cart.show');
     Route::view('/abandoned-cart', 'admin.orders.abandon-cart')->name('abandoned-cart.index');
@@ -130,7 +167,14 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
     Route::patch('/customers/{customer}/status', [CustomerController::class, 'updateStatus'])->name('customers.status');
-    Route::get('/orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId')->name('orders.show');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::get('/orders/{order}/invoice.pdf', [OrderController::class, 'invoice'])->whereNumber('order')->name('orders.invoice.pdf');
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.status');
+    Route::patch('/orders/{order}/payment', [OrderController::class, 'updatePayment'])->whereNumber('order')->name('orders.payment');
+    Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])->whereNumber('order')->name('orders.shipments.store');
+    Route::patch('/orders/{order}/shipments/{shipment}', [ShipmentController::class, 'update'])->whereNumber('order')->whereNumber('shipment')->name('orders.shipments.update');
+    Route::post('/orders/{order}/shipments/{shipment}/sync', [ShipmentController::class, 'sync'])->whereNumber('order')->whereNumber('shipment')->name('orders.shipments.sync');
+    Route::patch('/return-requests/{returnRequest}', [ReturnRequestController::class, 'update'])->whereNumber('returnRequest')->name('return-requests.update');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
@@ -158,3 +202,5 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::delete('/catalog/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });
+
+Route::get('/{product}', [CustomerShoppingController::class, 'product'])->name('customer.product');

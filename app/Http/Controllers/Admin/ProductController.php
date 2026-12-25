@@ -13,6 +13,7 @@ use App\Models\ProductAttribute;
 use App\Models\ProductReview;
 use App\Models\Tag;
 use App\Support\AdminPagination;
+use App\Support\ProductDescriptionHtml;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -164,14 +165,33 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
+        $previousSeoSlug = $product->seo_slug;
+        $previousPublicSlug = $product->publicSlug();
         $previousPrimaryImage = $product->primary_image;
         $previousVideos = $product->videos ?? [];
+        $previousSocialImages = [$product->og_image, $product->twitter_image];
         $product->update($this->productAttributes($request, $product));
+        if ($previousPublicSlug !== $product->publicSlug()) {
+            DB::table('product_seo_slug_redirects')->updateOrInsert(
+                ['slug' => $previousPublicSlug],
+                ['product_id' => $product->id, 'updated_at' => now(), 'created_at' => now()],
+            );
+        }
+        if ($previousSeoSlug && $previousSeoSlug !== $product->seo_slug) {
+            DB::table('product_seo_slug_redirects')->updateOrInsert(
+                ['slug' => $previousSeoSlug],
+                ['product_id' => $product->id, 'updated_at' => now(), 'created_at' => now()],
+            );
+        }
+        if ($product->seo_slug) {
+            DB::table('product_seo_slug_redirects')->where('product_id', $product->id)->where('slug', $product->seo_slug)->delete();
+        }
         $this->syncProductTags($product, $request->validated('tag_ids', []));
 
         $removedMedia = array_filter([
             $previousPrimaryImage !== $product->primary_image ? $previousPrimaryImage : null,
             ...array_diff($previousVideos, $product->videos ?? []),
+            ...array_diff($previousSocialImages, [$product->og_image, $product->twitter_image]),
         ]);
         Storage::disk('public')->delete($removedMedia);
 
@@ -184,6 +204,7 @@ class ProductController extends Controller
             [$product->primary_image],
             $product->additional_images ?? [],
             $product->videos ?? [],
+            [$product->og_image, $product->twitter_image],
         ));
 
         $product->delete();
@@ -198,9 +219,27 @@ class ProductController extends Controller
     private function productAttributes(StoreProductRequest $request, ?Product $product = null): array
     {
         $attributes = $request->validated();
+        if ($request->has('not_returnable') || array_key_exists('return_days', $attributes)) {
+            $attributes['return_days'] = $request->boolean('not_returnable') ? 0 : ($attributes['return_days'] ?? null);
+        }
+        if ($request->has('not_exchangeable') || array_key_exists('exchange_days', $attributes)) {
+            $attributes['exchange_days'] = $request->boolean('not_exchangeable') ? 0 : ($attributes['exchange_days'] ?? null);
+        }
+        unset($attributes['not_returnable'], $attributes['not_exchangeable']);
+        if (array_key_exists('description', $attributes)) {
+            $attributes['description'] = ProductDescriptionHtml::clean($attributes['description']);
+        }
         $primaryImage = $attributes['primary_image'] ?? null;
         $additionalImages = $attributes['additional_images'] ?? [];
         $productVideo = $attributes['product_video'] ?? null;
+        $ogImage = $attributes['og_image'] ?? null;
+        $twitterImage = $attributes['twitter_image'] ?? null;
+        unset($attributes['og_image'], $attributes['twitter_image']);
+        foreach (['og_image' => $ogImage, 'twitter_image' => $twitterImage] as $field => $image) {
+            if ($image instanceof UploadedFile) {
+                $attributes[$field] = $this->storeUpload($image, 'products/seo');
+            }
+        }
         $tagIds = collect($attributes['tag_ids'] ?? [])->map(fn (int|string $tagId): int => (int) $tagId)->all();
         $categoryIdProvided = array_key_exists('category_id', $attributes);
         $categoryId = $attributes['category_id'] ?? null;

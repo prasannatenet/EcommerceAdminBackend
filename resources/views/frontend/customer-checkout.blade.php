@@ -13,7 +13,7 @@
                 <div class="flex justify-between gap-3 py-3 text-sm"><span>{{ $product->name }} × {{ $item->quantity }}</span><span>₹{{ number_format((float) $product->sale_price * $item->quantity, 2) }}</span></div>
             @endif
         @empty<p class="py-5 text-sm text-light-secondary-text">Your cart is empty.</p>@endforelse
-    </div><p class="mt-3 text-right font-bold">Total ₹{{ number_format($total, 2) }}</p></section>
+    </div><p class="mt-3 text-right font-bold">Item subtotal ₹{{ number_format($total, 2) }}</p><p class="mt-1 text-right text-xs text-light-secondary-text">Offers, Gehna Coins, and shipping are applied when you place the order.</p></section>
     @if($items->isNotEmpty() && $providers->isNotEmpty())
     <form method="POST" action="{{ route('customer.checkout.place') }}" class="space-y-5 rounded-2xl bg-white p-6 shadow-sm">@csrf
         <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
@@ -25,6 +25,17 @@
             <div class="sm:col-span-2"><label for="checkout-line2" class="mb-1 block text-sm font-semibold">Address line 2 (optional)</label><input id="checkout-line2" name="line2" maxlength="255" value="{{ old('line2') }}" class="h-11 w-full rounded-xl border border-gray-300 px-3"></div>
             <div><label for="checkout-city" class="mb-1 block text-sm font-semibold">City</label><input id="checkout-city" name="city" required maxlength="120" value="{{ old('city') }}" class="h-11 w-full rounded-xl border border-gray-300 px-3"></div>
             <div><label for="checkout-state" class="mb-1 block text-sm font-semibold">State</label><input id="checkout-state" name="state" required maxlength="120" value="{{ old('state') }}" class="h-11 w-full rounded-xl border border-gray-300 px-3"></div>
+        </div>
+        <fieldset class="grid gap-4 sm:grid-cols-2"><legend class="mb-3 text-sm font-semibold">Billing address (leave blank to use delivery address)</legend>
+            <label class="text-sm">Address line 1<input name="billing_line1" value="{{ old('billing_line1') }}" maxlength="255" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+            <label class="text-sm">Address line 2<input name="billing_line2" value="{{ old('billing_line2') }}" maxlength="255" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+            <label class="text-sm">City<input name="billing_city" value="{{ old('billing_city') }}" maxlength="120" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+            <label class="text-sm">State<input name="billing_state" value="{{ old('billing_state') }}" maxlength="120" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+            <label class="text-sm">Postal code<input name="billing_postal_code" value="{{ old('billing_postal_code') }}" maxlength="20" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+        </fieldset>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-semibold">Coupon code<input name="coupon_code" value="{{ old('coupon_code') }}" maxlength="255" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
+            <label class="text-sm font-semibold">Gehna Coins to use ({{ (int) $user->gehna_coins }} available; 50 coins = ₹1)<input name="coins_to_redeem" type="number" min="0" max="{{ (int) $user->gehna_coins }}" value="{{ old('coins_to_redeem', 0) }}" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3"></label>
         </div>
         <h2 class="pt-2 text-lg font-bold">Payment method</h2>
         <div class="space-y-2">@foreach($providers as $provider)<label class="flex items-center gap-3 rounded-xl border border-gray-200 p-4 text-sm"><input type="radio" name="payment_provider_id" value="{{ $provider->id }}" @checked(old('payment_provider_id') == $provider->id) required class="size-4 accent-primary"><span class="font-semibold">{{ $provider->name }}</span></label>@endforeach</div>

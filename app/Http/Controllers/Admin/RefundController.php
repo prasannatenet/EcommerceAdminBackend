@@ -9,8 +9,10 @@ use App\Models\PaymentProvider;
 use App\Models\Refund;
 use App\Payments\RefundService;
 use App\Support\AdminPagination;
+use App\Support\OrderPdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -38,6 +40,7 @@ class RefundController extends Controller
                 'user:id,name,email,stripe_connect_account_id',
                 'paymentProvider:id,name,slug,public_key,secret_key',
                 'items:id,order_id,product_name,quantity',
+                'returnRequests' => fn ($query) => $query->whereIn('status', ['approved', 'partially_refunded'])->with('items.orderItem'),
                 'transactions:id,order_id,payment_provider_id,type,status,gateway_payment_id',
                 'refunds' => fn ($query) => $query->with('payoutProvider:id,name,slug')->latest('id'),
             ])
@@ -95,6 +98,7 @@ class RefundController extends Controller
             'method' => ['required', Rule::in(['razorpay', 'gehna_coins', 'bank_transfer', 'provider_payout'])],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
             'reason' => ['required', 'string', 'max:1000'],
+            'return_request_id' => ['nullable', 'integer', 'exists:return_requests,id'],
             'payout_provider_id' => ['required_if:method,provider_payout', 'nullable', 'integer', 'exists:payment_providers,id'],
             'payout_destination_type' => ['nullable', Rule::in(['bank_account', 'vpa'])],
             'beneficiary_name' => ['nullable', 'string', 'max:100'],
@@ -116,8 +120,8 @@ class RefundController extends Controller
                     'account_number' => $data['account_number'] ?? null,
                     'ifsc' => $data['ifsc'] ?? null,
                     'vpa' => $data['vpa'] ?? null,
-                ])
-                : $refunds->createRefund($order, $admin, $data['method'], (string) $data['amount'], $data['reason']);
+                ], isset($data['return_request_id']) ? (int) $data['return_request_id'] : null)
+                : $refunds->createRefund($order, $admin, $data['method'], (string) $data['amount'], $data['reason'], isset($data['return_request_id']) ? (int) $data['return_request_id'] : null);
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors())->withInput($request->except(['account_number', 'vpa']));
         }
@@ -185,6 +189,16 @@ class RefundController extends Controller
         }
 
         return back()->with('success', 'Credit-note email sent.');
+    }
+
+    public function creditNotePdf(Refund $refund, OrderPdf $pdf): Response
+    {
+        abort_unless($refund->status === 'processed', 422);
+
+        return response($pdf->creditNote($refund), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="credit-note-'.$refund->id.'.pdf"',
+        ]);
     }
 
     private function adminFromRequest(Request $request): Admin

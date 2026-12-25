@@ -31,6 +31,7 @@
       <x-admin.settings-field name="shop_state" label="State" :value="$settings['shop_state'] ?? ''" />
       <x-admin.settings-field name="shop_city" label="City" :value="$settings['shop_city'] ?? ''" />
       <x-admin.settings-field name="shop_zip" label="ZIP Code" :value="$settings['shop_zip'] ?? ''" />
+      <x-admin.settings-field name="shipping_charge" label="Shipping Charge (₹)" type="number" step="0.01" min="0" :value="$settings['shipping_charge'] ?? '0'" />
       <div class="md:col-span-2">
         <label for="shop_description" class="mb-2 block text-sm font-medium text-light-secondary-text">Shop Description</label>
         <textarea id="shop_description" name="shop_description" rows="4" class="w-full resize-y rounded-2xl border border-gray-500/20 bg-white px-4 py-3 text-sm text-light-primary-text outline-none focus:border-primary">{{ old('shop_description', $settings['shop_description'] ?? '') }}</textarea>

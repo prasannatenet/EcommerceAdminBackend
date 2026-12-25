@@ -20,7 +20,7 @@ class SettingsController extends Controller
 
     private const NOTIFICATIONS = ['order_updates', 'product_updates', 'customer_activity', 'inventory_alerts', 'promotions', 'security_alerts'];
 
-    private const SHOP_FIELDS = ['shop_name', 'shop_slug', 'shop_phone', 'shop_email', 'shop_country', 'shop_state', 'shop_city', 'shop_zip', 'shop_description'];
+    private const SHOP_FIELDS = ['shop_name', 'shop_slug', 'shop_phone', 'shop_email', 'shop_country', 'shop_state', 'shop_city', 'shop_zip', 'shop_description', 'shipping_charge'];
 
     private const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -95,10 +95,11 @@ class SettingsController extends Controller
         $rules = [
             'shop_email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'shop_description' => ['sometimes', 'nullable', 'string', 'max:10000'],
+            'shipping_charge' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
             'logo' => $this->brandingImageRules(),
             'favicon' => $this->brandingImageRules(),
         ];
-        foreach (array_diff(self::SHOP_FIELDS, ['shop_email', 'shop_description']) as $field) {
+        foreach (array_diff(self::SHOP_FIELDS, ['shop_email', 'shop_description', 'shipping_charge']) as $field) {
             $rules[$field] = ['sometimes', 'nullable', 'string', 'max:255'];
         }
         foreach (self::DAYS as $day) {

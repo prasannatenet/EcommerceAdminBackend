@@ -36,7 +36,7 @@
             display: none;
           "></span>
       <main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
-        <form id="product-form" method="POST" action="{{ $isEditing ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" data-current-product-type="{{ old('product_type', $product->product_type ?? 'simple') }}" data-current-status="{{ old('status', $product->status ?? 'published') }}" data-current-variants="{{ json_encode(old('variants', $product->variants ?? []), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-variant-groups="{{ json_encode(old('variant_groups', $product->variant_groups ?? []), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-excluded-variant-keys="{{ json_encode(old('excluded_variant_keys', $excludedVariantKeys), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-attribute-id="{{ old('product_attribute_id', $product->product_attribute_id) }}" data-current-attribute-value="{{ old('variant_value', $product->variant_value) }}">
+        <form id="product-form" method="POST" action="{{ $isEditing ? route('admin.products.update', $product) : route('admin.products.store') }}" enctype="multipart/form-data" data-error-fields="{{ json_encode($errors->keys(), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-product-type="{{ old('product_type', $product->product_type ?? 'simple') }}" data-current-status="{{ old('status', $product->status ?? 'published') }}" data-current-variants="{{ json_encode(old('variants', $product->variants ?? []), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-variant-groups="{{ json_encode(old('variant_groups', $product->variant_groups ?? []), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-excluded-variant-keys="{{ json_encode(old('excluded_variant_keys', $excludedVariantKeys), JSON_HEX_APOS | JSON_HEX_QUOT) }}" data-current-attribute-id="{{ old('product_attribute_id', $product->product_attribute_id) }}" data-current-attribute-value="{{ old('variant_value', $product->variant_value) }}">
           @csrf
           @if ($isEditing)
             @method('PUT')
@@ -86,6 +86,12 @@
                 </div>
               </div>
             </div>
+            <div class="flex gap-2 overflow-x-auto border-b border-gray-200 pb-2" role="tablist" aria-label="Product form sections" data-product-tabs>
+              @foreach (['details' => 'Product Details', 'media' => 'Media', 'variants' => 'Variants & Tags', 'commerce' => 'Pricing & Inventory', 'seo' => 'SEO'] as $tabId => $tabLabel)
+                <button type="button" id="product-tab-{{ $tabId }}" role="tab" aria-controls="product-panel-{{ $tabId }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}" data-product-tab="{{ $tabId }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $loop->first ? 'bg-primary text-white' : 'text-light-secondary-text hover:bg-gray-100' }}">{{ $tabLabel }}</button>
+              @endforeach
+            </div>
+            <div id="product-panel-details" role="tabpanel" aria-labelledby="product-tab-details" data-product-panel="details" class="space-y-4 sm:space-y-6">
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-500/20">
               <h2 class="text-lg font-bold text-gray-900 mb-4 sm:mb-6">
                 Basic Information
@@ -97,6 +103,12 @@
                     placeholder=" " /><label for="_R_1ianpfivabrb_"
                     class="absolute text-sm text-primary duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-left left-3.5 bg-white peer-placeholder-shown:bg-transparent peer-focus:bg-white px-1 peer-focus:px-1 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:text-light-disabled-text peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto start-1 cursor-text">Product
                     Name</label>
+                </div>
+                <div class="relative">
+                  <input type="text" id="product-title-name" name="title_name" value="{{ old('title_name', $product->title_name) }}" maxlength="255"
+                    class="block px-3.5 py-4 w-full h-14 text-sm text-light-primary-text bg-transparent rounded-full border border-gray-500/20 appearance-none focus:outline-none focus:ring-0 focus:border-primary peer"
+                    placeholder=" " /><label for="product-title-name"
+                    class="absolute text-sm text-primary duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-left left-3.5 bg-white peer-placeholder-shown:bg-transparent peer-focus:bg-white px-1 peer-focus:px-1 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:text-light-disabled-text peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto start-1 cursor-text">Title Name</label>
                 </div>
                 <div class="relative">
                   <input type="text" id="_R_2ianpfivabrb_" name="slug" value="{{ old('slug', $product->slug) }}" required
@@ -188,11 +200,21 @@
                 <label class="mb-2 block text-sm font-medium text-light-primary-text" for="product-description">
                   Description
                 </label>
-                <textarea id="product-description" name="description" rows="5"
-                  class="block w-full resize-y rounded-2xl border border-gray-500/20 bg-transparent px-3.5 py-3 text-sm text-light-primary-text focus:border-primary focus:outline-none"
-                  placeholder="Enter full product description">{{ old('description', $product->description) }}</textarea>
+                <div data-description-editor class="overflow-hidden rounded-2xl border border-gray-500/20">
+                  <div role="toolbar" aria-label="Description formatting" class="flex flex-wrap items-center gap-2 border-b border-gray-200 bg-gray-50 p-2">
+                    <label class="sr-only" for="description-heading">Text style</label>
+                    <select id="description-heading" data-description-command="formatBlock" aria-label="Text style" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm"><option value="p">Paragraph</option>@foreach (range(1, 6) as $level)<option value="h{{ $level }}">Heading {{ $level }}</option>@endforeach</select>
+                    <label class="sr-only" for="description-size">Font size</label>
+                    <select id="description-size" data-description-command="fontSize" aria-label="Font size" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm"><option value="">Font size</option>@foreach (['1' => '10px', '2' => '12px', '3' => '14px', '4' => '16px', '5' => '20px', '6' => '24px', '7' => '30px'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select>
+                    @foreach (['bold' => 'Bold', 'italic' => 'Italic', 'underline' => 'Underline', 'insertUnorderedList' => 'Bullets', 'insertOrderedList' => 'Numbers'] as $command => $label)<button type="button" data-description-command="{{ $command }}" class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm font-medium" aria-label="{{ $label }}">{{ $label }}</button>@endforeach
+                  </div>
+                  <div id="product-description-editor" contenteditable="true" role="textbox" aria-label="Description" aria-multiline="true" data-description-content class="min-h-40 px-3.5 py-3 text-sm text-light-primary-text focus:outline-none">{!! \App\Support\ProductDescriptionHtml::clean(old('description', $product->description)) !!}</div>
+                </div>
+                <textarea id="product-description" name="description" class="sr-only" tabindex="-1" aria-hidden="true">{{ old('description', $product->description) }}</textarea>
               </div>
             </div>
+            </div>
+            <div id="product-panel-media" role="tabpanel" aria-labelledby="product-tab-media" data-product-panel="media" class="space-y-4 sm:space-y-6" hidden>
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-500/20">
               <h2 class="text-lg font-bold text-gray-900 mb-4 sm:mb-6">
                 Upload Images & Videos
@@ -279,6 +301,8 @@
                 </div>
               </div>
             </div>
+            </div>
+            <div id="product-panel-variants" role="tabpanel" aria-labelledby="product-tab-variants" data-product-panel="variants" class="space-y-4 sm:space-y-6" hidden>
             <div class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-500/20">
               <div class="flex items-center justify-between mb-4 sm:mb-6">
                 <h2 class="text-lg font-bold text-gray-900">Variant</h2>
@@ -351,6 +375,8 @@
                 @error('tag_ids.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
               </div>
             </div>
+            </div>
+            <div id="product-panel-commerce" role="tabpanel" aria-labelledby="product-tab-commerce" data-product-panel="commerce" class="space-y-4 sm:space-y-6" hidden>
             <div class="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2" data-product-extra-fields>
               <section class="bg-white rounded-2xl p-4 sm:p-6 border border-gray-500/20"
                 aria-labelledby="product-pricing-heading">
@@ -449,6 +475,10 @@
                 <p class="mb-4 text-sm text-light-secondary-text">
                   Leave blank to use the store default.
                 </p>
+                <div class="mb-4 grid gap-3 sm:grid-cols-2">
+                  <label class="flex items-center gap-2 text-sm font-medium text-light-primary-text"><input type="hidden" name="not_returnable" value="0"><input type="checkbox" name="not_returnable" value="1" data-window-exclusion="return" @checked(old('not_returnable', $product->return_days !== null && (int) $product->return_days === 0)) class="size-4 accent-primary">Not eligible for return</label>
+                  <label class="flex items-center gap-2 text-sm font-medium text-light-primary-text"><input type="hidden" name="not_exchangeable" value="0"><input type="checkbox" name="not_exchangeable" value="1" data-window-exclusion="exchange" @checked(old('not_exchangeable', $product->exchange_days !== null && (int) $product->exchange_days === 0)) class="size-4 accent-primary">Not eligible for exchange</label>
+                </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label for="return-days" class="mb-2 block text-sm font-medium text-light-primary-text">
@@ -587,6 +617,10 @@
               </div>
             </div>
           </div>
+          </div>
+          <div id="product-panel-seo" role="tabpanel" aria-labelledby="product-tab-seo" data-product-panel="seo" hidden>
+            @include('admin.products.seo-information')
+          </div>
           <div class="flex items-center justify-end gap-4 pt-4 sm:pt-6">
             <a href="{{ route('admin.products.index') }}"
               class="rounded-full inline-flex items-center justify-center cursor-pointer font-bold transition-colors focus:outline-none disabled:cursor-not-allowed border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:text-[rgba(145,158,171,0.80)] disabled:border-[rgba(145,158,171,0.24)] disabled:opacity-100 px-4 py-1 h-9 text-sm leading-6">Cancel</a><button type="submit"
@@ -605,6 +639,12 @@
   <script src="{{ asset('js/add.js') }}?v={{ file_exists(public_path('js/add.js')) ? filemtime(public_path('js/add.js')) : time() }}"></script>
   <script src="{{ asset('js/product-tags.js') }}"></script>
   <script src="{{ asset('js/product-recommendations.js') }}"></script>
+  <script src="{{ asset('js/product-seo.js') }}"></script>
+  <script src="{{ asset('js/product-form-tabs.js') }}"></script>
+  <script src="{{ asset('js/product-return-window.js') }}"></script>
+  <script src="{{ asset('js/product-return-window.js') }}"></script>
+  <script src="{{ asset('js/product-return-window.js') }}"></script>
+  <script src="{{ asset('js/product-description-editor.js') }}"></script>
     <script src="{{ asset('js/product-attributes.js') }}"></script>
     <script src="{{ asset('js/admin-navigation.js') }}"></script>
 </body>

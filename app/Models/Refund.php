@@ -16,6 +16,7 @@ class Refund extends Model
         'payout_provider_id', 'gateway_payout_id', 'gateway_transfer_id', 'payout_reference_id',
         'payout_contact_id', 'payout_fund_account_id',
         'payout_destination_type', 'payout_destination', 'payout_attempt', 'processed_at', 'credit_note_sent_at',
+        'return_request_id',
     ];
 
     protected function casts(): array
@@ -34,6 +35,11 @@ class Refund extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function returnRequest(): BelongsTo
+    {
+        return $this->belongsTo(ReturnRequest::class);
     }
 
     public function paymentTransaction(): BelongsTo

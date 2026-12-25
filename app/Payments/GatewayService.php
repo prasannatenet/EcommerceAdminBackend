@@ -16,12 +16,18 @@ class GatewayService
         return Cache::lock('payment-init:'.$order->id, 15)->block(5, function () use ($order): array {
             $order->refresh()->load('paymentProvider');
 
-            return match ($order->paymentProvider->slug) {
+            $payment = match ($order->paymentProvider->slug) {
                 'stripe' => $this->stripeCheckout($order),
                 'razorpay' => $this->razorpayCheckout($order),
                 'cashfree' => $this->cashfreeCheckout($order),
                 default => throw new RuntimeException('Unsupported online payment provider.'),
             };
+            if ($order->payment_status === 'failed') {
+                $order->update(['payment_status' => 'initiated']);
+                $order->transactions()->where('type', 'payment')->latest('id')->first()?->update(['status' => 'initiated']);
+            }
+
+            return $payment;
         });
     }
 
@@ -136,13 +142,26 @@ class GatewayService
 
     public function razorpayIsCaptured(Order $order, string $paymentId): bool
     {
+        return $this->razorpayPaymentState($order, $paymentId) === 'captured';
+    }
+
+    public function razorpayPaymentState(Order $order, string $paymentId): string
+    {
         $provider = $order->paymentProvider;
         $payment = Http::withBasicAuth($provider->public_key, $provider->secret_key)->timeout(10)
             ->get('https://api.razorpay.com/v1/payments/'.$paymentId)->throw()->json();
 
-        return ($payment['id'] ?? null) === $paymentId && ($payment['order_id'] ?? null) === $order->gateway_order_id
-            && ($payment['status'] ?? null) === 'captured' && ($payment['currency'] ?? null) === 'INR'
-            && (int) ($payment['amount'] ?? -1) === (int) round((float) $order->total * 100);
+        if (($payment['id'] ?? null) !== $paymentId || ($payment['order_id'] ?? null) !== $order->gateway_order_id
+            || ($payment['currency'] ?? null) !== 'INR'
+            || (int) ($payment['amount'] ?? -1) !== (int) round((float) $order->total * 100)) {
+            return 'mismatch';
+        }
+
+        return match ($payment['status'] ?? null) {
+            'captured' => 'captured',
+            'failed' => 'failed',
+            default => 'pending',
+        };
     }
 
     public function cashfreeIsPaid(Order $order): bool

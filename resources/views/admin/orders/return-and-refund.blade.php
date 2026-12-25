@@ -129,6 +129,16 @@
                                                         <summary class="cursor-pointer rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white">Create refund</summary>
                                                         <form method="POST" action="{{ route('admin.orders.refunds.store', $order) }}" class="mt-3 w-72 space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
                                                             @csrf
+                                                            @if ($order->returnRequests->isNotEmpty())
+                                                                <label class="block text-xs font-semibold text-light-primary-text">Approved return
+                                                                    <select name="return_request_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm">
+                                                                        <option value="">Refund without linking a return</option>
+                                                                        @foreach ($order->returnRequests as $returnRequest)
+                                                                            <option value="{{ $returnRequest->id }}">Return #{{ $returnRequest->id }} · {{ $returnRequest->items->pluck('orderItem.product_name')->filter()->join(', ') }}</option>
+                                                                        @endforeach
+                                                                    </select>
+                                                                </label>
+                                                            @endif
                                                             <label class="block text-xs font-semibold text-light-primary-text">
                                                                 Refund method
                                                                 <select name="method" data-refund-method required class="mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm">

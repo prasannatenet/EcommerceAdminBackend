@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\PaymentProvider;
 use App\Models\Product;
 use App\Models\Refund;
+use App\Models\ReturnRequest;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -28,7 +29,7 @@ class RefundService
 
     public function __construct(private GatewayService $gateways, private PayoutGatewayService $payoutGateways) {}
 
-    public function createRefund(Order $order, Admin $admin, string $method, string $amount, string $reason): Refund
+    public function createRefund(Order $order, Admin $admin, string $method, string $amount, string $reason, ?int $returnRequestId = null): Refund
     {
         if (! in_array($method, ['razorpay', 'gehna_coins', 'bank_transfer'], true)) {
             throw ValidationException::withMessages(['method' => 'Choose a supported refund method.']);
@@ -45,7 +46,7 @@ class RefundService
             throw ValidationException::withMessages(['amount' => 'Gehna Coin refunds must use ₹0.02 increments at 50 coins per rupee.']);
         }
 
-        $refund = DB::transaction(function () use ($order, $admin, $method, $amountPaise, $reason): Refund {
+        $refund = DB::transaction(function () use ($order, $admin, $method, $amountPaise, $reason, $returnRequestId): Refund {
             $lockedOrder = Order::query()->with('paymentProvider')->lockForUpdate()->findOrFail($order->id);
             if ($lockedOrder->payment_status !== 'paid' || $lockedOrder->currency !== 'INR') {
                 throw ValidationException::withMessages(['order' => 'Only paid INR orders can be refunded.']);
@@ -56,6 +57,7 @@ class RefundService
             if ($amountPaise > $totalPaise - $reservedPaise) {
                 throw ValidationException::withMessages(['amount' => 'The refund amount exceeds the remaining refundable amount.']);
             }
+            $this->validateReturnRefund($lockedOrder, $returnRequestId, $amountPaise, $method);
 
             $paymentTransaction = null;
             $gatewayPaymentId = null;
@@ -99,6 +101,7 @@ class RefundService
                 'gateway_payment_id' => $gatewayPaymentId,
                 'receipt' => $method === 'razorpay' ? $uuid : null,
                 'reason' => trim($reason),
+                'return_request_id' => $returnRequestId,
                 'payload' => $method === 'razorpay' ? ['request' => $this->razorpayPayload($uuid, $lockedOrder, $amountPaise, $reason)] : null,
             ]);
 
@@ -140,13 +143,14 @@ class RefundService
         string $amount,
         string $reason,
         array $destination,
+        ?int $returnRequestId = null,
     ): Refund {
         $amountPaise = $this->amountToPaise($amount);
         if ($amountPaise < 100) {
             throw ValidationException::withMessages(['amount' => 'Provider payouts must be at least ₹1.00.']);
         }
 
-        $refund = DB::transaction(function () use ($order, $admin, $providerId, $amountPaise, $reason, $destination): Refund {
+        $refund = DB::transaction(function () use ($order, $admin, $providerId, $amountPaise, $reason, $destination, $returnRequestId): Refund {
             $lockedOrder = Order::query()->with('user')->lockForUpdate()->findOrFail($order->id);
             if ($lockedOrder->payment_status !== 'paid' || $lockedOrder->currency !== 'INR') {
                 throw ValidationException::withMessages(['order' => 'Only paid INR orders can be refunded.']);
@@ -162,6 +166,7 @@ class RefundService
             if ($amountPaise > $totalPaise - $reservedPaise) {
                 throw ValidationException::withMessages(['amount' => 'The refund amount exceeds the remaining refundable amount.']);
             }
+            $this->validateReturnRefund($lockedOrder, $returnRequestId, $amountPaise, 'provider_payout');
 
             $payoutDestination = $this->validatedPayoutDestination($provider, $lockedOrder, $destination);
             $uuid = (string) Str::uuid();
@@ -173,6 +178,7 @@ class RefundService
                 'amount' => $this->paiseToAmount($amountPaise),
                 'currency' => $lockedOrder->currency,
                 'reason' => trim($reason),
+                'return_request_id' => $returnRequestId,
                 'payout_provider_id' => $provider->id,
                 'payout_reference_id' => $provider->slug === 'stripe' ? null : $this->payoutReference($uuid, 1),
                 'payout_destination_type' => $provider->slug === 'stripe' ? 'stripe_connect' : $payoutDestination['type'],
@@ -630,8 +636,46 @@ class RefundService
         };
         $order->save();
 
+        if ($refund->return_request_id) {
+            $returnRequest = ReturnRequest::query()->find($refund->return_request_id);
+            if ($returnRequest) {
+                $requestedPaise = (int) round($returnRequest->items()->join('order_items', 'order_items.id', '=', 'return_request_items.order_item_id')->sum(DB::raw('order_items.unit_price * return_request_items.quantity')) * 100);
+                $returnPaidPaise = (int) round((float) $returnRequest->refunds()->where('status', 'processed')->sum('amount') * 100);
+                $returnRequest->update(['status' => match (true) {
+                    $returnPaidPaise >= $requestedPaise => 'refunded',
+                    $returnPaidPaise > 0 => 'partially_refunded',
+                    default => 'approved',
+                }]);
+            }
+        }
+
         if ($processedPaise >= $totalPaise && $totalPaise > 0 && $order->stock_deducted_at && ! $order->inventory_restocked_at) {
             $this->restockOrder($order, $refund);
+        }
+    }
+
+    private function validateReturnRefund(Order $order, ?int $returnRequestId, int $amountPaise, string $method): void
+    {
+        if (! $returnRequestId) {
+            return;
+        }
+
+        $returnRequest = ReturnRequest::query()->lockForUpdate()->find($returnRequestId);
+        if (! $returnRequest || $returnRequest->order_id !== $order->id || ! in_array($returnRequest->status, ['approved', 'partially_refunded'], true)) {
+            throw ValidationException::withMessages(['return_request_id' => 'Choose an approved return request for this order.']);
+        }
+        if (($returnRequest->payout_method === 'gehna_coins') !== ($method === 'gehna_coins')) {
+            throw ValidationException::withMessages(['method' => 'The refund method must match the payout method selected for this return.']);
+        }
+        $requestedPaise = (int) round($returnRequest->items()->join('order_items', 'order_items.id', '=', 'return_request_items.order_item_id')->sum(DB::raw('order_items.unit_price * return_request_items.quantity')) * 100);
+        $reservedPaise = (int) round((float) $returnRequest->refunds()->where(function ($query): void {
+            $query->whereIn('status', self::RESERVED_STATUSES)
+                ->orWhere(function ($query): void {
+                    $query->where('method', 'provider_payout')->whereNotNull('gateway_transfer_id')->whereIn('status', ['failed', 'reversed']);
+                });
+        })->sum('amount') * 100);
+        if ($amountPaise > $requestedPaise - $reservedPaise) {
+            throw ValidationException::withMessages(['amount' => 'The refund amount exceeds the remaining value of this return request.']);
         }
     }
 

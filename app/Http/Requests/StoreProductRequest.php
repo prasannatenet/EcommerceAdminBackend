@@ -3,10 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Models\Brand;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\Tag;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
@@ -28,6 +32,7 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'title_name' => ['nullable', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($this->route('product'))],
             'category' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
@@ -64,6 +69,12 @@ class StoreProductRequest extends FormRequest
             'weight' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'return_days' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'exchange_days' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'not_returnable' => ['sometimes', 'boolean'],
+            'not_exchangeable' => ['sometimes', 'boolean'],
+            'not_returnable' => ['sometimes', 'boolean'],
+            'not_exchangeable' => ['sometimes', 'boolean'],
+            'not_returnable' => ['sometimes', 'boolean'],
+            'not_exchangeable' => ['sometimes', 'boolean'],
             'upsell_search' => ['nullable', 'string', 'max:255'],
             'cross_sell_category' => ['nullable', 'string', 'max:255'],
             'cross_sell_search' => ['nullable', 'string', 'max:255'],
@@ -71,13 +82,86 @@ class StoreProductRequest extends FormRequest
             'promotional_discount_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'discount_duration' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['published', 'draft', 'pending'])],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:1000'],
+            'meta_keywords' => ['nullable', 'string', 'max:2000'],
+            'seo_slug' => ['nullable', 'string', 'max:255', 'regex:/^(?![0-9]+$)[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('products', 'seo_slug')->ignore($this->route('product'))],
+            'canonical_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'meta_robots' => ['nullable', Rule::in(['index, follow', 'noindex, follow', 'noindex, nofollow', 'index, nofollow'])],
+            'focus_keyword' => ['nullable', 'string', 'max:255'],
+            'secondary_keywords' => ['nullable', 'string', 'max:2000'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string', 'max:1000'],
+            'og_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'twitter_title' => ['nullable', 'string', 'max:255'],
+            'twitter_description' => ['nullable', 'string', 'max:1000'],
+            'twitter_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'image_alt_text' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('seo_slug') && $this->route('product') === null) {
+            $this->merge(['seo_slug' => Str::slug((string) ($this->input('title_name') ?: $this->input('name')))]);
+        }
+        if (! $this->filled('canonical_url') && $this->filled('seo_slug')) {
+            $this->merge(['canonical_url' => url('/'.$this->input('seo_slug'))]);
+        }
     }
 
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
             $currentProduct = $this->route('product');
+            $seoSlug = $this->input('seo_slug');
+            $canonicalUrl = $this->input('canonical_url');
+            if (filled($canonicalUrl)) {
+                $canonicalParts = parse_url((string) $canonicalUrl);
+                $siteParts = parse_url(url('/'));
+                $canonicalPath = is_array($canonicalParts) ? ($canonicalParts['path'] ?? '') : '';
+                $canonicalSlug = ltrim($canonicalPath, '/');
+                $validSite = is_array($canonicalParts)
+                    && ($canonicalParts['scheme'] ?? null) === ($siteParts['scheme'] ?? null)
+                    && ($canonicalParts['host'] ?? null) === ($siteParts['host'] ?? null)
+                    && ($canonicalParts['port'] ?? null) === ($siteParts['port'] ?? null)
+                    && ! isset($canonicalParts['query'])
+                    && ! isset($canonicalParts['fragment'])
+                    && ! isset($canonicalParts['user'])
+                    && ! isset($canonicalParts['pass']);
+                if (! $validSite || ! preg_match('/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/', $canonicalPath)) {
+                    $validator->errors()->add('canonical_url', 'Use a single slug path on this site, such as '.url('/product-slug').'.');
+                } else {
+                    $reservedPath = collect(Route::getRoutes()->getRoutes())
+                        ->contains(fn ($route): bool => $route->uri() === $canonicalSlug && in_array('GET', $route->methods(), true));
+                    $reservedByProduct = Product::query()
+                        ->where(fn ($query) => $query->where('canonical_url', $canonicalUrl)->orWhere('seo_slug', $canonicalSlug)->orWhere('slug', $canonicalSlug))
+                        ->when($currentProduct, fn ($query) => $query->whereKeyNot($currentProduct->id))
+                        ->exists();
+                    $reservedByRedirect = DB::table('product_seo_slug_redirects')
+                        ->where('slug', $canonicalSlug)
+                        ->when($currentProduct, fn ($query) => $query->where('product_id', '!=', $currentProduct->id))
+                        ->exists();
+                    if ($reservedPath || $reservedByProduct || $reservedByRedirect) {
+                        $validator->errors()->add('canonical_url', 'This canonical URL is already in use.');
+                    }
+                }
+            }
+            if (filled($seoSlug)) {
+                $reservedPath = collect(Route::getRoutes()->getRoutes())
+                    ->contains(fn ($route): bool => $route->uri() === $seoSlug && in_array('GET', $route->methods(), true));
+                $reservedByProduct = Product::query()
+                    ->where(fn ($query) => $query->where('slug', $seoSlug)->orWhere('canonical_url', url('/'.$seoSlug)))
+                    ->when($currentProduct, fn ($query) => $query->whereKeyNot($currentProduct->id))
+                    ->exists();
+                $reservedByRedirect = DB::table('product_seo_slug_redirects')
+                    ->where('slug', $seoSlug)
+                    ->when($currentProduct, fn ($query) => $query->where('product_id', '!=', $currentProduct->id))
+                    ->exists();
+                if ($reservedByProduct || $reservedByRedirect || $reservedPath) {
+                    $validator->errors()->add('seo_slug', 'This SEO URL slug is already in use.');
+                }
+            }
             if ($this->input('product_type') === 'variable') {
                 $variantGroups = $this->input('variant_groups') ?? [];
                 if ($variantGroups === [] && (! $this->filled('product_attribute_id') || ! $this->filled('variant_value'))) {

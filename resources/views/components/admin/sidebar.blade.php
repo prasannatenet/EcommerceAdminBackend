@@ -21,25 +21,32 @@
     request()->routeIs('admin.payment-methods.*') => 'payment-methods',
     request()->routeIs('admin.settings.general') => 'general-settings',
     request()->routeIs('admin.settings.shop') => 'shop-settings',
+    request()->routeIs('admin.email.*') => 'email',
+    request()->routeIs('admin.affiliate-marketing.*') => 'affiliate-marketing',
+    request()->routeIs('admin.sellers.index') => 'sellers',
+    request()->routeIs('admin.sellers.grid') => 'sellers.grid',
+    request()->routeIs('admin.sellers.pending') => 'sellers.pending',
     default => '',
   };
 @endphp
-<aside
-  id="admin-sidebar" @if ($shopFaviconUrl) data-shop-favicon-url="{{ $shopFaviconUrl }}" @endif class="h-screen shrink-0 fixed left-0 top-0 z-50 flex flex-col transition-all duration-300 -translate-x-full xl:translate-x-0 w-[280px] bg-primary-darker">
+<aside id="admin-sidebar" @if ($shopFaviconUrl) data-shop-favicon-url="{{ $shopFaviconUrl }}" @endif
+  class="h-screen shrink-0 fixed left-0 top-0 z-50 flex flex-col transition-all duration-300 -translate-x-full xl:translate-x-0 w-[280px] bg-primary-darker">
   <div class="p-4 flex items-center relative gap-2 shrink-0 ">
-    <a class="transition-opacity bg-white duration-300 opacity-100 visible" href="{{ route('admin.dashboard') }}"><img alt="Logo"
-        loading="lazy" width="200" decoding="async" class="max-w-none" style="color: transparent"
+    <a class="transition-opacity bg-white duration-300 opacity-100 visible" href="{{ route('admin.dashboard') }}"><img
+        alt="Logo" loading="lazy" width="200" decoding="async" class="max-w-none" style="color: transparent"
         src="{{ $shopLogoUrl ?? asset('images/logo/logo-white.svg') }}" /></a><a
       class="absolute left-1/2 -translate-x-1/2 transition-opacity duration-300 flex justify-center items-center opacity-0 invisible"
-      href="{{ route('admin.dashboard') }}"><img data-admin-compact-logo alt="Favicon" loading="lazy" width="32" height="32" decoding="async"
-        class="max-w-none object-contain" style="color: transparent" src="{{ $shopFaviconUrl ?? asset('images/logo/logo-white-icon.svg') }}" /></a><button
-      data-admin-sidebar-collapse type="button" aria-label="Collapse navigation" aria-expanded="true" class="hidden xl:inline-flex size-10 absolute -right-5 top-1/2 -translate-y-1/2 rounded-full justify-center items-center shadow-md z-50 transition-transform duration-300 bg-white text-light-primary-text">
+      href="{{ route('admin.dashboard') }}"><img data-admin-compact-logo alt="Favicon" loading="lazy" width="32"
+        height="32" decoding="async" class="max-w-none object-contain" style="color: transparent"
+        src="{{ $shopFaviconUrl ?? asset('images/logo/logo-white-icon.svg') }}" /></a><button
+      data-admin-sidebar-collapse type="button" aria-label="Collapse navigation" aria-expanded="true"
+      class="hidden xl:inline-flex size-10 absolute -right-5 top-1/2 -translate-y-1/2 rounded-full justify-center items-center shadow-md z-50 transition-transform duration-300 bg-white text-light-primary-text">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-6">
         <path fill="currentColor"
           d="M12 1.25c5.937 0 10.75 4.814 10.75 10.75 0 5.938-4.813 10.75-10.75 10.75S1.25 17.939 1.25 12C1.25 6.065 6.063 1.25 12 1.25m0 1.5a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5m2.586 4.72L10.96 12l3.625 4.532-1.172.938L9.04 12l4.375-5.468z">
         </path>
-      </svg></button><button
-      data-admin-sidebar-close type="button" aria-label="Close navigation" class="xl:hidden absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-md text-white hover:bg-white/10">
+      </svg></button><button data-admin-sidebar-close type="button" aria-label="Close navigation"
+      class="xl:hidden absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-md text-white hover:bg-white/10">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32" class="size-6">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M25.334 6.667 6.667 25.333m0-18.666 18.667 18.666"></path>
@@ -147,7 +154,8 @@
           </div>
         </div>
         <div>
-          <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'inventory' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'inventory' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
             href="{{ route('admin.inventory.index') }}" @if ($active === 'inventory') aria-current="page" @endif>
             <div class="flex items-center gap-3 min-w-0">
               <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
@@ -168,8 +176,7 @@
       <div class="space-y-1">
         <div>
           <div>
-            <button
-              data-admin-sidebar-submenu type="button"
+            <button data-admin-sidebar-submenu type="button"
               class="w-full font-semibold flex items-center rounded-lg transition-colors py-2 pl-3 pr-3 {{ in_array($active, ['orders', 'orders.return-and-refund', 'orders.abandoned-cart', 'orders.transactions'], true) ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-4">
               <div class="flex items-center gap-3 min-w-0">
                 <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
@@ -212,9 +219,73 @@
           </div>
         </div>
         <div>
-          <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'transactions' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
-            href="{{ route('admin.transactions.index') }}" @if (in_array($active, ['orders.transactions', 'transactions'], true)) aria-current="page"
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'delivery-partners' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+            href="{{ route('admin.delivery-partners.index') }}" @if ($active === 'delivery-partners') aria-current="page"
             @endif>
+            <div class="flex items-center gap-3 min-w-0">
+              <span class=""><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 64 64"
+                  fill="none" stroke="currentColor" stroke-width="3.6" aria-hidden="true">
+
+                  <path d="M16 20 34 11l18 9v8" />
+                  <path d="M10 26l6-3" />
+                  <path d="M23 16.5 34 11" />
+                  <path d="M16 23v24" />
+                  <path d="M46 23v14" />
+
+
+                  <rect x="28" y="23" width="12" height="10" rx="1.5" />
+                  <path d="M34 23v10M28 28h12" />
+
+
+                  <path d="M59 25c0 5.8-6.5 11.2-6.5 11.2S46 30.8 46 25a6.5 6.5 0 0 1 13 0Z" />
+                  <circle cx="52.5" cy="25" r="2.2" />
+
+
+                  <rect x="5" y="48" width="16" height="13" rx="1.5" />
+                  <path d="M10 48v4.5h6V48" />
+                  <path d="M14 48V39h8v12" />
+
+
+                  <path d="M32 37h-10v19h7" />
+                  <path d="M37 37h17v19H43" />
+                  <path d="M27 42h13" />
+                  <path d="M31 46.5h13" />
+                  <path d="M37 51h9" />
+
+
+                  <path d="M54 41h4.5l4.5 6v9h-3" />
+                  <path d="M57 41v8h5.5" />
+
+
+                  <circle cx="36" cy="56" r="5" />
+                  <circle cx="36" cy="56" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="56" cy="56" r="5" />
+                  <circle cx="56" cy="56" r="1.2" fill="currentColor" stroke="none" />
+                </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Delivery Partners</span>
+            </div>
+          </a>
+        </div>
+        <div>
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'shipments' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+            href="{{ route('admin.shipments.index') }}" @if ($active === 'shipments') aria-current="page" @endif>
+            <div class="flex items-center gap-3 min-w-0">
+              <span class=""><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                  <path d="M15 18H9" />
+                  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                  <circle cx="17" cy="18" r="2" />
+                  <circle cx="7" cy="18" r="2" />
+                </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Shipment</span>
+            </div>
+          </a>
+        </div>
+        <div>
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'transactions' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+            href="{{ route('admin.transactions.index') }}" @if (in_array($active, ['orders.transactions', 'transactions'], true)) aria-current="page" @endif>
             <div class="flex items-center gap-3 min-w-0">
               <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
                   <path fill="currentColor"
@@ -258,8 +329,7 @@
         </div>
         {{-- <div>
           <div>
-            <button
-              data-admin-sidebar-submenu type="button"
+            <button data-admin-sidebar-submenu type="button"
               class="w-full font-semibold flex items-center rounded-lg transition-colors py-2 pl-3 pr-3 {{ in_array($active, ['sellers', 'sellers.grid', 'sellers.pending'], true) ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-4"
               aria-expanded="false">
               <div class="flex items-center gap-3 min-w-0">
@@ -297,7 +367,8 @@
           </div>
         </div> --}}
         <div>
-          <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'customers' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'customers' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
             href="{{ route('admin.customers.index') }}" @if ($active === 'customers') aria-current="page" @endif>
             <div class="flex items-center gap-3 min-w-0">
               <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
@@ -317,7 +388,8 @@
       </div>
       <div class="space-y-1">
         <div>
-          <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'sales-reports' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
+          <a data-admin-sidebar-active
+            class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'sales-reports' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
             href="{{ route('admin.sales-reports.index') }}" @if ($active === 'sales-reports') aria-current="page" @endif>
             <div class="flex items-center gap-3 min-w-0">
               <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
@@ -408,7 +480,8 @@
           </div>
           <div class="space-y-1">
             <div>
-              <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'coupons' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'coupons' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
                 href="{{ route('admin.coupons.index') }}" @if ($active === 'coupons') aria-current="page" @endif>
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
@@ -421,7 +494,8 @@
               </a>
             </div>
             <div>
-              <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'combos' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'combos' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
                 href="{{ route('admin.combos.index') }}" @if ($active === 'combos') aria-current="page" @endif>
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
@@ -577,8 +651,10 @@
           </div>
           <div class="space-y-1">
             <div>
-              <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group justify-between px-3 {{ $active === 'general-settings' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }}"
-                href="{{ route('admin.settings.general') }}" @if ($active === 'general-settings') aria-current="page" @endif>
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group justify-between px-3 {{ $active === 'general-settings' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }}"
+                href="{{ route('admin.settings.general') }}" @if ($active === 'general-settings') aria-current="page"
+                @endif>
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                       class="size-5.5">
@@ -590,7 +666,8 @@
               </a>
             </div>
             <div>
-              <a data-admin-sidebar-active class="flex items-center rounded-md transition-colors py-2 group justify-between px-3 {{ $active === 'shop-settings' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }}"
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group justify-between px-3 {{ $active === 'shop-settings' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }}"
                 href="{{ route('admin.settings.shop') }}" @if ($active === 'shop-settings') aria-current="page" @endif>
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
@@ -663,26 +740,16 @@
               </a>
             </div>
             <div>
-              <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 {{ $active === 'payment-methods' ? 'bg-primary-lighter text-primary' : 'text-white' }} justify-between px-3"
-                href="{{ route('admin.payment-methods.index') }}">
+              <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 {{ $active === 'email' ? 'bg-primary-lighter text-primary' : 'text-white' }} justify-between px-3"
+                href="{{ route('admin.email.index') }}" @if ($active === 'email') aria-current="page" @endif>
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class=""><svg xmlns="http://www.w3.org/2000/svg"
-     fill="none"
-     viewBox="0 0 22 22"
-     class="size-5.5">
-    <path
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        d="M3.75 4.75h14.5c.966 0 1.75.784 1.75 1.75v9c0 .966-.784 1.75-1.75 1.75H3.75A1.75 1.75 0 0 1 2 15.5v-9c0-.966.784-1.75 1.75-1.75Z"/>
-    <path
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        d="m3 6 8 6 8-6"/>
-</svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Email</span>
+                  <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
+                      class="size-5.5">
+                      <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 4.75h14.5c.966 0 1.75.784 1.75 1.75v9c0 .966-.784 1.75-1.75 1.75H3.75A1.75 1.75 0 0 1 2 15.5v-9c0-.966.784-1.75 1.75-1.75Z" />
+                      <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        d="m3 6 8 6 8-6" />
+                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Email</span>
                 </div>
               </a>
             </div>
@@ -690,23 +757,13 @@
               <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 {{ $active === 'payment-methods' ? 'bg-primary-lighter text-primary' : 'text-white' }} justify-between px-3"
                 href="{{ route('admin.payment-methods.index') }}">
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class=""><svg xmlns="http://www.w3.org/2000/svg"
-     fill="none"
-     viewBox="0 0 22 22"
-     class="size-5.5">
-    <path
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        d="M11 2.5a8.25 8.25 0 0 0-7.12 12.42L2.75 19.5l4.72-1.11A8.25 8.25 0 1 0 11 2.5Z"/>
-    <path
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        d="M8.1 7.5c-.2-.45-.42-.46-.62-.47h-.53c-.18 0-.47.07-.72.35-.25.28-.95.93-.95 2.27s.97 2.63 1.1 2.81c.14.18 1.87 3 4.62 4.08 2.28.9 2.75.72 3.25.67.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.12-.25-.18-.53-.32-.28-.14-1.62-.8-1.87-.9-.25-.1-.43-.14-.6.14-.18.28-.69.9-.84 1.08-.15.18-.31.2-.59.07-.28-.14-1.17-.43-2.23-1.37-.82-.73-1.38-1.63-1.54-1.91-.16-.28-.02-.43.12-.57.12-.12.28-.32.42-.48.14-.16.18-.28.28-.46.09-.18.04-.34-.03-.48-.07-.14-.6-1.5-.82-2.02Z"/>
-</svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Whats App</span>
+                  <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
+                      class="size-5.5">
+                      <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        d="M11 2.5a8.25 8.25 0 0 0-7.12 12.42L2.75 19.5l4.72-1.11A8.25 8.25 0 1 0 11 2.5Z" />
+                      <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        d="M8.1 7.5c-.2-.45-.42-.46-.62-.47h-.53c-.18 0-.47.07-.72.35-.25.28-.95.93-.95 2.27s.97 2.63 1.1 2.81c.14.18 1.87 3 4.62 4.08 2.28.9 2.75.72 3.25.67.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.12-.25-.18-.53-.32-.28-.14-1.62-.8-1.87-.9-.25-.1-.43-.14-.6.14-.18.28-.69.9-.84 1.08-.15.18-.31.2-.59.07-.28-.14-1.17-.43-2.23-1.37-.82-.73-1.38-1.63-1.54-1.91-.16-.28-.02-.43.12-.57.12-.12.28-.32.42-.48.14-.16.18-.28.28-.46.09-.18.04-.34-.03-.48-.07-.14-.6-1.5-.82-2.02Z" />
+                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Whats App</span>
                 </div>
               </a>
             </div>
@@ -723,18 +780,128 @@
                 </div>
               </a>
             </div>
+          </div>
+        </div>
+        <div class="mb-6">
+          <div
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 text-warning-light px-4">
+            MARKETING
+          </div>
+          <div class="space-y-1">
             <div>
-              <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                href="{{ route('admin.sales-reports.index') }}">
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'affiliate-marketing' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+                href="{{ route('admin.affiliate-marketing.index') }}" @if ($active === 'affiliate-marketing')
+                aria-current="page" @endif>
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                       class="size-5.5">
                       <path fill="currentColor"
                         d="M16.769 1.097c1.318.132 2.335 1.23 2.995 2.549.725 1.451 1.152 3.404 1.152 5.52s-.427 4.07-1.152 5.522c-.704 1.406-1.814 2.562-3.264 2.562-1.552 0-3.84-.582-6.087-1.294a84 84 0 0 1-4.161-1.458 4.68 4.68 0 0 0 2.412 4.031l1.781.98a.75.75 0 0 1-.723 1.314l-1.782-.98a6.19 6.19 0 0 1-3.17-5.914q-.352-.138-.675-.266c-1.845-.738-3.012-2.531-3.012-4.497s1.167-3.76 3.012-4.497c1.7-.68 4.04-1.57 6.318-2.292 2.247-.712 4.535-1.294 6.087-1.294zM16.5 2.583c-.575 0-1.298.486-1.922 1.733-.601 1.203-.995 2.916-.995 4.85s.394 3.648.995 4.85c.624 1.248 1.347 1.734 1.922 1.734s1.298-.486 1.922-1.733c.601-1.203.994-2.917.994-4.851 0-1.933-.393-3.647-.994-4.85-.624-1.246-1.347-1.733-1.922-1.733m-2.922.455a42 42 0 0 0-2.712.769c-2.228.706-4.53 1.582-6.215 2.256-1.255.501-2.068 1.73-2.068 3.103s.813 2.602 2.068 3.105c1.685.673 3.987 1.548 6.215 2.254.95.301 1.87.564 2.711.769a7 7 0 0 1-.34-.607c-.726-1.451-1.154-3.405-1.154-5.521s.428-4.069 1.153-5.52q.158-.315.342-.608">
                       </path>
-                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Marketing Tools</span>
+                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Affiliate Marketing</span>
                 </div>
               </a>
+            </div>
+          </div>
+        </div>
+
+
+         <div class="mb-6">
+          <div
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 text-warning-light px-4">
+            WEBSITE
+          </div>
+          <div class="space-y-1">
+            <div>
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'sliders' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+                href="{{ route('admin.sliders.index') }}" @if ($active === 'sliders') aria-current="page" @endif>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class=""><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <rect x="4" y="5" width="16" height="11" rx="2" />
+                      <circle cx="9" cy="19" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="15" cy="19" r="1" fill="currentColor" stroke="none" />
+                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Sliders</span>
+                </div>
+              </a>
+            </div>
+            
+            <div>
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'faqs' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+                href="{{ route('admin.faqs.index') }}" @if ($active === 'faqs') aria-current="page" @endif>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      <path d="M10 8.5a2 2 0 0 1 3.8.8c0 1.4-1.8 1.8-1.8 3.1" />
+                      <circle cx="12" cy="14.5" r="0.8" fill="currentColor" stroke="none" />
+                    </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">FAQs</span>
+                </div>
+              </a>
+            </div>
+           
+
+            <div>
+              <a data-admin-sidebar-active
+                class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'testimonials' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+                href="{{ route('admin.testimonials.index') }}" @if ($active === 'testimonials') aria-current="page" @endif>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <circle cx="12" cy="9" r="5.5" />
+  <path d="m12 6.2.85 1.72 1.9.28-1.37 1.34.32 1.89L12 10.5l-1.7.93.32-1.89L9.25 8.2l1.9-.28L12 6.2Z" />
+  <path d="m8.8 13.8-1.8 7.2 5-2.6 5 2.6-1.8-7.2" />
+</svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Testimonials</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 text-warning-light px-4">
+            SELLERS
+          </div>
+          <div class="space-y-1">
+            <button data-admin-sidebar-submenu type="button" aria-expanded="false"
+              class="w-full font-semibold flex items-center rounded-lg transition-colors py-2 pl-3 pr-3 text-white hover:bg-white/5 justify-between px-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
+                    <path fill="currentColor"
+                      d="M13.75 11.75c.843 0 1.55.001 2.111-.074.583-.078 1.118-.252 1.55-.683.43-.43.604-.966.682-1.549.075-.56.074-1.268.074-2.11V5.5c0-.843.001-1.551-.074-2.112-.079-.582-.252-1.117-.683-1.548-.43-.431-.966-.604-1.549-.683-.56-.075-1.268-.074-2.111-.074h-1.833c-.843 0-1.551-.001-2.112.074-.583.079-1.117.252-1.548.683-.431.43-.604.966-.683 1.548C7.5 3.948 7.5 4.658 7.5 5.5v1.833c0 .843-.001 1.55.074 2.111.079.583.252 1.118.683 1.55.43.43.966.604 1.548.682.56.075 1.269.074 2.112.074zm-1.833-1.5c-.886 0-1.474-.002-1.912-.06-.416-.056-.582-.151-.688-.257s-.2-.272-.256-.688C9 8.808 9 8.218 9 7.333V5.5c0-.885.002-1.474.06-1.912.056-.416.151-.582.257-.687s.272-.201.688-.257c.438-.06 1.027-.06 1.912-.06h1.833c.885 0 1.475 0 1.912.06.416.056.582.15.688.257.105.105.2.271.256.687.06.438.061 1.027.061 1.912v1.833c0 .885-.002 1.475-.06 1.912-.056.416-.152.582-.257.688s-.272.2-.688.257c-.437.058-1.027.06-1.912.06zm1.833-4.917a.75.75 0 0 0 0-1.5h-1.833a.75.75 0 0 0 0 1.5zM9.315 20.811a2.58 2.58 0 0 0 2.026-.241l6.89-3.975c.888-.513 1.115-1.694.525-2.512a2.57 2.57 0 0 0-2.849-.968l-3.748 1.152a2.45 2.45 0 0 0-1.916-.923h-.956c-.157 0-.31-.036-.45-.103l-1.871-.906a2.5 2.5 0 0 0-1.104-.252H3.667a.75.75 0 0 0 0 1.5h2.195c.157 0 .312.036.45.103l1.873.905c.343.166.72.253 1.102.253h.956c.337 0 .616.164.777.4l-1.693.468a1.04 1.04 0 0 1-.727-.064l-2.001-.97a.75.75 0 0 0-.654 1.351l2.001.968a2.54 2.54 0 0 0 1.78.161l2.33-.644a.83.83 0 0 0 .611-.801l-.002-.032 3.683-1.132.003-.001c.429-.133.905.02 1.189.413a.24.24 0 0 1 .038.19.21.21 0 0 1-.098.144l-6.888 3.976a1.08 1.08 0 0 1-.85.101l-5.862-1.74a.75.75 0 0 0-.426 1.438z">
+                    </path>
+                  </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Sellers</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" size="16" class="shrink-0 size-4">
+                <path fill="currentColor"
+                  d="M6.897 4.555a.75.75 0 0 1 1.048-.159l.002.001.003.002.054.041.164.122a46 46 0 0 1 2.325 1.877c.634.55 1.288 1.16 1.789 1.727.25.282.477.572.646.853.157.26.322.607.323.98 0 .374-.166.72-.323.981a6 6 0 0 1-.646.854c-.501.566-1.155 1.175-1.79 1.726a44 44 0 0 1-2.324 1.877l-.164.122-.054.041-.003.002-.001.001h-.001a.75.75 0 1 1-.889-1.207l.002-.003.01-.007.041-.029.154-.116a46 46 0 0 0 2.245-1.814c.616-.534 1.212-1.093 1.649-1.587a4.6 4.6 0 0 0 .486-.634c.068-.113.094-.18.103-.206a1 1 0 0 0-.103-.206 4.6 4.6 0 0 0-.486-.635c-.437-.494-1.032-1.053-1.648-1.587a43 43 0 0 0-2.246-1.814l-.154-.116-.04-.03q-.008-.003-.01-.006-.002-.001-.003-.002a.75.75 0 0 1-.159-1.049">
+                </path>
+              </svg>
+            </button>
+            <div class="grid transition-all duration-300 ease-in-out grid-rows-[0fr] opacity-0 mt-0">
+              <div class="overflow-hidden min-h-0 relative space-y-0">
+                <div
+                  class="admin-sidebar-track absolute left-[30px] top-[22px] bottom-[22px] w-[2px] z-0 bg-gray-500/20"
+                  aria-hidden="true"><span class="admin-sidebar-track-fill"></span></div>
+                <a class="relative block pl-[50px] py-2 text-sm transition-colors z-10 {{ $active === 'sellers' ? 'text-primary-light font-semibold' : 'text-white hover:text-primary-light' }}"
+                  href="{{ route('admin.sellers.index') }}" @if ($active === 'sellers') aria-current="page" @endif>
+                  <div class="absolute left-[27px] top-[14px] w-2 h-2 rounded-full z-20 bg-gray-500/20"></div>
+                  All Sellers
+                </a><a
+                  class="relative block pl-[50px] py-2 text-sm transition-colors z-10 {{ $active === 'sellers.grid' ? 'text-primary-light font-semibold' : 'text-white hover:text-primary-light' }}"
+                  href="{{ route('admin.sellers.grid') }}" @if ($active === 'sellers.grid') aria-current="page"
+                  @endif>Seller Grid</a><a
+                  class="relative block pl-[50px] py-2 text-sm transition-colors z-10 {{ $active === 'sellers.pending' ? 'text-primary-light font-semibold' : 'text-white hover:text-primary-light' }}"
+                  href="{{ route('admin.sellers.pending') }}" @if ($active === 'sellers.pending') aria-current="page"
+                  @endif>
+                  <div class="absolute left-[27px] top-[14px] w-2 h-2 rounded-full z-20 bg-gray-500/20"></div>
+                  Pending Sellers
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -832,3 +999,4 @@
     }
   }
 </style>
+
