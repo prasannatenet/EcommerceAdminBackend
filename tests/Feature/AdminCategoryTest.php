@@ -56,6 +56,8 @@ class AdminCategoryTest extends TestCase
         $this->assertSame($admin->id, $category->created_by);
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'description' => 'Outerwear and jackets.']);
         Storage::disk('public')->assertExists($category->image);
+        $this->assertStringEndsWith('.webp', $category->image);
+        $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($category->image))['mime']);
     }
 
     public function test_category_image_cannot_exceed_three_megabytes_and_parent_must_exist(): void

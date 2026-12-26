@@ -14,6 +14,7 @@ use App\Models\ProductReview;
 use App\Models\Tag;
 use App\Support\AdminPagination;
 use App\Support\ProductDescriptionHtml;
+use App\Support\WebpImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -410,6 +411,10 @@ class ProductController extends Controller
 
     private function storeUpload(UploadedFile $file, string $directory): string
     {
+        if ($directory !== 'products/videos') {
+            return WebpImage::store($file, $directory);
+        }
+
         $path = $file->storePublicly($directory, 'public');
 
         if ($path === false) {

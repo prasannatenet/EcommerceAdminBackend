@@ -351,6 +351,47 @@ class AdminRefundTest extends TestCase
             ->assertRedirect(route('admin.login'));
     }
 
+    public function test_approved_return_limits_linked_refunds_and_updates_status(): void
+    {
+        Mail::fake();
+        $admin = Admin::factory()->create();
+        $customer = User::factory()->create();
+        $order = $this->createPaidOrder($customer);
+        $product = Product::factory()->create();
+        $item = $order->items()->create(['product_id' => $product->id, 'product_name' => $product->name, 'quantity' => 2, 'unit_price' => 50, 'line_total' => 100]);
+        $returnRequest = $order->returnRequests()->create(['user_id' => $customer->id, 'status' => 'approved', 'payout_method' => 'gehna_coins', 'reason' => 'Damaged']);
+        $returnRequest->items()->create(['order_item_id' => $item->id, 'quantity' => 1]);
+
+        $this->actingAs($admin, 'admin')->post(route('admin.orders.refunds.store', $order), [
+            'method' => 'bank_transfer', 'amount' => '10.00', 'reason' => 'Return approved', 'return_request_id' => $returnRequest->id,
+        ])->assertSessionHasErrors('method');
+
+        $this->actingAs($admin, 'admin')->post(route('admin.orders.refunds.store', $order), [
+            'method' => 'gehna_coins', 'amount' => '60.00', 'reason' => 'Return approved', 'return_request_id' => $returnRequest->id,
+        ])->assertSessionHasErrors('amount');
+        $this->assertDatabaseCount('refunds', 0);
+
+        $this->post(route('admin.orders.refunds.store', $order), [
+            'method' => 'gehna_coins', 'amount' => '50.00', 'reason' => 'Return approved', 'return_request_id' => $returnRequest->id,
+        ])->assertRedirect();
+        $this->assertSame('refunded', $returnRequest->fresh()->status);
+        $this->assertSame(2500, $customer->fresh()->gehna_coins);
+        $this->assertSame($returnRequest->id, $order->refunds()->firstOrFail()->return_request_id);
+    }
+
+    public function test_admin_can_download_invoice_and_processed_credit_note_pdfs(): void
+    {
+        $admin = Admin::factory()->create();
+        $order = $this->createPaidOrder(User::factory()->create());
+        $order->items()->create(['product_name' => 'Sample product', 'quantity' => 1, 'unit_price' => 100, 'line_total' => 100]);
+        $refund = $order->refunds()->create(['uuid' => (string) Str::uuid(), 'method' => 'bank_transfer', 'status' => 'processed', 'amount' => 10, 'currency' => 'INR', 'reason' => 'Return']);
+
+        $invoice = $this->actingAs($admin, 'admin')->get(route('admin.orders.invoice.pdf', $order))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $creditNote = $this->get(route('admin.refunds.credit-note.pdf', $refund))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-1.4', $invoice->getContent());
+        $this->assertStringContainsString('%%EOF', $creditNote->getContent());
+    }
+
     public function test_razorpay_refund_uses_idempotent_request_and_stays_pending_until_processed(): void
     {
         Http::preventStrayRequests();

@@ -1,7 +1,7 @@
 (() => {
   const themePalettes = {
     teal: {
-      label: "Teal (default)",
+      label: "Teal",
       variables: {
         "--color-primary": "#088178",
         "--color-primary-dark": "#056d6e",
@@ -23,7 +23,7 @@
       },
     },
     violet: {
-      label: "Violet",
+      label: "Violet (default)",
       variables: {
         "--color-primary": "#7c3aed",
         "--color-primary-dark": "#6d28d9",
@@ -68,7 +68,7 @@
     savedTheme,
   )
     ? savedTheme
-    : "teal";
+    : "violet";
   const applyTheme = (themeId) => {
     Object.entries(themePalettes[themeId].variables).forEach(
       ([property, value]) => {

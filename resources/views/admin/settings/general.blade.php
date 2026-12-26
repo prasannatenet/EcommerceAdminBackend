@@ -12,11 +12,11 @@
     <h2 id="personal-information" class="mb-6 text-lg font-bold text-light-primary-text">Personal Information</h2>
     <div class="flex flex-col gap-6 xl:flex-row">
       <label class="flex min-h-[200px] w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-500/30 p-6 text-center hover:bg-gray-50 xl:aspect-square xl:w-[376px]">
-        <input type="file" name="photo" accept=".jpeg,.jpg,.png,.gif" class="sr-only">
+        <input type="file" name="photo" accept=".jpeg,.jpg,.png,.gif,.webp,.bmp,.avif" class="sr-only">
         @if ($photoUrl)<img src="{{ $photoUrl }}" alt="Current user photo" class="size-24 rounded-full object-cover">@endif
-        <span class="text-4xl text-light-primary-text" aria-hidden="true">＋</span>
+        <span class="text-4xl text-light-primary-text" aria-hidden="true">&#43;</span>
         <span class="text-sm font-semibold text-light-secondary-text">User Photo</span>
-        <span class="text-xs text-light-secondary-text">Allowed JPEG, PNG, or GIF · Max size 3.1 MB</span>
+        <span class="text-xs text-light-secondary-text">JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP &middot; Max size 3.1 MB</span>
       </label>
       <div class="grid w-full grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-x-6">
         <x-admin.settings-field name="full_name" label="Full name" :value="$admin->name" />
@@ -39,7 +39,7 @@
       @foreach (['Order updates', 'Product updates', 'Customer activity', 'Inventory alerts', 'Promotions', 'Security alerts'] as $index => $notification)
         <label class="flex items-start justify-between gap-4 rounded-2xl p-4 {{ ['bg-accent-1/60', 'bg-accent-2/60', 'bg-accent-3/60', 'bg-accent-4/60', 'bg-accent-5/60', 'bg-accent-6/60'][$index] }}">
           <span class="flex gap-3">
-            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-xl" aria-hidden="true">◌</span>
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-xl" aria-hidden="true">&#9671;</span>
             <span><span class="block font-bold text-light-primary-text">{{ $notification }}</span><span class="mt-1 block text-sm text-light-secondary-text">Choose whether to receive these notifications.</span></span>
           </span>
           @php($key = 'notify_'.strtolower(str_replace(' ', '_', $notification)))

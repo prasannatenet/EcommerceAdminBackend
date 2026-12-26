@@ -27,10 +27,10 @@
             <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               @foreach (['banner' => 'Brand Banner', 'logo' => 'Brand Logo'] as $field => $label)
                 <label class="group flex min-h-[200px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-500/30 bg-white p-5 text-center transition-colors hover:bg-gray-50">
-                  <input type="file" name="{{ $field }}" accept="image/jpeg,image/png,image/gif,image/webp" class="sr-only" data-brand-image-input data-preview-target="{{ $field }}-preview">
+                  <input type="file" name="{{ $field }}" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif" class="sr-only" data-brand-image-input data-preview-target="{{ $field }}-preview">
                   <img id="{{ $field }}-preview" src="{{ $brand->{$field} ? asset('storage/'.$brand->{$field}) : '' }}" alt="{{ $label }} preview" class="{{ $brand->{$field} ? '' : 'hidden' }} mb-3 max-h-28 max-w-full rounded-lg object-contain">
                   <span class="text-sm font-semibold text-light-secondary-text">{{ $label }}</span>
-                  <span class="mt-1 text-xs text-light-secondary-text">Allowed JPG, PNG, GIF, WEBP Â· Max 3 MB</span>
+                  <span class="mt-1 text-xs text-light-secondary-text">Allowed JPG, PNG, GIF, WEBP Ã‚Â· Max 3 MB</span>
                   <span class="mt-3 rounded-full border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-700">Choose image</span>
                   @error($field)<span class="mt-2 text-xs text-error">{{ $message }}</span>@enderror
                 </label>

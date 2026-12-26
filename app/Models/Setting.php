@@ -14,6 +14,18 @@ class Setting extends Model
     protected $fillable = ['scope', 'key', 'value'];
 
     /** @return array<string, string|null> */
+    public static function whatsAppSettings(): array
+    {
+        return self::query()->where('scope', 'whatsapp')->get()->mapWithKeys(function (self $setting): array {
+            if ($setting->key === 'access_token') {
+                $setting->mergeCasts(['value' => 'encrypted']);
+            }
+
+            return [$setting->key => $setting->value];
+        })->all();
+    }
+
+    /** @return array<string, string|null> */
     public static function mailSettings(): array
     {
         $settings = self::query()->where('scope', 'email')->get()->keyBy('key');

@@ -7,6 +7,7 @@ use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -109,6 +110,10 @@ class AdminSettingsTest extends TestCase
         $this->assertNotNull($faviconPath);
         Storage::disk('public')->assertExists($logoPath);
         Storage::disk('public')->assertExists($faviconPath);
+        $this->assertStringEndsWith('.webp', $logoPath);
+        $this->assertStringEndsWith('.webp', $faviconPath);
+        $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($logoPath))['mime']);
+        $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($faviconPath))['mime']);
 
         $response = $this->actingAs($admin, 'admin')->get(route('admin.settings.shop'));
         $response
@@ -150,6 +155,8 @@ class AdminSettingsTest extends TestCase
         $path = Setting::query()->where('scope', 'shop')->where('key', 'favicon_path')->value('value');
         $this->assertNotNull($path);
         Storage::disk('public')->assertExists($path);
+        $this->assertStringEndsWith('.webp', $path);
+        $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($path))['mime']);
     }
 
     public function test_uploaded_admin_photo_appears_in_header_only_for_its_owner(): void
@@ -171,5 +178,101 @@ class AdminSettingsTest extends TestCase
         $this->actingAs($otherAdmin, 'admin')->get(route('admin.settings.general'))
             ->assertOk()
             ->assertDontSee('data-admin-profile-avatar', false);
+    }
+
+    public function test_admin_can_save_email_settings_and_keep_an_existing_encrypted_password(): void
+    {
+        $admin = Admin::factory()->create();
+        $fields = [
+            'smtp_host' => 'smtp.example.com',
+            'smtp_port' => '587',
+            'smtp_encryption' => 'starttls',
+            'smtp_username' => 'sender@example.com',
+            'smtp_password' => 'secret-password',
+            'smtp_from_email' => 'sender@example.com',
+            'smtp_from_name' => 'Example Shop',
+        ];
+
+        $this->actingAs($admin, 'admin')->patch(route('admin.email.update'), $fields)
+            ->assertRedirect(route('admin.email.index'));
+
+        $storedPassword = Setting::query()->where('scope', 'email')->where('key', 'smtp_password')->value('value');
+        $this->assertNotSame('secret-password', $storedPassword);
+        $this->assertSame('secret-password', Setting::mailSettings()['smtp_password']);
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('smtp.example.com', config('mail.mailers.smtp.host'));
+        $this->assertSame('Example Shop', config('mail.from.name'));
+
+        $fields['smtp_password'] = '';
+        $this->actingAs($admin, 'admin')->patch(route('admin.email.update'), $fields)
+            ->assertRedirect(route('admin.email.index'));
+        $this->assertSame($storedPassword, Setting::query()->where('scope', 'email')->where('key', 'smtp_password')->value('value'));
+
+        $this->actingAs($admin, 'admin')->get(route('admin.email.index'))
+            ->assertOk()
+            ->assertSee('smtp.example.com')
+            ->assertSee('Password saved. Leave blank to keep it.')
+            ->assertDontSee('secret-password')
+            ->assertDontSee('aria-label="Settings tabs"', false);
+    }
+
+    public function test_save_and_send_test_email_uses_new_settings(): void
+    {
+        $admin = Admin::factory()->create();
+        Mail::shouldReceive('purge')->once()->with('smtp');
+        Mail::shouldReceive('raw')->once();
+
+        $this->actingAs($admin, 'admin')->patch(route('admin.email.update'), [
+            'smtp_host' => 'smtp.example.com',
+            'smtp_port' => '465',
+            'smtp_encryption' => 'ssl',
+            'smtp_from_email' => 'sender@example.com',
+            'smtp_from_name' => 'Example Shop',
+            'test_recipient_email' => 'recipient@example.com',
+            'send_test' => '1',
+        ])->assertRedirect(route('admin.email.index'))
+            ->assertSessionHas('success', 'Email settings saved and test email sent.');
+
+        $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
+        $this->assertSame(465, config('mail.mailers.smtp.port'));
+    }
+
+    public function test_email_api_requires_admin_and_existing_smtp_settings(): void
+    {
+        $this->postJson(route('admin.email.test'), ['test_recipient_email' => 'recipient@example.com'])
+            ->assertUnauthorized();
+
+        $admin = Admin::factory()->create();
+        $this->actingAs($admin, 'admin')->postJson(route('admin.email.test'), [
+            'test_recipient_email' => 'recipient@example.com',
+        ])->assertUnprocessable();
+    }
+
+    public function test_email_api_reports_smtp_failure_to_admin(): void
+    {
+        $admin = Admin::factory()->create();
+        Setting::factory()->create(['scope' => 'email', 'key' => 'smtp_host', 'value' => 'smtp.example.com']);
+        Mail::shouldReceive('purge')->once()->with('smtp');
+        Mail::shouldReceive('raw')->once()->andThrow(new \RuntimeException('Connection refused'));
+
+        $this->actingAs($admin, 'admin')->postJson(route('admin.email.test'), [
+            'test_recipient_email' => 'recipient@example.com',
+        ])->assertStatus(502)->assertJsonPath('message', 'Test email failed: Connection refused');
+    }
+
+    public function test_save_and_send_requires_a_test_recipient(): void
+    {
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'admin')->patch(route('admin.email.update'), [
+            'smtp_host' => 'smtp.example.com',
+            'smtp_port' => '587',
+            'smtp_encryption' => 'starttls',
+            'smtp_from_email' => 'sender@example.com',
+            'smtp_from_name' => 'Example Shop',
+            'send_test' => '1',
+        ])->assertSessionHasErrors('test_recipient_email');
+
+        $this->assertDatabaseMissing('settings', ['scope' => 'email', 'key' => 'smtp_host']);
     }
 }

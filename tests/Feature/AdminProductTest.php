@@ -15,6 +15,115 @@ class AdminProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_uploaded_product_images_are_saved_as_webp(): void
+    {
+        Storage::fake('public');
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'admin')->post(route('admin.products.store'), [
+            'name' => 'WebP Product',
+            'slug' => 'webp-product',
+            'product_type' => 'simple',
+            'regular_price' => 100,
+            'discount_type' => 'none',
+            'status' => 'published',
+            'primary_image' => UploadedFile::fake()->image('primary.png'),
+            'additional_images' => [UploadedFile::fake()->image('additional.jpg')],
+        ])->assertRedirect(route('admin.products.index'));
+
+        $product = Product::query()->where('slug', 'webp-product')->firstOrFail();
+        foreach ([$product->primary_image, ...$product->additional_images] as $path) {
+            Storage::disk('public')->assertExists($path);
+            $this->assertStringEndsWith('.webp', $path);
+            $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($path))['mime']);
+        }
+    }
+
+    public function test_title_name_is_saved_and_available_when_editing_a_product(): void
+    {
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'admin')->get(route('admin.products.create'))
+            ->assertOk()->assertSee('name="title_name"', false);
+
+        $this->actingAs($admin, 'admin')->post(route('admin.products.store'), [
+            'name' => 'Gold Ring',
+            'title_name' => 'Handcrafted Gold Ring',
+            'slug' => 'gold-ring-title-test',
+            'product_type' => 'simple',
+            'regular_price' => 100,
+            'discount_type' => 'none',
+            'status' => 'published',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $product = Product::query()->where('slug', 'gold-ring-title-test')->firstOrFail();
+        $this->assertSame('Handcrafted Gold Ring', $product->title_name);
+        $this->actingAs($admin, 'admin')->get(route('admin.products.edit', $product))
+            ->assertOk()->assertSee('value="Handcrafted Gold Ring"', false);
+        $this->actingAs($admin, 'admin')->get(route('admin.products.show', $product))
+            ->assertOk()->assertSee('Handcrafted Gold Ring');
+    }
+
+    public function test_admin_can_exclude_a_product_from_returns_and_exchanges_independently(): void
+    {
+        $admin = Admin::factory()->create();
+        $product = Product::factory()->create(['return_days' => 7, 'exchange_days' => 14]);
+        $input = [
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'product_type' => 'simple',
+            'regular_price' => 100,
+            'discount_type' => 'none',
+            'status' => 'published',
+        ];
+
+        $this->actingAs($admin, 'admin')->get(route('admin.products.edit', $product))
+            ->assertOk()->assertSee('Not eligible for return')->assertSee('Not eligible for exchange');
+
+        $this->actingAs($admin, 'admin')->put(route('admin.products.update', $product), $input + [
+            'not_returnable' => '1',
+            'not_exchangeable' => '0',
+            'exchange_days' => '14',
+        ])->assertRedirect(route('admin.products.index'));
+        $this->assertSame(0, $product->fresh()->return_days);
+        $this->assertSame(14, $product->fresh()->exchange_days);
+
+        $this->actingAs($admin, 'admin')->put(route('admin.products.update', $product), $input + [
+            'not_returnable' => '0',
+            'return_days' => '7',
+            'not_exchangeable' => '1',
+        ])->assertRedirect(route('admin.products.index'));
+        $this->assertSame(7, $product->fresh()->return_days);
+        $this->assertSame(0, $product->fresh()->exchange_days);
+    }
+
+    public function test_product_description_editor_preserves_formatting_and_removes_unsafe_html(): void
+    {
+        $admin = Admin::factory()->create();
+        $product = Product::factory()->create(['description' => 'Original description']);
+
+        $this->actingAs($admin, 'admin')->get(route('admin.products.create'))
+            ->assertOk()->assertSee('data-description-editor', false)->assertSee('Heading 6');
+        $this->actingAs($admin, 'admin')->get(route('admin.products.edit', $product))
+            ->assertOk()->assertSee('Original description');
+
+        $this->actingAs($admin, 'admin')->put(route('admin.products.update', $product), [
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'product_type' => 'simple',
+            'regular_price' => 100,
+            'discount_type' => 'none',
+            'status' => 'published',
+            'description' => '<h2 onclick="alert(1)">Details</h2><p><span style="font-size: 20px; color: red">Large text</span></p><script>alert(1)</script>',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $this->assertSame('<h2>Details</h2><p><span style="font-size: 20px">Large text</span></p>', $product->fresh()->description);
+        $this->get(route('customer.product', $product))->assertOk()
+            ->assertSee('<h2>Details</h2>', false)
+            ->assertDontSee('onclick=', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
     public function test_admin_can_open_the_supplied_product_list_ui(): void
     {
         $admin = Admin::factory()->create(['name' => 'Catalog Manager']);

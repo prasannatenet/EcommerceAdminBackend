@@ -4,86 +4,98 @@ namespace Tests\Feature;
 
 use App\Models\CustomerEvent;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CustomerAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $sentCode = '';
+
+    private function prepareWhatsApp(): void
+    {
+        foreach (['enabled' => '1', 'phone_number_id' => '12345', 'template_name' => 'customer_otp', 'template_language' => 'en_US'] as $key => $value) {
+            Setting::query()->create(['scope' => 'whatsapp', 'key' => $key, 'value' => $value]);
+        }
+        $token = new Setting(['scope' => 'whatsapp', 'key' => 'access_token']);
+        $token->mergeCasts(['value' => 'encrypted']);
+        $token->value = 'test-token';
+        $token->save();
+        Http::preventStrayRequests();
+        Http::fake(['graph.facebook.com/*' => function (Request $request) {
+            $this->sentCode = $request['template']['components'][0]['parameters'][0]['text'];
+
+            return Http::response(['messages' => [['id' => 'wamid.test']]], 200);
+        }]);
+    }
+
+    private function requestCode(string $phone, ?string $name = null): string
+    {
+        return $this->postJson('/api/customer/otp', ['country_code' => '+91', 'phone' => $phone, 'name' => $name])
+            ->assertOk()->json('challenge_token');
+    }
+
     public function test_registration_creates_customer_logs_in_and_merges_guest_shopping(): void
     {
-        Mail::fake();
+        $this->prepareWhatsApp();
         Event::fake([Registered::class]);
         $product = Product::factory()->create();
 
-        $this->withSession(['cart' => [$product->id => 2], 'wishlist' => [$product->id]])
-            ->post(route('customer.register.store'), [
-                'name' => 'Asha Customer',
-                'email' => 'ASHA@example.com',
-                'phone' => '+91 (98765) 43210',
-                'password' => 'password-123',
-                'password_confirmation' => 'password-123',
-            ])->assertRedirect(route('customer.account'));
-
-        $customer = User::query()->where('email', 'asha@example.com')->firstOrFail();
+        $token = $this->withSession(['cart' => [$product->id => 2], 'wishlist' => [$product->id]])->requestCode('9876543210', 'Asha Customer');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode])->assertOk();
+        $customer = User::query()->where('phone', '+919876543210')->firstOrFail();
         $this->assertAuthenticatedAs($customer, 'web');
-        $this->assertSame('+919876543210', $customer->phone);
-        $this->assertSame('website', $customer->registration_source);
+        $this->assertSame('whatsapp', $customer->registration_source);
         $this->assertDatabaseHas('customer_cart_items', ['user_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 2]);
         $this->assertDatabaseHas('customer_wishlist_items', ['user_id' => $customer->id, 'product_id' => $product->id]);
-        $this->assertDatabaseHas('customer_events', ['user_id' => $customer->id, 'event_type' => 'login']);
         $this->assertTrue(CustomerEvent::query()->where('user_id', $customer->id)->firstOrFail()->properties['registration']);
         Event::assertDispatched(Registered::class);
     }
 
     public function test_login_tracks_activity_and_rejects_inactive_customers(): void
     {
-        $active = User::factory()->create(['password' => 'password-123', 'is_active' => true]);
-        $inactive = User::factory()->create(['password' => 'password-123', 'is_active' => false]);
+        $this->prepareWhatsApp();
+        $active = User::factory()->create(['phone' => '+919876543210', 'is_active' => true]);
+        $inactive = User::factory()->create(['phone' => '+919000000000', 'is_active' => false]);
 
-        $this->post(route('customer.login.store'), ['email' => $inactive->email, 'password' => 'password-123'])
-            ->assertSessionHasErrors('email');
+        $token = $this->requestCode('9000000000');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode])->assertForbidden();
         $this->assertGuest('web');
 
-        $this->post(route('customer.login.store'), ['email' => $active->email, 'password' => 'password-123'])
-            ->assertRedirect(route('customer.account'));
+        $token = $this->requestCode('9876543210');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode])->assertOk();
         $this->assertAuthenticatedAs($active, 'web');
         $this->assertNotNull($active->fresh()->last_login_at);
         $this->assertDatabaseHas('customer_events', ['user_id' => $active->id, 'event_type' => 'login']);
+        $this->assertNull($inactive->fresh()->last_login_at);
     }
 
-    public function test_duplicate_registration_email_or_phone_is_rejected(): void
+    public function test_existing_phone_signs_in_and_duplicate_profile_email_is_rejected(): void
     {
-        User::factory()->create(['email' => 'asha@example.com', 'phone' => '+919876543210']);
+        $this->prepareWhatsApp();
+        $existing = User::factory()->create(['phone' => '+919876543210']);
+        User::factory()->create(['email' => 'asha@example.com']);
 
-        $this->post(route('customer.register.store'), [
-            'name' => 'Other Customer',
-            'email' => 'ASHA@example.com',
-            'phone' => '+91 98765 43210',
-            'password' => 'password-123',
-            'password_confirmation' => 'password-123',
-        ])->assertSessionHasErrors(['email', 'phone']);
-
-        $this->assertDatabaseCount('users', 1);
+        $token = $this->requestCode('9876543210');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode])->assertOk()->assertJsonPath('customer.id', $existing->id);
+        $this->patchJson('/api/customer/me', ['email' => 'asha@example.com'])->assertUnprocessable();
+        $this->assertDatabaseCount('users', 2);
     }
 
-    public function test_registration_activity_keeps_campaign_attribution(): void
+    public function test_login_activity_keeps_campaign_attribution(): void
     {
-        Mail::fake();
-        $this->get(route('customer.register', ['utm_source' => 'newsletter', 'utm_campaign' => 'winter']))->assertOk();
+        $this->prepareWhatsApp();
+        $this->get(route('customer.login', ['utm_source' => 'newsletter', 'utm_campaign' => 'winter']))->assertOk();
 
-        $this->post(route('customer.register.store'), [
-            'name' => 'Campaign Customer',
-            'email' => 'campaign@example.com',
-            'phone' => '+919876543210',
-            'password' => 'password-123',
-            'password_confirmation' => 'password-123',
-        ])->assertRedirect(route('customer.account'));
+        $token = $this->requestCode('9876543210', 'Campaign Customer');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode])->assertOk();
 
         $event = CustomerEvent::query()->firstOrFail();
         $this->assertSame('newsletter', $event->properties['attribution']['utm_source']);

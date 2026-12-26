@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Setting;
+use App\Support\WebpImage;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use RuntimeException;
 
 class SettingsController extends Controller
 {
@@ -46,7 +46,7 @@ class SettingsController extends Controller
         $rules = [
             'full_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'email' => ['sometimes', 'nullable', 'email', 'max:255', Rule::unique('admins', 'email')->ignore($admin->id)],
-            'photo' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif', 'max:3175'],
+            'photo' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:3175'],
             'old_password' => ['required_with:new_password', 'current_password:admin'],
             'new_password' => ['sometimes', 'nullable', 'string', 'min:8', 'confirmed'],
             'new_password_confirmation' => ['sometimes', 'nullable', 'string'],
@@ -154,10 +154,7 @@ class SettingsController extends Controller
             return;
         }
 
-        $path = $request->file($input)->store('settings', 'public');
-        if (! $path) {
-            throw new RuntimeException('Unable to store the uploaded image.');
-        }
+        $path = WebpImage::store($request->file($input), 'settings');
 
         $setting = Setting::query()->firstOrNew(['scope' => $scope, 'key' => $key]);
         $oldPath = $setting->value;

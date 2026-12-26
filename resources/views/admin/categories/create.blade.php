@@ -96,7 +96,7 @@
               </h2>
               <div class="mb-4 sm:mb-6">
                 <div class="w-full mx-auto">
-                  <input type="file" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp" name="image" id="category-image" data-category-image />
+                  <input type="file" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif" name="image" id="category-image" data-category-image />
                   <div
                     role="button" tabindex="0" data-category-dropzone
                     class="group relative flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-500/30 bg-white p-6 text-center transition-colors hover:bg-gray-50"
@@ -124,7 +124,7 @@
                           Upload Category Image
                         </p>
                         <p class="text-xs text-light-secondary-text">
-                          Allowed *.jpeg, *.jpg, *.png, *.gif<br />Max size of
+                          JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP<br />Max size of
                           3 MB
                         </p>
                       </div>

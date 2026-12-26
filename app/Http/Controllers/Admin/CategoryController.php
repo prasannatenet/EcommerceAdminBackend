@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Models\Category;
 use App\Support\AdminPagination;
+use App\Support\WebpImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -145,11 +146,7 @@ class CategoryController extends Controller
         unset($attributes['image']);
 
         if ($image instanceof UploadedFile) {
-            $imagePath = $image->storePublicly('categories', 'public');
-
-            if ($imagePath === false) {
-                abort(500, 'The category image could not be stored.');
-            }
+            $imagePath = WebpImage::store($image, 'categories');
 
             $attributes['image'] = $imagePath;
         }
@@ -173,17 +170,14 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)],
             'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id'), Rule::notIn([$category->id])],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:3072'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:3072'],
         ]);
         $oldImage = $category->image;
         $image = $attributes['image'] ?? null;
         unset($attributes['image']);
 
         if ($image instanceof UploadedFile) {
-            $imagePath = $image->storePublicly('categories', 'public');
-            if ($imagePath === false) {
-                abort(500, 'The category image could not be stored.');
-            }
+            $imagePath = WebpImage::store($image, 'categories');
             $attributes['image'] = $imagePath;
         }
 

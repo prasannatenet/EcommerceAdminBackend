@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSliderRequest;
 use App\Models\Slider;
 use App\Support\AdminPagination;
+use App\Support\WebpImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -80,11 +81,6 @@ class SliderController extends Controller
 
     private function storeImage(UploadedFile $image): string
     {
-        $path = $image->storePublicly('sliders', 'public');
-        if (! is_string($path)) {
-            abort(500, 'The slider image could not be stored.');
-        }
-
-        return $path;
+        return WebpImage::store($image, 'sliders');
     }
 }

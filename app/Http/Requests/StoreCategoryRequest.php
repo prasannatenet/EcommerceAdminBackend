@@ -26,7 +26,7 @@ class StoreCategoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')],
             'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:3072'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:3072'],
         ];
     }
 }

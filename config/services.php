@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'courier' => [
+        'book_on_status' => env('COURIER_BOOK_ON_STATUS', 'processing'),
+    ],
+
 ];

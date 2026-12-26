@@ -3,9 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\CartSession;
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CustomerShoppingTest extends TestCase
@@ -22,6 +27,132 @@ class CustomerShoppingTest extends TestCase
 
         $this->assertDatabaseCount('customer_events', 1);
         $this->assertDatabaseHas('customer_events', ['user_id' => $customer->id, 'product_id' => $product->id, 'event_type' => 'product_view']);
+    }
+
+    public function test_product_detail_uses_storefront_assets_and_published_product_data(): void
+    {
+        $earringsCategory = Category::factory()->create();
+        $ringsCategory = Category::factory()->create();
+        $product = Product::factory()->create([
+            'name' => 'Emerald Earrings',
+            'category' => 'Jewellery',
+            'category_id' => $earringsCategory->id,
+            'primary_image' => 'images/emerald.jpg',
+            'additional_images' => ['images/emerald-side.jpg'],
+            'regular_price' => 1500,
+            'sale_price' => 1250,
+            'stock_quantity' => 2,
+            'short_description' => 'Handcrafted earrings',
+        ]);
+        Product::factory()->create(['name' => 'Ruby Necklace', 'category_id' => $product->category_id]);
+        Product::factory()->create(['name' => 'Silver Ring', 'category_id' => $ringsCategory->id]);
+        Product::factory()->create(['name' => 'Unpublished Necklace', 'status' => 'draft']);
+        $product->reviews()->create(['user_id' => User::factory()->create(['name' => 'Priya'])->id, 'rating' => 5, 'review' => 'Beautiful craftsmanship']);
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertSee('frontend/css/customer-product.css')
+            ->assertSee('frontend/js/customer-product.js')
+            ->assertSee('Emerald Earrings')
+            ->assertSee('Handcrafted earrings')
+            ->assertSee('storage/images/emerald-side.jpg')
+            ->assertSee('Only 2 left')
+            ->assertSee('Ruby Necklace')
+            ->assertSee('Silver Ring')
+            ->assertSee('You May Also Like')
+            ->assertDontSee('id="complete-look-title"', false)
+            ->assertSee('Beautiful craftsmanship')
+            ->assertDontSee('Unpublished Necklace')
+            ->assertDontSee('css/styles.css');
+    }
+
+    public function test_sample_reviews_disappear_when_a_real_review_is_added(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertSee('Sample review')
+            ->assertSee('Beautiful craftsmanship');
+
+        $product->reviews()->create([
+            'user_id' => User::factory()->create()->id,
+            'rating' => 4,
+            'review' => 'The real customer review.',
+        ]);
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertSee('The real customer review.')
+            ->assertDontSee('Sample review')
+            ->assertDontSee('Beautiful craftsmanship');
+    }
+
+    public function test_frequently_bought_together_shows_only_selected_published_cross_sells_in_saved_order(): void
+    {
+        $crossSellCategory = Category::factory()->create();
+        $otherCategory = Category::factory()->create();
+        $product = Product::factory()->create([
+            'cross_sell_category' => (string) $crossSellCategory->id,
+            'cross_sell_search' => 'Silver Ring, Gold Ring, Unpublished Ring, Other Category Ring',
+        ]);
+        Product::factory()->create(['name' => 'Gold Ring', 'category_id' => $crossSellCategory->id]);
+        Product::factory()->create(['name' => 'Silver Ring', 'category_id' => $crossSellCategory->id]);
+        Product::factory()->create(['name' => 'Unselected Ring', 'category_id' => $crossSellCategory->id]);
+        Product::factory()->create(['name' => 'Unpublished Ring', 'category_id' => $crossSellCategory->id, 'status' => 'draft']);
+        Product::factory()->create(['name' => 'Other Category Ring', 'category_id' => $otherCategory->id]);
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertViewHas('crossSellProducts', fn ($products): bool => $products->pluck('name')->all() === ['Silver Ring', 'Gold Ring'])
+            ->assertSee('id="frequently-bought-title"', false)
+            ->assertDontSee('id="complete-look-title"', false);
+    }
+
+    public function test_complete_the_look_shows_selected_published_upsells_from_product_category(): void
+    {
+        $earringsCategory = Category::factory()->create();
+        $ringsCategory = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $earringsCategory->id,
+            'upsell_search' => 'Silver Earrings, Gold Earrings, Draft Earrings, Silver Ring',
+        ]);
+        Product::factory()->create(['name' => 'Gold Earrings', 'category_id' => $earringsCategory->id]);
+        Product::factory()->create(['name' => 'Silver Earrings', 'category_id' => $earringsCategory->id]);
+        Product::factory()->create(['name' => 'Draft Earrings', 'category_id' => $earringsCategory->id, 'status' => 'draft']);
+        Product::factory()->create(['name' => 'Silver Ring', 'category_id' => $ringsCategory->id]);
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertViewHas('upsellProducts', fn ($products): bool => $products->pluck('name')->all() === ['Silver Earrings', 'Gold Earrings'])
+            ->assertSee('id="complete-look-title"', false)
+            ->assertDontSee('id="frequently-bought-title"', false);
+    }
+
+    public function test_buy_now_adds_product_and_redirects_to_checkout(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create();
+
+        $this->actingAs($customer)
+            ->post(route('customer.cart.add'), ['product_id' => $product->id, 'quantity' => 2, 'intent' => 'checkout'])
+            ->assertRedirect(route('customer.checkout.show'));
+
+        $this->assertDatabaseHas('customer_cart_items', ['user_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 2]);
+    }
+
+    public function test_product_detail_shows_only_usable_coupons(): void
+    {
+        $product = Product::factory()->create();
+        DB::table('coupons')->insert([
+            ['code' => 'SAVE10', 'type' => 'percent', 'amount' => 10, 'is_active' => true, 'used_count' => 0, 'created_at' => now(), 'updated_at' => now()],
+            ['code' => 'OLD10', 'type' => 'percent', 'amount' => 10, 'is_active' => false, 'used_count' => 0, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $this->get(route('customer.product', $product))
+            ->assertOk()
+            ->assertSee('SAVE10')
+            ->assertDontSee('OLD10');
     }
 
     public function test_cart_actions_create_snapshots_and_activity(): void
@@ -47,12 +178,26 @@ class CustomerShoppingTest extends TestCase
 
     public function test_guest_cart_is_saved_in_session_and_merged_at_login(): void
     {
-        $customer = User::factory()->create(['password' => 'password-123']);
+        $customer = User::factory()->create(['phone' => '+919876543210']);
         $product = Product::factory()->create();
+        foreach (['enabled' => '1', 'phone_number_id' => '12345', 'template_name' => 'customer_otp', 'template_language' => 'en_US'] as $key => $value) {
+            Setting::query()->create(['scope' => 'whatsapp', 'key' => $key, 'value' => $value]);
+        }
+        $setting = new Setting(['scope' => 'whatsapp', 'key' => 'access_token']);
+        $setting->mergeCasts(['value' => 'encrypted']);
+        $setting->value = 'test-token';
+        $setting->save();
+        $code = '';
+        Http::preventStrayRequests();
+        Http::fake(['graph.facebook.com/*' => function (Request $request) use (&$code) {
+            $code = $request['template']['components'][0]['parameters'][0]['text'];
+
+            return Http::response(['messages' => [['id' => 'wamid.test']]], 200);
+        }]);
 
         $this->post(route('customer.cart.add'), ['product_id' => $product->id, 'quantity' => 3])->assertRedirect();
-        $this->post(route('customer.login.store'), ['email' => $customer->email, 'password' => 'password-123'])
-            ->assertRedirect(route('customer.account'));
+        $token = $this->postJson('/api/customer/otp', ['country_code' => '+91', 'phone' => '9876543210'])->assertOk()->json('challenge_token');
+        $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $code])->assertOk();
 
         $this->assertDatabaseHas('customer_cart_items', ['user_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 3]);
     }

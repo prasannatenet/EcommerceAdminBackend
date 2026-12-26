@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBrandRequest;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Support\AdminPagination;
+use App\Support\WebpImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -82,11 +83,6 @@ class BrandController extends Controller
             return null;
         }
 
-        $path = $file->storePublicly($directory, 'public');
-        if (! is_string($path)) {
-            abort(500, 'The brand image could not be stored.');
-        }
-
-        return $path;
+        return WebpImage::store($file, $directory);
     }
 }

@@ -16,9 +16,9 @@
           <input type="file" name="{{ $imageKey }}" accept=".ico,.jpg,.jpeg,.png,.bmp,.gif,.webp,.avif" class="sr-only">
           @if ($imageKey === 'logo' && $logoUrl)<img src="{{ $logoUrl }}" alt="Current shop logo" class="h-24 max-w-full rounded-lg object-contain">@endif
           @if ($imageKey === 'favicon' && $faviconUrl)<img src="{{ $faviconUrl }}" alt="Current favicon" class="h-24 max-w-full rounded-lg object-contain">@endif
-          <span class="text-4xl text-light-primary-text" aria-hidden="true">＋</span>
+          <span class="text-4xl text-light-primary-text" aria-hidden="true">&#43;</span>
           <span class="text-sm font-semibold text-light-secondary-text">{{ $imageLabel }}</span>
-          <span class="text-xs text-light-secondary-text">ICO, JPEG, PNG, BMP, GIF, WebP, or AVIF · Max size 3.1 MB</span>
+          <span class="text-xs text-light-secondary-text">ICO (PNG based), JPEG, PNG, BMP, GIF, WebP or AVIF; saved as WebP &middot; Max size 3.1 MB</span>
         </label>
       @endforeach
     </div>
@@ -66,7 +66,7 @@
         @php($key = 'order_'.strtolower(str_replace(' ', '_', $setting)))
         <label class="flex items-start justify-between gap-4 rounded-2xl p-4 {{ ['bg-accent-1/60', 'bg-accent-2/60', 'bg-accent-3/60', 'bg-accent-4/60', 'bg-accent-5/60', 'bg-accent-7/60'][$index] }}">
           <span class="flex gap-3">
-            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-xl" aria-hidden="true">◇</span>
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-xl" aria-hidden="true">&#9671;</span>
             <span><span class="block font-bold text-light-primary-text">{{ $setting }}</span><span class="mt-1 block text-sm text-light-secondary-text">Configure how the shop handles {{ strtolower($setting) }}.</span></span>
           </span>
           <span><input type="hidden" name="{{ $key }}" value="0"><input type="checkbox" name="{{ $key }}" value="1" class="mt-1 size-5 shrink-0" style="accent-color: var(--color-primary)" @checked(old($key, $settings[$key] ?? '1') == '1') aria-label="{{ $setting }}"></span>

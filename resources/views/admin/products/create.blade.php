@@ -221,7 +221,7 @@
               </h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 <div class="w-full">
-                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp" name="primary_image" data-primary-image />
+                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp,.bmp,.avif" name="primary_image" data-primary-image />
                   <div
                     class="group relative flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-500/30 bg-white p-6 text-center transition-colors hover:bg-gray-50">
                     <div class="flex flex-col items-center gap-4">
@@ -240,15 +240,14 @@
                           <img class="mx-auto mt-3 h-16 rounded object-cover" src="{{ Storage::disk('public')->url($product->primary_image) }}" alt="Current primary product image">
                         @endif
                         <p class="text-xs text-light-secondary-text">
-                          Allowed *.jpeg, *.jpg, *.png, *.gif<br />Max size of
-                          Maximum 3 MB
+                          JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP<br />Maximum 3 MB
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="w-full">
-                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp" name="additional_images[]" multiple @disabled(count($product->additional_images ?? []) >= 4) data-additional-images />
+                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp,.bmp,.avif" name="additional_images[]" multiple @disabled(count($product->additional_images ?? []) >= 4) data-additional-images />
                   <div
                     class="group relative flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-500/30 bg-white p-6 text-center transition-colors hover:bg-gray-50">
                     <div class="flex flex-col items-center gap-4">
@@ -267,7 +266,7 @@
                           <span class="mt-2 block text-xs">{{ count($product->additional_images) }} of 4 additional images saved</span>
                         @endif
                         <p class="text-xs text-light-secondary-text">
-                          Allowed .jpeg, .jpg, .png, .gif, .webp<br />Up to 4 images; 3 MB each
+                          JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP<br />Up to 4 images; 3 MB each
                         </p>
                       </div>
                     </div>
@@ -364,7 +363,7 @@
                     @foreach ($tags as $tag)
                       <button type="button" class="block w-full rounded-lg px-3 py-2 text-left text-sm text-light-primary-text hover:bg-primary/10" data-tag-option data-tag-id="{{ $tag->id }}" data-tag-name="{{ $tag->name }}" role="option">{{ $tag->name }}{{ $tag->status === 'draft' ? ' (Draft)' : '' }}</button>
                     @endforeach
-                    @if ($tags->isEmpty())<p class="px-3 py-2 text-sm text-light-secondary-text">No tags available. Create tags in Categories &amp; Attributes â†’ Tags.</p>@endif
+                    @if ($tags->isEmpty())<p class="px-3 py-2 text-sm text-light-secondary-text">No tags available. Create tags in Categories &amp; Attributes &rarr; Tags.</p>@endif
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2" data-tag-chips aria-live="polite"></div>

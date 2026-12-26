@@ -2,8 +2,8 @@
   <summary class="cursor-pointer text-lg font-bold text-gray-900">SEO Information</summary>
   <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2" data-product-seo data-preview-base="{{ url('/') }}">
     @foreach ([
-      ['meta_title', 'Meta Title', 'text', '50–60 characters recommended. Defaults to the product name.'],
-      ['meta_description', 'Meta Description', 'textarea', '150–160 characters recommended. Defaults to the product description.'],
+      ['meta_title', 'Meta Title', 'text', '50â€“60 characters recommended. Defaults to the product name.'],
+      ['meta_description', 'Meta Description', 'textarea', '150â€“160 characters recommended. Defaults to the product description.'],
       ['meta_keywords', 'Meta Keywords', 'text', 'Separate keywords with commas.'],
       ['seo_slug', 'SEO URL Slug', 'text', 'Generated from Title Name. You can edit it. Use lowercase letters, numbers and hyphens.'],
       ['canonical_url', 'Canonical URL', 'url', 'Uses this domain and the SEO URL slug by default. You can edit the path to change the public product URL.'],
@@ -37,7 +37,7 @@
     @foreach(['og_image' => 'OG Image', 'twitter_image' => 'Twitter Image'] as $field => $label)
       <div>
         <label for="seo-{{ $field }}" class="mb-2 block text-sm font-semibold text-gray-800">{{ $label }}</label>
-        <input id="seo-{{ $field }}" name="{{ $field }}" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <input id="seo-{{ $field }}" name="{{ $field }}" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif" class="block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
         <p class="mt-1 text-xs text-gray-500">Optional. Defaults to the primary product image. Maximum 3 MB.</p>
         <img data-seo-image="{{ $field }}" src="{{ $product->$field ? Storage::disk('public')->url($product->$field) : '' }}" alt="{{ $label }} preview" class="mt-2 max-h-32 rounded object-contain {{ $product->$field ? '' : 'hidden' }}">
         @error($field)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror

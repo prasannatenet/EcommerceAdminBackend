@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AbandonedCartController;
+use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -21,17 +22,19 @@ use App\Http\Controllers\Admin\ReturnRequestController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Admin\SliderController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\WhatsAppController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerCheckoutController;
+use App\Http\Controllers\CustomerOtpController;
 use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\CustomerShoppingController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Middleware\EnsureAdminPermission;
 use App\Models\Category;
-use App\Models\Faq;
 use App\Models\Slider;
-use App\Models\Testimonial;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
@@ -39,10 +42,21 @@ Route::get('/', fn (): View => view('frontend.home', [
     'sliders' => Slider::query()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->get(),
 ]))->name('home');
 
-Route::get('/register', [CustomerAuthController::class, 'registrationForm'])->name('customer.register');
-Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1')->name('customer.register.store');
+Route::prefix('api/customer')->name('api.customer.')->group(function (): void {
+    Route::get('/csrf-token', [CustomerOtpController::class, 'csrfToken'])->name('csrf-token');
+    Route::post('/otp', [CustomerOtpController::class, 'request'])->middleware('throttle:customer-otp-request')->name('otp');
+    Route::post('/otp/resend', [CustomerOtpController::class, 'resend'])->middleware('throttle:customer-otp-request')->name('otp.resend');
+    Route::post('/otp/verify', [CustomerOtpController::class, 'verify'])->middleware('throttle:customer-otp-verify')->name('otp.verify');
+    Route::middleware('auth:web')->group(function (): void {
+        Route::get('/me', [CustomerOtpController::class, 'me'])->name('me');
+        Route::patch('/me', [CustomerOtpController::class, 'updateMe'])->name('me.update');
+        Route::get('/account', [CustomerOtpController::class, 'account'])->name('account');
+        Route::post('/logout', [CustomerOtpController::class, 'logout'])->name('logout');
+    });
+});
+
+Route::get('/register', fn () => redirect()->route('customer.login'))->name('customer.register');
 Route::get('/login', [CustomerAuthController::class, 'loginForm'])->name('customer.login');
-Route::post('/login', [CustomerAuthController::class, 'login'])->name('customer.login.store');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:web')->name('customer.logout');
 Route::get('/account', [CustomerAuthController::class, 'account'])->middleware('auth:web')->name('customer.account');
 Route::get('/shop', [CustomerShoppingController::class, 'catalog'])->name('customer.shop');
@@ -71,15 +85,8 @@ Route::post('/payment/webhooks/stripe-payouts', [PaymentWebhookController::class
 Route::post('/payment/webhooks/razorpay-payouts', [PaymentWebhookController::class, 'razorpayPayout'])->name('payment.webhook.razorpay-payouts');
 Route::post('/payment/webhooks/cashfree-payouts', [PaymentWebhookController::class, 'cashfreePayout'])->name('payment.webhook.cashfree-payouts');
 Route::post('/api/admin/settings/test-email', [EmailController::class, 'test'])
-    ->middleware(['auth:admin', 'throttle:5,1'])
+    ->middleware(['auth:admin', EnsureAdminPermission::class, 'throttle:5,1'])
     ->name('admin.email.test');
-
-Route::get('/categories/add.html', fn () => redirect()->route('admin.categories.create'));
-Route::get('/gehna/api/v1/faqs', fn () => response()->json(Faq::query()->where('is_active', true)->orderBy('sort_order')->orderByDesc('id')->get()))->name('content.faqs');
-Route::get('/gehna/api/v1/testimonials', fn () => response()->json(Testimonial::query()->where('is_active', true)->orderBy('sort_order')->orderByDesc('id')->get()))->name('content.testimonials');
-Route::get('/categories/attributes/add.html', fn () => redirect()->route('admin.attributes.create'));
-Route::get('/categories/tags/add.html', fn () => redirect()->route('admin.tags.create'));
-Route::get('/categories/brands/add.html', fn () => redirect()->route('admin.brands.create'));
 
 Route::middleware('guest:admin')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
@@ -90,8 +97,15 @@ Route::middleware('guest:admin')->prefix('admin')->name('admin.')->group(functio
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:3,1')->name('password.update');
 });
 
-Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth:admin', EnsureAdminPermission::class])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::resource('roles', AdminRoleController::class)->except('show');
+    Route::get('/staff/users', [StaffController::class, 'users'])->name('staff.users');
+    Route::get('/staff/users/create', [StaffController::class, 'create'])->name('staff.users.create');
+    Route::get('/staff/admins', [StaffController::class, 'admins'])->name('staff.admins');
+    Route::get('/staff/{admin}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::put('/staff/{admin}', [StaffController::class, 'update'])->name('staff.update');
     Route::get('/products', ProductController::class)->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
@@ -130,6 +144,8 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('/settings/shop', [SettingsController::class, 'shop'])->name('settings.shop');
     Route::patch('/settings/shop', [SettingsController::class, 'updateShop'])->name('settings.shop.update');
     Route::get('/email', [EmailController::class, 'index'])->name('email.index');
+    Route::get('/whatsapp', [WhatsAppController::class, 'index'])->name('whatsapp.index');
+    Route::patch('/whatsapp', [WhatsAppController::class, 'update'])->name('whatsapp.update');
     Route::patch('/email', [EmailController::class, 'update'])->name('email.update');
     Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
     Route::get('/coupons/create', [CouponController::class, 'create'])->name('coupons.create');
