@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Invoice for order #{{ $order->id }}</title></head>
+<head><meta charset="utf-8"><title>Order confirmation #{{ $order->id }}</title></head>
 <body style="font-family:Arial,sans-serif;color:#1f2937;max-width:720px;margin:24px auto">
-  <h1>Invoice for order #{{ $order->id }}</h1>
+  <h1>Thank you for your order #{{ $order->id }}</h1>
+  <p>Your order details are below. We will update you as your order progresses.</p>
   <p>Placed {{ $order->created_at?->format('d M Y, H:i') }} · {{ $order->paymentProvider?->name }} · Payment {{ ucfirst($order->payment_status) }}</p>
   <p><strong>Customer:</strong> {{ $order->customer_name }} ({{ $order->customer_email }})</p>
   <table style="width:100%;border-collapse:collapse">

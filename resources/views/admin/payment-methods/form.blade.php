@@ -12,7 +12,7 @@
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="payment-methods" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)]">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col  ">
       <x-admin.header />
       <main class="flex-1 px-4 py-4 lg:p-6 xl:px-10">
         <div class="mx-auto max-w-3xl space-y-5">

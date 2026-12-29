@@ -19,7 +19,7 @@
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="products" />
     <div
-      class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell">
+      class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell">
       <x-admin.header />
       <span hidden="" style="
             position: fixed;
@@ -70,7 +70,7 @@
                 <div class="relative z-20">
                   <div class="relative" data-headlessui-state="">
                     <button
-                      class="relative h-7.5 flex items-center justify-between w-full cursor-pointer rounded-full border border-primary text-[13px] font-bold bg-[rgba(0,171,85,0.08)] px-4 py-2 text-left focus:outline-none transition-colors"
+                      class="relative h-7.5 flex items-center justify-between w-full cursor-pointer rounded-full border border-primary text-[13px] font-bold   px-4 py-2 text-left focus:outline-none transition-colors"
                       id="headlessui-listbox-button-_R_rhanpfivabrb_" type="button" aria-haspopup="listbox"
                       aria-expanded="false" data-headlessui-state="">
                       <span class="block truncate font-bold text-primary-dark mr-1.5">{{ ucfirst(old('status', $product->status ?? 'published')) }}</span><span

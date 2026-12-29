@@ -39,7 +39,7 @@
     </div>
   </section>
 
-  <section class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" aria-labelledby="operating-hours">
+  {{-- <section class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" aria-labelledby="operating-hours">
     <h2 id="operating-hours" class="mb-6 text-lg font-bold text-light-primary-text">Operating Hours</h2>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
       @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as $day)
@@ -57,9 +57,9 @@
         </div>
       @endforeach
     </div>
-  </section>
+  </section> --}}
 
-  <section class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" aria-labelledby="order-settings">
+  {{-- <section class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" aria-labelledby="order-settings">
     <h2 id="order-settings" class="mb-6 text-lg font-bold text-light-primary-text">Order Settings</h2>
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
       @foreach (['Cash on delivery', 'Online payment', 'Order confirmation', 'Order notifications', 'Returns', 'Refund requests'] as $index => $setting)
@@ -73,7 +73,7 @@
         </label>
       @endforeach
     </div>
-  </section>
+  </section> --}}
 
   <div class="flex justify-end gap-4">
     <a href="{{ route('admin.settings.shop') }}" class="inline-flex h-9 items-center justify-center rounded-full border border-gray-300 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50">Cancel</a>

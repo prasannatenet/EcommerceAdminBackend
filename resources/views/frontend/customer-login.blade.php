@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>Customer login | Sellzy</title></head>
-<body class="min-h-screen bg-[rgba(0,171,85,0.08)] p-4 antialiased">
+<body class="min-h-screen   p-4 antialiased">
   <main class="mx-auto mt-10 max-w-md rounded-2xl bg-white p-6 shadow-sm">
     <p class="text-xs font-semibold uppercase tracking-wide text-primary">Customer account</p>
     <h1 class="mt-1 text-2xl font-bold text-light-primary-text">Continue with WhatsApp</h1>

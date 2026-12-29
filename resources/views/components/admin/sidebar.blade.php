@@ -38,8 +38,8 @@
   <div class="p-4 flex items-center relative gap-2 shrink-0">
     <div class="flex min-w-0 items-center px-4">
       @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-        <a class="flex h-14 w-[200px] items-center justify-start rounded-md transition-opacity duration-300 opacity-100 visible {{ $shopLogoUrl ? 'bg-white' : '' }}"
-          href="{{ route('admin.dashboard') }}"><img alt="Logo" loading="lazy" width="200" decoding="async"
+        <a class="flex h-14 w-[200px] items-center justify-start rounded-md transition-opacity duration-300 opacity-100 visible {{ $shopLogoUrl ? 'none' : '' }}"
+          href="{{ route('admin.dashboard') }}"><img alt="Logo" loading="lazy" width="180" decoding="async"
             class="max-h-12 max-w-full object-contain object-left" style="color: transparent"
             src="{{ $shopLogoUrl ?? asset('images/logo/logo-white.svg') }}" /></a>
       @endif
@@ -76,7 +76,7 @@
     @endif
     <div class="mb-6">
       <div
-        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 "  >
+        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
         PRODUCT MANAGEMENT
       </div>
       <div class="space-y-1">
@@ -201,7 +201,7 @@
     </div>
     <div class="mb-6">
       <div
-        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"   >
         ORDER MANAGEMENT
       </div>
       <div class="space-y-1">
@@ -344,7 +344,7 @@
     </div>
     <div class="mb-6">
       <div
-        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
         USER MANAGEMENT
       </div>
       <div class="space-y-1">
@@ -454,7 +454,7 @@
     </div>
     <div class="mb-6">
       <div
-        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+        class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
         REPORTS &amp; ANALYTICS
       </div>
       <div class="space-y-1">
@@ -490,7 +490,7 @@
 
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             FINANCE MANAGEMENT
           </div>
           <div class="space-y-1">
@@ -554,7 +554,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             PROMOTIONAL DEALS
           </div>
           <div class="space-y-1">
@@ -624,7 +624,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             CONTENT MANAGEMENT
           </div>
           <div class="space-y-1">
@@ -708,7 +708,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             HELP &amp; SUPPORT
           </div>
           <div class="space-y-1">
@@ -747,7 +747,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             SETTINGS
           </div>
           <div class="space-y-1">
@@ -763,7 +763,7 @@
                         <path fill="currentColor"
                           d="M11.568 1.09c.3 0 .59 0 .83.027.229.026.472.083.705.224l.098.065.093.074c.206.176.337.388.434.596.102.22.192.495.287.78l.297.888c.082.213.23.392.42.516l.266.154c.22.109.47.138.708.086l1.094-.308c.311-.088.609-.174.864-.214.241-.039.507-.048.783.037l.12.043.114.052c.257.132.44.324.587.52.154.207.308.476.47.757l.453.785c.151.263.298.515.395.74.105.242.184.521.15.844s-.17.58-.323.795c-.142.2-.337.416-.54.641l-.919 1.026c-.107.141-.23.474-.23.79s.123.647.23.788l.92 1.027.292.33q.14.161.247.31c.134.19.255.41.306.678l.017.118.008.119a1.7 1.7 0 0 1-.158.726c-.097.224-.244.476-.395.739l-.454.785c-.161.28-.315.55-.47.757-.166.223-.382.442-.7.572-.32.13-.628.124-.903.08-.255-.04-.553-.126-.864-.215l-1.094-.308a1.08 1.08 0 0 0-.715.09l-.258.15c-.19.123-.339.303-.421.515l-.297.89h-.001c-.095.285-.184.56-.286.78-.11.237-.265.482-.527.67a1.65 1.65 0 0 1-.803.288c-.24.028-.53.027-.83.027h-1.022c-.3 0-.59.001-.831-.026-.26-.03-.541-.1-.803-.289a1.65 1.65 0 0 1-.526-.67c-.102-.22-.192-.495-.287-.78l-.298-.89a1.1 1.1 0 0 0-.421-.515l-.259-.15a1.08 1.08 0 0 0-.715-.09l-1.093.307v.001c-.31.089-.608.175-.864.215-.275.044-.583.05-.902-.08s-.534-.349-.701-.572c-.155-.208-.308-.476-.47-.757l-.453-.785c-.152-.263-.298-.515-.396-.74a1.65 1.65 0 0 1-.15-.844l.018-.118a1.7 1.7 0 0 1 .305-.677c.142-.2.338-.415.54-.64l.918-1.028c.108-.141.23-.472.23-.788s-.122-.65-.23-.79L2.24 9.19c-.203-.225-.398-.44-.54-.64a1.65 1.65 0 0 1-.323-.795 1.65 1.65 0 0 1 .15-.844c.098-.224.244-.477.396-.74l.453-.785c.162-.281.315-.55.47-.757.167-.223.382-.443.701-.572l.12-.043c.275-.085.541-.076.782-.037.256.04.553.126.865.214h-.001l1.093.308c.24.053.489.022.708-.086l.266-.154a1.08 1.08 0 0 0 .42-.516l.299-.888c.095-.285.185-.56.287-.78a1.65 1.65 0 0 1 .526-.67 1.65 1.65 0 0 1 .803-.289c.241-.027.53-.026.831-.026zm-1.022 1.5c-.335 0-.525.002-.661.017a1 1 0 0 0-.093.017 1 1 0 0 0-.046.084 7 7 0 0 0-.224.623v.002l-.307.914-.005.015-.006.015a2.6 2.6 0 0 1-1.018 1.25l-.015.01-.015.008-.308.179-.017.008-.015.01a2.58 2.58 0 0 1-1.757.218l-.018-.004-.017-.005-1.119-.315a7 7 0 0 0-.691-.177 1 1 0 0 0-.1-.009 1 1 0 0 0-.066.077 7 7 0 0 0-.373.609l-.452.785c-.17.293-.263.46-.319.587a1 1 0 0 0-.033.092q.009.02.052.082c.08.113.207.255.433.506l.002.002.945 1.057.03.035c.352.448.556 1.13.556 1.726 0 .595-.204 1.277-.557 1.724l-.015.019-.014.017-.945 1.056-.002.002a7 7 0 0 0-.433.507 1 1 0 0 0-.052.081 1 1 0 0 0 .033.093c.056.127.15.294.319.587l.452.785c.18.313.284.49.373.608a1 1 0 0 0 .066.078q.024.002.1-.01c.146-.023.344-.078.69-.176h.001l1.119-.316.017-.004.018-.004a2.58 2.58 0 0 1 1.55.124l.207.095.016.008.016.009.308.179.03.017c.406.26.73.629.937 1.062l.081.188.006.016.005.016.307.914c.105.319.166.498.224.624a1 1 0 0 0 .046.084c.015.004.043.01.093.016.136.016.326.017.661.017h1.022c.335 0 .524-.001.66-.017a1 1 0 0 0 .092-.016 1 1 0 0 0 .047-.084c.058-.125.119-.305.225-.623v-.001l.306-.914.005-.016.006-.016a2.6 2.6 0 0 1 1.019-1.25l.03-.017.308-.179.015-.009.017-.008a2.58 2.58 0 0 1 1.757-.22l.017.005.018.005 1.118.315h.001c.346.098.544.153.69.177a1 1 0 0 0 .1.008.6.6 0 0 0 .067-.077c.088-.119.193-.296.373-.608l.452-.785c.169-.293.263-.46.318-.587a.5.5 0 0 0 .032-.093 1 1 0 0 0-.05-.081 7 7 0 0 0-.433-.507l-.002-.002-.945-1.056-.015-.017-.015-.019c-.353-.447-.556-1.129-.556-1.724 0-.596.203-1.278.556-1.726l.03-.035.945-1.057.002-.002a7 7 0 0 0 .434-.506 1 1 0 0 0 .05-.082 1 1 0 0 0-.033-.092 7 7 0 0 0-.318-.587l-.452-.785a7 7 0 0 0-.373-.609 1 1 0 0 0-.067-.077c-.017 0-.048 0-.1.009a7 7 0 0 0-.69.177l-1.12.315-.017.005-.017.004a2.58 2.58 0 0 1-1.757-.219l-.016-.009-.016-.008-.309-.18-.014-.007-.015-.01a2.6 2.6 0 0 1-1.019-1.25l-.006-.015-.005-.015-.306-.914v-.002a7 7 0 0 0-.225-.623 1 1 0 0 0-.047-.084 1 1 0 0 0-.091-.017 7 7 0 0 0-.661-.016zm.472 4.452a3.96 3.96 0 1 1 0 7.918 3.96 3.96 0 0 1 0-7.918m0 1.5a2.458 2.458 0 1 0 0 4.917 2.458 2.458 0 0 0 0-4.917">
                         </path>
-                      </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">General Settings</span>
+                      </svg></span><span class="font-medium text-sm whitespace-nowrap truncate ">General Settings</span>
                   </div>
                 </a>
               @endif
@@ -833,7 +833,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             3RD PARTY SETUP
           </div>
           <div class="space-y-1">
@@ -903,7 +903,7 @@
         </div>
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             MARKETING
           </div>
           <div class="space-y-1">
@@ -930,7 +930,7 @@
 
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             WEBSITE
           </div>
           <div class="space-y-1">
@@ -993,7 +993,7 @@
 
         <div class="mb-6">
           <div
-            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4"  >
+            class="text-xs font-medium tracking-wider mb-3 uppercase whitespace-nowrap transition-all duration-300 px-4 text-warning-light"  >
             SELLERS
           </div>
           <div class="space-y-1">
@@ -1111,7 +1111,7 @@
   }
 
   .admin-sidebar-link-active {
-    color: var(--color-primary-light) !important;
+    color: #ffff00 !important;
     font-weight: 600
   }
 
@@ -1122,8 +1122,8 @@
   }
 
   .admin-sidebar-section-active {
-    background: #caf8e4 !important;
-    color: #056d6e !important
+    background: #FF7900 !important;
+    color: #ffffff !important
   }
 
   @media(prefers-reduced-motion:reduce) {

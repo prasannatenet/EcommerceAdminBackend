@@ -14,7 +14,7 @@
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="coupons" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <div class="mx-auto w-full max-w-5xl rounded-2xl bg-white p-4 sm:p-6">
@@ -23,7 +23,7 @@
               <a href="{{ route('admin.coupons.index') }}" class="flex size-9 items-center justify-center rounded-full text-light-primary-text hover:bg-gray-100" aria-label="Back to coupons">←</a>
               <div><p class="text-xs font-semibold uppercase tracking-wide text-primary">Promotional Deals</p><h1 class="text-lg font-bold text-light-primary-text sm:text-xl">Create New Coupon</h1></div>
             </div>
-            <span class="hidden items-center gap-2 rounded-full border border-primary bg-[rgba(0,171,85,0.08)] px-4 py-2 text-[13px] font-bold text-primary-dark sm:inline-flex">Coupon setup</span>
+            <span class="hidden items-center gap-2 rounded-full border border-primary   px-4 py-2 text-[13px] font-bold text-primary-dark sm:inline-flex">Coupon setup</span>
           </div>
 
           @if ($errors->any())

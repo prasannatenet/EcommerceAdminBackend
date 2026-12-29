@@ -27,7 +27,7 @@
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="products.review" />
-    <div class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell">
+    <div class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell">
       <x-admin.header />
       <main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
         <div class="reviews-page-header"><h1 class="text-xl sm:text-2xl font-bold text-light-primary-text">Product Reviews</h1><a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-light-secondary-text hover:text-primary transition-colors">Dashboard</a></div>

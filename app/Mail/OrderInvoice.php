@@ -24,7 +24,7 @@ class OrderInvoice extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Invoice for order #'.$this->order->id,
+            subject: 'Order confirmation #'.$this->order->id,
         );
     }
 

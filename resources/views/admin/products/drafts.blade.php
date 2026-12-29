@@ -11,7 +11,7 @@
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="products.drafts" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <section class="w-full rounded-2xl bg-white">
@@ -23,7 +23,8 @@
             <a href="{{ route('admin.products.create') }}" class="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">Add Product</a>
           </div>
 
-          <form method="GET" action="{{ route('admin.products.drafts') }}" class="flex flex-col gap-3 border-b border-gray-500/20 px-4 pb-5 sm:flex-row sm:items-center sm:px-6">
+          <div class="px-4 pb-5 mb-4">
+          <form method="GET" action="{{ route('admin.products.drafts') }}" class="flex flex-col gap-3  border-gray-500/20 px-4 pb-5 sm:flex-row sm:items-center sm:px-6">
             <label class="sr-only" for="draft-product-search">Search draft products</label>
             <input id="draft-product-search" name="q" value="{{ $search }}" type="search" placeholder="Search by product name, SKU, or brand" class="h-10 w-full rounded-full border border-gray-300 bg-gray-50 px-4 text-sm text-light-primary-text placeholder:text-light-secondary-text focus:border-primary focus:outline-none sm:max-w-sm">
             <button type="submit" class="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">Search</button>
@@ -31,6 +32,7 @@
               <a href="{{ route('admin.products.drafts') }}" class="text-sm font-medium text-light-secondary-text hover:text-primary">Clear</a>
             @endif
           </form>
+          </div>
 
           <div class="relative w-full overflow-auto">
             <table class="w-full min-w-[900px] text-sm">
@@ -96,7 +98,7 @@
                   </tr>
                 @empty
                   <tr>
-                    <td colspan="8" class="px-5 py-12 text-center text-sm text-light-secondary-text">No draft products found.</td>
+                    <td colspan="8" class="px-5 py-12 text-center text-sm text-light-secondary-text" style="padding: 10px">No draft products found.</td>
                   </tr>
                 @endforelse
               </tbody>

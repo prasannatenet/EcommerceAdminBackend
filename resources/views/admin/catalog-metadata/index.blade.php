@@ -11,7 +11,7 @@
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar :active="$type" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header :search-action="url()->current()" :search-value="$search" />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <section class="w-full rounded-2xl bg-white">

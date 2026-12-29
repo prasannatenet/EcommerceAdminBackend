@@ -23,7 +23,7 @@
     <div class="xl:flex min-h-screen">
       <x-admin.sidebar active="categories" />
       <div
-        class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell"
+        class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell"
       >
         <x-admin.header />
         <span
@@ -80,7 +80,7 @@
                 </div>
               </div>
               <div class="w-36">
-                <select name="status" id="category-status" class="h-9 w-full rounded-full border border-primary bg-[rgba(0,171,85,0.08)] px-3 text-[13px] font-bold text-primary-dark focus:outline-none">
+                <select name="status" id="category-status" class="h-9 w-full rounded-full border border-primary   px-3 text-[13px] font-bold text-primary-dark focus:outline-none">
                   <option value="published" @selected(old('status', 'published') === 'published')>Publish</option>
                   <option value="draft" @selected(old('status') === 'draft')>Draft</option>
                 </select>

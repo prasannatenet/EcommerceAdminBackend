@@ -7,15 +7,22 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Shipment;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
+        $adminId = $request->user('admin')?->getAuthIdentifier();
+        $photoPath = $adminId
+            ? Setting::query()->where('scope', 'admin:'.$adminId)->where('key', 'photo_path')->value('value')
+            : null;
+
         $paidOrders = Order::query()->where('payment_status', 'paid');
         $orderStatuses = Order::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $shipmentStatuses = Shipment::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -70,6 +77,7 @@ class DashboardController extends Controller
         ];
 
         return view('admin.dashboard', [
+            'adminPhotoUrl' => filled($photoPath) ? asset('storage/'.$photoPath) : null,
             'totalSales' => (float) (clone $paidOrders)->sum('total') - (float) (clone $paidOrders)->sum('refunded_total'),
             'totalOrders' => Order::query()->count(),
             'totalCustomers' => User::query()->count(),

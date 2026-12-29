@@ -12,7 +12,7 @@
   @php($activeSidebarItem = request()->routeIs('admin.orders.transactions') ? 'orders.transactions' : 'transactions')
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar :active="$activeSidebarItem" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header /><main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
           <div class="bg-white rounded-2xl w-full">
             <div class="p-4 sm:p-6 pb-4">

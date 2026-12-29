@@ -11,7 +11,7 @@
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="attributes" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <form method="POST" action="{{ $isEditing ? route('admin.attributes.update', $attribute) : route('admin.attributes.store') }}" class="w-full space-y-4 rounded-2xl bg-white p-4 sm:p-6" data-attribute-form data-initial-options="{{ json_encode(old('options', $attribute->options ?? []), JSON_HEX_APOS | JSON_HEX_QUOT) }}">
@@ -23,7 +23,7 @@
               <a class="flex size-8 items-center justify-center rounded-full text-light-primary-text transition-colors hover:bg-gray-200" href="{{ route('admin.attributes.index') }}" aria-label="Back to attributes"><svg class="size-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="m2.876 12 .005.115.002.014.003.048c.042.404.22.755.366.997.185.308.43.617.687.908.518.585 1.186 1.207 1.825 1.762a45 45 0 0 0 2.508 2.016l.045.034.012.008.003.002.001.001h.001v.001a1.126 1.126 0 0 0 1.334-1.812l-.002-.001-.01-.008-.039-.028a44 44 0 0 1-2.379-1.912c-.392-.34-.771-.69-1.104-1.02H20a1.126 1.126 0 0 0 0-2.25H6.134c.333-.33.712-.679 1.104-1.02a43 43 0 0 1 2.378-1.912l.04-.028.009-.008h.002l.089-.074a1.125 1.125 0 0 0-1.423-1.74v.002h-.002l-.003.003-.012.009-.045.033a32 32 0 0 0-.745.57c-.478.372-1.119.887-1.763 1.446-.64.555-1.307 1.177-1.824 1.762-.257.291-.501.6-.687.908-.146.242-.324.593-.366.997l-.003.047a1 1 0 0 0-.007.13" clip-rule="evenodd" /></svg></a>
               <h1 class="text-lg font-bold text-light-primary-text sm:text-xl">{{ $isEditing ? 'Edit Attribute' : 'Create New Attributes' }}</h1>
             </div>
-            <select name="status" aria-label="Attribute status" class="h-9 w-32 rounded-full border border-primary bg-[rgba(0,171,85,0.08)] px-4 text-[13px] font-bold text-primary-dark focus:outline-none">
+            <select name="status" aria-label="Attribute status" class="h-9 w-32 rounded-full border border-primary   px-4 text-[13px] font-bold text-primary-dark focus:outline-none">
               <option value="published" @selected(old('status', $attribute->status ?? 'published') === 'published')>Publish</option>
               <option value="draft" @selected(old('status', $attribute->status ?? 'published') === 'draft')>Draft</option>
             </select>

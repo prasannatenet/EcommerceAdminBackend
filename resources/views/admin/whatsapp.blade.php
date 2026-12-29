@@ -11,7 +11,7 @@
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="whatsapp" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)]">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col  ">
       <x-admin.header />
       <main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">
         <div class="rounded-2xl bg-white p-4 sm:p-6">
@@ -41,6 +41,10 @@
               <x-admin.email-field name="phone_number_id" label="Phone Number ID" :value="$settings['phone_number_id'] ?? ''" required autocomplete="off" />
               <x-admin.email-field name="template_name" label="OTP Message Template Name" :value="$settings['template_name'] ?? 'login_otp_verification'" required autocomplete="off" />
               <x-admin.email-field name="order_confirmation_template_name" label="Order Confirmation Template Name" :value="$settings['order_confirmation_template_name'] ?? 'order_confirmation_list'" required autocomplete="off" />
+              <div>
+                <x-admin.email-field name="order_confirmation_image" label="Order Confirmation Header Image URL or Meta Media ID" :value="$settings['order_confirmation_image'] ?? ''" autocomplete="off" />
+                <p class="mt-2 px-4 text-xs text-light-secondary-text">Required for automatic order messages. Use a public HTTPS image URL or uploaded Meta media ID.</p>
+              </div>
               <x-admin.email-field name="template_language" label="Template Language" :value="$settings['template_language'] ?? 'en'" required autocomplete="off" />
               <div class="md:col-span-2">
                 <x-admin.email-field name="access_token" label="Access Token" type="password" autocomplete="new-password" />
@@ -72,7 +76,7 @@
               <div class="flex items-center gap-3 md:pt-8">
                 <input type="hidden" name="enabled" value="0">
                 <input id="enabled" name="enabled" type="checkbox" value="1" @checked((string) old('enabled', $settings['enabled'] ?? '0') === '1') class="size-5 accent-primary">
-                <label for="enabled" class="text-sm font-medium text-light-primary-text">Enable WhatsApp OTP Authentication</label>
+                <label for="enabled" class="text-sm font-medium text-light-primary-text">Enable WhatsApp OTP and order confirmations</label>
               </div>
             </div>
           </section>

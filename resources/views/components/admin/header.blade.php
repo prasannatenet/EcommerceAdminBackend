@@ -3,7 +3,7 @@
     'searchValue' => '',
 ])
 
-<header class="admin-top-header bg-white border-b z-40 pr-10 border-gray-100 flex items-center justify-between sticky top-0">
+<header class="admin-top-header bg-white border-b z-40 pr-10 border-gray-100 grid grid-cols-[1fr_auto_1fr] items-center sticky top-0">
   <div class="flex items-center gap-4">
     <div class="admin-header-logo-section grid shrink-0 grid-cols-2 items-center" aria-label="OS2OS and company logo">
       <a class="admin-product-brand flex h-10 items-center justify-center border-r border-gray-200" href="{{ route('admin.dashboard') }}" aria-label="OS2OS Dashboard">
@@ -18,24 +18,6 @@
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M26.667 16H13.333M26.667 6.667H5.333M26.667 25.333H5.333"></path>
       </svg>
     </button>
-  </div>
-
-  <div class="admin-header-search-section flex min-w-0 flex-1 items-center">
-    @if ($searchAction)
-      <form method="GET" action="{{ $searchAction }}" class="admin-header-search relative hidden md:block">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16" class="absolute size-4 text-light-primary-text left-3 top-1/2 -translate-y-1/2" aria-hidden="true">
-          <path fill="currentColor" fill-rule="evenodd" d="M7.333.583a6.75 6.75 0 1 0 4.213 12.022l2.59 2.592a.75.75 0 1 1 1.062-1.06l-2.591-2.592A6.75 6.75 0 0 0 7.334.583zm0 1.5a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5" clip-rule="evenodd"></path>
-        </svg>
-        <input type="search" name="q" value="{{ $searchValue }}" placeholder="Search..." class="pl-10 pr-3.5 ring h-10 w-[344px] bg-gray-100 border-none rounded-full text-sm focus:outline-none">
-      </form>
-    @else
-      <div class="admin-header-search relative hidden md:block cursor-pointer">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16" class="absolute size-4 text-light-primary-text left-3 top-1/2 -translate-y-1/2" aria-hidden="true">
-          <path fill="currentColor" fill-rule="evenodd" d="M7.333.583a6.75 6.75 0 1 0 4.213 12.022l2.59 2.592a.75.75 0 1 1 1.062-1.06l-2.591-2.592A6.75 6.75 0 0 0 7.334.583zm0 1.5a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5" clip-rule="evenodd"></path>
-        </svg>
-        <input type="text" placeholder="Search..." readonly class="pl-10 pr-3.5 ring h-10 w-[344px] bg-gray-100 border-none rounded-full text-sm focus:outline-none cursor-pointer">
-      </div>
-    @endif
   </div>
 
   <div class="flex items-center gap-4">
@@ -94,3 +76,4 @@
     <button type="button" class="rounded p-1 text-red-800/70 hover:bg-red-50" aria-label="Dismiss notification">&times;</button>
   </div>
 @endif
+

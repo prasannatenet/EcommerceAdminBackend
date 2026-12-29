@@ -32,6 +32,7 @@ class WhatsAppController extends Controller
             'phone_number_id' => ['required', 'regex:/^[0-9]+$/', 'max:40'],
             'template_name' => ['required', 'regex:/^[a-z0-9_]+$/', 'max:255'],
             'order_confirmation_template_name' => ['sometimes', 'required', 'regex:/^[a-z0-9_]+$/', 'max:255'],
+            'order_confirmation_image' => ['nullable', 'string', 'max:2048'],
             'template_language' => ['required', 'regex:/^[a-z]{2,3}(?:_[A-Z]{2})?$/', 'max:12'],
             'access_token' => ['nullable', 'string', 'max:4096'],
             'test_number' => ['nullable', 'required_if:send_test,1', 'required_if:send_order_test,1', 'regex:/^\+?[1-9][0-9]{6,14}$/'],
@@ -48,8 +49,11 @@ class WhatsAppController extends Controller
 
         $data['order_confirmation_template_name'] ??= 'order_confirmation_list';
 
-        if ($request->boolean('send_order_test')) {
-            $imageReference = $data['order_test_image'];
+        foreach (['order_confirmation_image', ...($request->boolean('send_order_test') ? ['order_test_image'] : [])] as $imageKey) {
+            $imageReference = $data[$imageKey] ?? '';
+            if ($imageReference === '') {
+                continue;
+            }
             $imageHost = parse_url($imageReference, PHP_URL_HOST);
             $isMediaId = preg_match('/^[0-9]+$/', $imageReference) === 1;
             $isPublicHttpsUrl = filter_var($imageReference, FILTER_VALIDATE_URL)
@@ -59,11 +63,11 @@ class WhatsAppController extends Controller
                 && (filter_var($imageHost, FILTER_VALIDATE_IP) === false || filter_var($imageHost, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE));
 
             if (! $isMediaId && ! $isPublicHttpsUrl) {
-                return back()->withErrors(['order_test_image' => 'Enter a public HTTPS image URL or an uploaded Meta media ID. Localhost and private network images cannot be sent.'])->withInput();
+                return back()->withErrors([$imageKey => 'Enter a public HTTPS image URL or an uploaded Meta media ID. Localhost and private network images cannot be sent.'])->withInput();
             }
         }
 
-        foreach (['enabled', 'provider_name', 'provider_api_base_url', 'business_account_id', 'phone_number_id', 'template_name', 'order_confirmation_template_name', 'template_language', 'test_number'] as $key) {
+        foreach (['enabled', 'provider_name', 'provider_api_base_url', 'business_account_id', 'phone_number_id', 'template_name', 'order_confirmation_template_name', 'order_confirmation_image', 'template_language', 'test_number'] as $key) {
             Setting::query()->updateOrCreate(['scope' => 'whatsapp', 'key' => $key], ['value' => (string) ($key === 'provider_api_base_url' ? rtrim($data[$key], '/') : ($data[$key] ?? ''))]);
         }
 

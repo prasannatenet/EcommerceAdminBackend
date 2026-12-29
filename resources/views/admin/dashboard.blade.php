@@ -21,7 +21,7 @@
     <x-admin.sidebar active="dashboard" />
 
     <div
-      class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell">
+      class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell">
       <x-admin.header />
       <span hidden="" style="
             position: fixed;
@@ -39,6 +39,23 @@
           "></span>
       <main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
         <div class="space-y-6">
+  <section class="flex items-center justify-between gap-4 rounded-2xl border border-primary/15 bg-gradient-to-r from-primary-lighter/70 via-white to-white px-5 py-5 sm:px-7 sm:py-6" aria-labelledby="dashboard-greeting">
+    <div class="min-w-0">
+      <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-primary">Admin Dashboard</p>
+      <h1 id="dashboard-greeting" class="text-2xl font-bold text-light-primary-text sm:text-3xl">Welcome back, {{ auth('admin')->user()?->name ?? 'Admin' }}!</h1>
+      <p class="mt-2 text-sm text-light-secondary-text sm:text-base">Here’s a quick overview of how your store is doing today.</p>
+    </div>
+    <span class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary sm:size-16" aria-hidden="true">
+      @if ($adminPhotoUrl)
+        <img src="{{ $adminPhotoUrl }}" alt="" class="h-full w-full object-cover">
+      @else
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="size-8" fill="none">
+          <circle cx="16" cy="10" r="5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M6 27v-2a10 10 0 0 1 20 0v2H6Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      @endif
+    </span>
+  </section>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
     @foreach ([
       ['Total Sales', '₹'.number_format(max(0, $totalSales), 2), 'admin.orders.index'],
@@ -50,9 +67,60 @@
       ['Low Stock Products', number_format($lowStockCount), 'admin.products.stocks'],
       ['Out of Stock Products', number_format($outOfStockCount), 'admin.products.stocks'],
     ] as [$label, $value, $routeName])
-      <a href="{{ route($routeName) }}" class="block bg-white border border-gray-300 rounded-2xl p-6 hover:shadow-md transition-shadow">
-        <p class="text-sm font-semibold text-light-secondary-text mb-2">{{ $label }}</p>
-        <h3 class="text-2xl font-dm-sans font-bold text-light-primary-text">{{ $value }}</h3>
+      <a href="{{ route($routeName) }}" class="dashboard-stat-card" style="background-color: {{ match ($label) {
+        'Total Sales' => '#c8eeee',
+        'Total Orders' => '#dce8ff',
+        'Total Customers' => '#f2e2ff',
+        'Total Products' => '#ffebd6',
+        'Paid Orders' => '#dcf5df',
+        'Pending Orders' => '#fff1c9',
+        'Low Stock Products' => '#ffe0e0',
+        default => '#e5e7eb',
+      } }}">
+
+<span class="dashboard-stat-card__icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+        @if ($label === 'Total Sales')
+            {{-- Indian Rupee --}}
+            <path
+                d="M8 6H24M8 11H24M11 6H15
+                   C18.3 6 21 8.7 21 12
+                   C21 15.3 18.3 18 15 18H8
+                   L22 28"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+        @elseif ($label === 'Total Orders')
+            <path d="M10 5.5h12a2 2 0 0 1 2 2v19H8v-19a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M12 5.5V4h8v1.5M12 12h8M12 17h8M12 22h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        @elseif ($label === 'Total Customers')
+            <path d="M20.5 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM11 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M2.5 27v-2a6.5 6.5 0 0 1 13 0v2M16 18a7 7 0 0 1 13 3.5V27h-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        @elseif ($label === 'Paid Orders')
+            <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.8" />
+            <path d="m10 16 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        @elseif ($label === 'Pending Orders')
+            <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.8" />
+            <path d="M16 9v7l5 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        @elseif ($label === 'Low Stock Products')
+            <path d="m16 3 12 6v14l-12 6-12-6V9l12-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="m4.5 9.25 11.5 6 11.5-6M16 15.25v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="24" r="1" fill="currentColor" />
+        @elseif ($label === 'Out of Stock Products')
+            <path d="m16 3 12 6v14l-12 6-12-6V9l12-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="m4.5 9.25 11.5 6 11.5-6M16 15.25V28M11 12l10 8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        @else
+            <path d="m16 3 12 6v14l-12 6-12-6V9l12-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="m4.5 9.25 11.5 6 11.5-6M16 15.25V28M10 6l12 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        @endif
+    </svg>
+</span>
+        <span class="min-w-0">
+          <span class="mb-1 block text-sm font-medium text-gray-700">{{ $label }}</span>
+          <span class="block break-words text-2xl font-dm-sans font-bold leading-tight text-gray-900">{{ $value }}</span>
+        </span>
       </a>
     @endforeach
   </div>

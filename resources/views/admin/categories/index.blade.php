@@ -23,7 +23,7 @@
     <div class="xl:flex min-h-screen">
       <x-admin.sidebar active="categories" />
       <div
-        class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell"
+        class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell"
       >
         <x-admin.header />
         <span

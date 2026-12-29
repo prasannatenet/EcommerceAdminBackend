@@ -15,7 +15,7 @@
 <body class="antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="roles" />
-    <div class="flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] admin-content-shell">
+    <div class="flex min-w-0 flex-1 flex-col   admin-content-shell">
       <x-admin.header />
       <main class="flex-1 px-4 py-4 lg:p-6 xl:px-10">
         <div class="rounded-2xl bg-white p-4 sm:p-6">

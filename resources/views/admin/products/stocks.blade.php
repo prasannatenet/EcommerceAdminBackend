@@ -12,7 +12,7 @@
 <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="products.stocks" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <div class="mb-5 flex flex-wrap items-end justify-between gap-4">

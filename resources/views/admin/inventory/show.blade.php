@@ -24,7 +24,7 @@
   @endphp
   <div class="xl:flex min-h-screen">
     <x-admin.sidebar active="inventory" />
-    <div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300">
+    <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
       <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
         <section class="rounded-2xl bg-white p-4 sm:p-6">

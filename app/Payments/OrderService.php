@@ -2,6 +2,7 @@
 
 namespace App\Payments;
 
+use App\Jobs\SendOrderWhatsAppConfirmation;
 use App\Mail\OrderInvoice;
 use App\Models\CartSession;
 use App\Models\CustomerEvent;
@@ -274,5 +275,6 @@ class OrderService
     private function queueInvoice(Order $order): void
     {
         Mail::to($order->customer_email)->queue((new OrderInvoice($order))->afterCommit());
+        SendOrderWhatsAppConfirmation::dispatch($order->id)->afterCommit();
     }
 }

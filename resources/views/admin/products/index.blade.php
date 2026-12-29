@@ -15,7 +15,7 @@
   <body class="dm_sans_efc253b3-module__w1i8Da__variable public_sans_97488c5b-module__BMdkga__variable urbanist_6ad93ace-module__UTwf1G__variable antialiased">
     <div class="xl:flex min-h-screen">
       <x-admin.sidebar active="products" />
-      <div class="flex-1 min-w-0 flex flex-col bg-[rgba(0,171,85,0.08)] transition-[margin] duration-300 admin-content-shell">
+      <div class="flex-1 min-w-0 flex flex-col   transition-[margin] duration-300 admin-content-shell">
         <x-admin.header />
         <span hidden="" style="
             position: fixed;

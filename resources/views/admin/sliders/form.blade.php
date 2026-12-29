@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="admin-logout-url" content="{{ route('admin.logout') }}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>{{ $slider->exists ? 'Edit' : 'Add' }} Slider | <x-admin.shop-name /></title></head>
-<body class="antialiased"><div class="xl:flex min-h-screen"><x-admin.sidebar active="sliders" /><div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)]"><x-admin.header /><main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">
+<body class="antialiased"><div class="xl:flex min-h-screen"><x-admin.sidebar active="sliders" /><div class="admin-content-shell flex min-w-0 flex-1 flex-col  "><x-admin.header /><main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">
   <div class="rounded-2xl bg-white p-4 sm:p-6"><h1 class="text-xl font-bold">{{ $slider->exists ? 'Edit' : 'Add' }} Slider</h1><p class="mt-1 text-sm text-light-secondary-text">Upload separate desktop and mobile images. Images can be JPG, PNG, or WebP, up to 5 MB each.</p></div>
   @if ($errors->any())<div class="rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert"><ul class="list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
   <form method="POST" enctype="multipart/form-data" action="{{ $slider->exists ? route('admin.sliders.update', $slider) : route('admin.sliders.store') }}" class="grid gap-5 rounded-2xl bg-white p-4 sm:grid-cols-2 sm:p-6">@csrf @if ($slider->exists)@method('PUT')@endif

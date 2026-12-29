@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="admin-logout-url" content="{{ route('admin.logout') }}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>{{ $item->exists ? 'Edit' : 'Add' }} FAQ | <x-admin.shop-name /></title></head>
-<body class="antialiased"><div class="xl:flex min-h-screen"><x-admin.sidebar active="faqs" /><div class="admin-content-shell flex min-w-0 flex-1 flex-col bg-[rgba(0,171,85,0.08)]"><x-admin.header /><main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">
+<body class="antialiased"><div class="xl:flex min-h-screen"><x-admin.sidebar active="faqs" /><div class="admin-content-shell flex min-w-0 flex-1 flex-col  "><x-admin.header /><main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">
 <div class="rounded-2xl bg-white p-4 sm:p-6"><h1 class="text-xl font-bold">{{ $item->exists ? 'Edit' : 'Add' }} FAQ</h1><a class="text-sm text-primary" href="{{ route('admin.faqs.index') }}">Back to FAQs</a></div>
 @if ($errors->any())<div class="rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert"><ul class="list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form method="POST" action="{{ $item->exists ? route('admin.faqs.update', $item) : route('admin.faqs.store') }}" class="grid gap-5 rounded-2xl bg-white p-4 sm:p-6">@csrf @if ($item->exists)@method('PUT')@endif
