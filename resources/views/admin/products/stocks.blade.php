@@ -14,7 +14,7 @@
     <x-admin.sidebar active="products.stocks" />
     <div class="admin-content-shell flex min-w-0 flex-1 flex-col   transition-[margin] duration-300">
       <x-admin.header />
-      <main class="flex-1 overflow-auto px-4 py-4 lg:p-6 xl:px-10">
+      <main class="flex-1 overflow-auto bg-gray-50 px-4 py-4 lg:p-6 xl:px-10">
         <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-sm font-medium text-light-secondary-text">Products</p>

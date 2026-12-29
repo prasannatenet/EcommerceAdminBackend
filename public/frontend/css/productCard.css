@@ -1,0 +1,448 @@
+/* =========================================
+   JEWELLERY PRODUCT GRID
+========================================= */
+
+.jewellery-products-section {
+    width: 100%;
+    background: #fff;
+}
+
+.jewellery-products-grid {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.jewellery-products-main-swiper {
+    overflow: hidden;
+    padding-bottom: 20px;
+}
+
+.jewellery-products-main-swiper .swiper-wrapper {
+    align-items: stretch;
+}
+
+.jewellery-products-main-swiper > .swiper-wrapper > .swiper-slide {
+    height: auto;
+}
+
+.jewellery-products-main-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.jewellery-products-main-controls button {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid #8b8383;
+    border-radius: 50%;
+    background: #fff;
+    color: #282c3f;
+    cursor: pointer;
+}
+
+.jewellery-products-main-controls button:hover {
+    border-color: var(--color-primary-dark);
+    color: var(--color-primary-dark);
+}
+
+.jewellery-products-main-controls .swiper-button-disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+/* =========================================
+   PRODUCT CARD
+========================================= */
+
+.jewellery-product-card {
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+    transition: all 0.5s ease-in-out;
+    border-radius: 0 0 1.2rem 1.2rem;
+}
+
+.jewellery-product-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+
+}
+
+
+
+/* =========================================
+   PRODUCT IMAGE
+========================================= */
+
+.jewellery-product-image-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1.08;
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.2rem 1.2rem 0 0;
+    background: #f5f0ed;
+}
+
+.jewellery-product-image-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+}
+
+.jewellery-product-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.45s ease, transform 0.7s ease;
+}
+
+.primary-image {
+    opacity: 1;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+
+
+    .jewellery-product-card:not(:has(.jewellery-card-swiper)):hover
+    .secondary-image {
+        opacity: 1;
+        transform: scale(1.04);
+    }
+
+}
+
+/* =========================================
+   DISCOUNT BADGE
+========================================= */
+
+.jewellery-discount-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 5;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.45rem 1rem;
+
+    background: #b94378;
+    color: #fff;
+
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    border-radius: 0.6rem;
+}
+
+/* =========================================
+   PRODUCT INFORMATION
+========================================= */
+
+.jewellery-product-info {
+    padding: 20px ;
+}
+
+.jewellery-product-prices {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+
+    margin-bottom: 0.4rem;
+}
+
+.jewellery-product-prices strong {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #67221b;
+}
+
+.jewellery-product-prices del {
+    font-size: 1.3rem;
+    color: #888;
+}
+
+.jewellery-product-name {
+    display: block;
+
+    font-size: clamp(16px, 1.6rem, 1.6rem);
+    line-height: 1.5;
+    font-weight: 600;
+
+    color: #3c3b3b;
+    text-decoration: none;
+
+    margin-bottom: 0.4rem;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.jewellery-product-category {
+    display: block;
+    font-size: 1.3rem;
+    color: #777;
+    margin-bottom: 1rem;
+}
+
+/* =========================================
+   ADD TO CART
+========================================= */
+
+.proudcut-info-buttons { display: flex; gap: 10px; margin-top: 15px;}
+.proudcut-info-buttons .like-btn { border-color: var(--color-primary-dark); border-radius: 0.8rem; cursor: pointer;; color: var(--color-primary-dark);}
+.proudcut-info-buttons .like-btn:hover { background-color: var(--color-primary-dark); color: white;}
+
+.jewellery-add-cart {
+    width: 100%;
+    min-height: 4.5rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #fff;
+    border: 1px solid var(--color-primary-dark);
+    border-radius: 0.8rem;
+
+    color: var(--color-primary-dark);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.jewellery-add-cart:hover {
+    background: var(--color-primary-dark);
+    color: #fff;
+}
+
+/* =========================================
+   INDIVIDUAL CARD SWIPER
+========================================= */
+
+.jewellery-card-swiper {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+}
+
+.jewellery-card-swiper .swiper-slide {
+    width: 100%;
+    height: 100%;
+}
+
+.jewellery-card-swiper .swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Swiper Arrows */
+
+.jewellery-card-prev,
+.jewellery-card-next {
+    position: absolute;
+    top: 50%;
+    z-index: 6;
+
+    width: 3.4rem;
+    height: 3.4rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.9);
+    color: #67221b;
+
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translateY(-50%);
+    transition: all 0.3s ease;
+}
+
+.jewellery-card-prev {
+    left: 0.8rem;
+}
+
+.jewellery-card-next {
+    right: 0.8rem;
+}
+
+.jewellery-card-prev span,
+.jewellery-card-next span {
+    font-size: 2rem;
+}
+
+.jewellery-product-card:hover .jewellery-card-prev,
+.jewellery-product-card:hover .jewellery-card-next {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Swiper Pagination */
+
+.jewellery-card-pagination {
+    position: absolute;
+    z-index: 6;
+    bottom: 1rem !important;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.jewellery-card-pagination .swiper-pagination-bullet {
+    width: 0.65rem;
+    height: 0.65rem;
+    background: #fff;
+    opacity: 0.65;
+    margin: 0 !important;
+}
+
+.jewellery-card-pagination .swiper-pagination-bullet-active {
+    background: #67221b;
+    opacity: 1;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .jewellery-product-image-wrap {
+        border-radius: 1rem;
+    }
+
+    .jewellery-discount-badge {
+        top: 0.8rem;
+        left: 0.8rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+
+
+    .jewellery-product-prices {
+        gap: 0.6rem;
+    }
+
+   
+
+    .jewellery-add-cart {
+        min-height: 4.2rem;
+    }
+
+    .jewellery-card-prev,
+    .jewellery-card-next {
+        opacity: 1;
+        visibility: visible;
+        width: 2.8rem;
+        height: 2.8rem;
+    }
+
+    .jewellery-product-card { box-shadow: 0 0px 7px rgba(0, 0, 0, 0.12);}
+    .jewellery-product-card:hover { box-shadow: 0 0px 7px rgba(0, 0, 0, 0.12);}
+
+    
+
+}
+
+@media (max-width: 398px) {
+
+    .jewellery-product-prices {
+        gap: 0.4rem;
+    }
+
+    .jewellery-product-prices strong {
+        font-size: 1.4rem;
+    }
+
+    .jewellery-product-prices del {
+        font-size: 1.05rem;
+    }
+
+    .proudcut-info-buttons .like-btn { display: none;}
+
+}
+
+
+.jewellery-product-image-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+}
+
+/* Both Images */
+.jewellery-product-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+}
+
+/* Default Image */
+.primary-image {
+    transform: translateX(0);
+    z-index: 1;
+}
+
+/* Secondary Image - Initially Right Side */
+.secondary-image {
+    transform: translateX(100%);
+    z-index: 2;
+}
+
+/* Hover Animation */
+@media (hover: hover) and (pointer: fine) {
+
+    .jewellery-product-card:not(:has(.jewellery-card-swiper)):hover
+    .primary-image {
+        transform: translateX(-100%);
+    }
+
+    .jewellery-product-card:not(:has(.jewellery-card-swiper)):hover
+    .secondary-image {
+        transform: translateX(0);
+    }
+
+}

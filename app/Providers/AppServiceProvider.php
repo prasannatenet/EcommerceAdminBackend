@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('customer-otp-request', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('customer-otp-verify', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
 
-        if (Schema::hasTable('settings')) {
+        if (Schema::hasTable('settings') && Schema::hasColumn('settings', 'scope')) {
             Setting::applyMailConfig();
         }
 

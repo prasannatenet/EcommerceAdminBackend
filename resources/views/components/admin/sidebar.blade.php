@@ -34,7 +34,7 @@
   };
 @endphp
 <aside id="admin-sidebar" @if ($shopFaviconUrl) data-shop-favicon-url="{{ $shopFaviconUrl }}" @endif
-  class="h-screen shrink-0 fixed left-0 top-0 z-50 flex flex-col transition-all duration-300 -translate-x-full xl:translate-x-0 w-[280px] bg-primary-darker">
+  class="h-screen min-h-screen shrink-0 fixed left-0 top-0 z-50 flex flex-col transition-all duration-300 -translate-x-full xl:translate-x-0 w-[280px] bg-primary-darker">
   <div class="p-4 flex items-center relative gap-2 shrink-0">
     <div class="flex min-w-0 items-center px-4">
       @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
@@ -51,7 +51,7 @@
       @endif
     </div>
     <button data-admin-sidebar-collapse type="button" aria-label="Collapse navigation" aria-expanded="true"
-      class="hidden xl:inline-flex size-10 absolute -right-5 top-1/2 -translate-y-1/2 rounded-full justify-center items-center shadow-md z-50 transition-transform duration-300 bg-white text-light-primary-text">
+      class="hidden xl:inline-flex size-9 absolute top-[62px] rounded-full border border-gray-200 justify-center items-center shadow-md z-[70] transition-transform duration-300 bg-white text-light-primary-text" style="right: -15px">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-6">
         <path fill="currentColor"
           d="M12 1.25c5.937 0 10.75 4.814 10.75 10.75 0 5.938-4.813 10.75-10.75 10.75S1.25 17.939 1.25 12C1.25 6.065 6.063 1.25 12 1.25m0 1.5a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5m2.586 4.72L10.96 12l3.625 4.532-1.172.938L9.04 12l4.375-5.468z">

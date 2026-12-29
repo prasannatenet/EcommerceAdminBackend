@@ -31,8 +31,8 @@
             border-width: 0;
             display: none;
           "></span>
-      <main class="flex-1 py-4 px-4 lg:p-6 xl:px-10 overflow-auto">
-          <div class="bg-white rounded-2xl w-full">
+      <main class="flex-1 overflow-auto bg-gray-50 px-4 py-4 lg:p-6 xl:px-10">
+          <div class="w-full overflow-hidden rounded-2xl border border-gray-500/20 bg-white">
             <div class="p-4 sm:p-6 pb-4">
               <div class="flex items-center justify-between gap-4 mb-4 sm:mb-6">
                 <h3 class="text-xl font-bold text-light-primary-text leading-7">
@@ -147,7 +147,7 @@
 </tbody>
               </table>
             </div>
-            {{ $products->links('admin.pagination') }}
+            <div class="border-t border-gray-500/20 p-4 sm:p-6">{{ $products->links('admin.pagination') }}</div>
           </div>
         </main>
       </div>

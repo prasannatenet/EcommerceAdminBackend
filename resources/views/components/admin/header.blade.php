@@ -1,10 +1,10 @@
-@props([
+﻿@props([
     'searchAction' => null,
     'searchValue' => '',
 ])
 
-<header class="admin-top-header bg-white border-b z-40 pr-10 border-gray-100 grid grid-cols-[1fr_auto_1fr] items-center sticky top-0">
-  <div class="flex items-center gap-4">
+<header class="admin-top-header bg-white border-b z-40 pr-10 border-gray-100 flex items-center justify-between sticky top-0">
+  <div class="flex min-w-0 flex-1 items-center gap-4">
     <div class="admin-header-logo-section grid shrink-0 grid-cols-2 items-center" aria-label="OS2OS and company logo">
       <a class="admin-product-brand flex h-10 items-center justify-center border-r border-gray-200" href="{{ route('admin.dashboard') }}" aria-label="OS2OS Dashboard">
         <span class="admin-product-wordmark" aria-hidden="true"><span>OS</span><span class="admin-product-wordmark-two">²</span><span>OS</span></span>
@@ -13,11 +13,22 @@
         <img src="{{ asset('assets/images/TENETi.COM-2024-Logo.webp') }}" alt="Company Logo" class="h-9 max-w-[140px] object-contain" />
       </a>
     </div>
-    <button type="button" data-admin-sidebar-open class="xl:hidden p-2 text-light-primary-text hover:bg-gray-100 rounded-md" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32" class="size-5.5" aria-hidden="true">
+    <button type="button" data-admin-sidebar-open class="admin-header-sidebar-toggle xl:hidden mr-3 shrink-0 rounded-md p-2 text-light-primary-text hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32" class="size-5" aria-hidden="true">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M26.667 16H13.333M26.667 6.667H5.333M26.667 25.333H5.333"></path>
       </svg>
     </button>
+  </div>
+  <div class="admin-header-search-section flex min-w-0 flex-1 items-center">
+    @if ($searchAction)
+      <form method="GET" action="{{ $searchAction }}" class="admin-header-search relative hidden md:block">
+        <input type="search" name="q" value="{{ $searchValue }}" placeholder="Search..." class="pl-10 pr-3.5 ring h-10 w-[344px] bg-gray-100 border-none rounded-full text-sm focus:outline-none">
+      </form>
+    @else
+      <div class="admin-header-search relative hidden md:block cursor-pointer">
+        <input type="text" placeholder="Search..." readonly class="pl-10 pr-3.5 ring h-10 w-[344px] bg-gray-100 border-none rounded-full text-sm focus:outline-none cursor-pointer">
+      </div>
+    @endif
   </div>
 
   <div class="flex items-center gap-4">
@@ -65,7 +76,7 @@
 </header>
 @if (session('success'))
   <div data-server-toast role="status" class="fixed right-5 top-24 z-[2000] flex max-w-md items-center gap-3 rounded-xl border border-green-200 bg-white px-4 py-3 text-sm font-medium text-green-800 shadow-lg">
-    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">✓</span>
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">âœ“</span>
     <p data-toast-message class="flex-1">{{ session('success') }}</p>
     <button type="button" class="rounded p-1 text-green-800/70 hover:bg-green-50" aria-label="Dismiss notification">&times;</button>
   </div>
