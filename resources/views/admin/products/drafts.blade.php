@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -23,8 +23,11 @@
             <a href="{{ route('admin.products.create') }}" class="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">Add Product</a>
           </div>
 
+          <div class="px-4 pb-5 mb-4">
+          <form method="GET" action="{{ route('admin.products.drafts') }}" class="flex flex-col gap-3  border-gray-500/20 px-4 pb-5 sm:flex-row sm:items-center sm:px-6">
+
           <div class="mb-4 border-t border-gray-500/20 px-4 pb-5 pt-4">
-          <form method="GET" action="{{ route('admin.products.drafts') }}" class="flex flex-col gap-3 px-4 pb-5 sm:flex-row sm:items-center sm:px-6">
+          <form method="GET" action="{{ route('admin.products.drafts') }}" class="flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:px-6">
             <label class="sr-only" for="draft-product-search">Search draft products</label>
             <input id="draft-product-search" name="q" value="{{ $search }}" type="search" placeholder="Search by product name, SKU, or brand" class="h-10 w-full rounded-full border border-gray-300 bg-gray-50 px-4 text-sm text-light-primary-text placeholder:text-light-secondary-text focus:border-primary focus:outline-none sm:max-w-sm">
             <button type="submit" class="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">Search</button>
@@ -62,9 +65,9 @@
                         <span class="truncate font-semibold text-light-primary-text">{{ $product->name }}</span>
                       </div>
                     </td>
-                    <td class="px-3 py-3.5 text-light-secondary-text">{{ $product->category ?: 'â€”' }}</td>
+                    <td class="px-3 py-3.5 text-light-secondary-text">{{ $product->category ?: '—' }}</td>
                     <td class="whitespace-nowrap px-3 py-3.5 font-semibold text-primary">&#8377;{{ number_format((float) $product->sale_price, 2) }}</td>
-                    <td class="whitespace-nowrap px-3 py-3.5 font-mono text-xs text-light-secondary-text">{{ $product->sku ?: 'â€”' }}</td>
+                    <td class="whitespace-nowrap px-3 py-3.5 font-mono text-xs text-light-secondary-text">{{ $product->sku ?: '—' }}</td>
                     <td class="whitespace-nowrap px-3 py-3.5 text-light-secondary-text">{{ $product->manage_stock ? $product->stock_quantity : 'Not tracked' }}</td>
                     <td class="px-3 py-3.5">
                       <form method="POST" action="{{ route('admin.products.status', $product) }}" data-product-status-form>

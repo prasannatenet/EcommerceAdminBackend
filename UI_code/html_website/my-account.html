@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Manage your Vasuh Jewels account, orders, profile, addresses and wishlist.">
+    <title>My Account | Vasuh Jewels &amp; Crafts</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+
+    <!-- Material Icon and FONT -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Material+Symbols+Outlined"
+        rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap" rel="stylesheet">
+
+    <!-- Swiper -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=collection-3d-3">
+    <link rel="stylesheet" href="css/mobile-menu.css">
+    <link rel="stylesheet" href="css/mobile-menu-modal.css">
+    <link rel="stylesheet" href="css/my-account.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <!-- Announcement Bar -->
+        <div class="announcement-bar">
+            <div class="container">
+                <p>Buy 1 Get 1 Free Offer is Live | Limited Time Only</p>
+            </div>
+        </div>
+
+        <div class="header-scroll-wrap">
+            <!-- Main Header -->
+            <div class="header-main">
+                <div class="container header-main-inner">
+                    <!-- Logo -->
+                    <a href="index.html" class="header-logo">
+                        <img src="images/logo.png" alt="">
+                    </a>
+                    <!-- Search -->
+                    <div class="header-search">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="search" placeholder="Search our store">
+                    </div>
+
+                    <!-- Header Actions -->
+                    <div class="header-actions">
+                        <a href="#" class="header-action">
+                            <span class="material-symbols-outlined">storefront</span>
+                            <small>Stores</small>
+                        </a>
+                        <a href="#" class="header-action">
+                            <span class="material-symbols-outlined">mail</span>
+                            <small>Contact Us</small>
+                        </a>
+                        <a href="#" class="header-action" id="open-vasuh-auth">
+                            <span class="material-symbols-outlined">person</span>
+                            <small>My Account</small>
+                        </a>
+                        <a href="#" class="header-action cart-action">
+                            <span class="material-symbols-outlined">shopping_bag</span>
+                            <small>Cart</small>
+                            <span class="cart-count">0</span>
+                        </a>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="mobile-search-toggle" type="button" aria-label="Open search" aria-haspopup="dialog"
+                        aria-controls="mobileSearchModal">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                    </button>
+                    <button class="mobile-menu-toggle" aria-label="Open menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="header-navigation">
+                <div class="container">
+                    <nav class="navigation-menu">
+                        <a href="#" class="nav-link">
+                            Jewellery Sets
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+
+                        <div class="nav-item has-mega-menu">
+
+                            <button class="nav-link mega-menu-trigger" aria-expanded="false">
+                                Earrings
+                                <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                            </button>
+
+                            <div class="mega-menu">
+
+                                <div class="container mega-menu-inner">
+
+                                    <!-- By Style -->
+                                    <div class="mega-style-section">
+
+                                        <h4 class="mega-heading">By Style</h4>
+
+                                        <div class="mega-style-grid">
+
+                                            <a href="#" class="mega-style-card">
+                                                <div class="mega-style-image">
+                                                    <img src="images/mega/earring_Ear Cuff.jpg"
+                                                        alt="Chandbali Earrings">
+                                                </div>
+                                                <span>Ear Cuff </span>
+                                            </a>
+                                            <a href="#" class="mega-style-card">
+                                                <div class="mega-style-image">
+                                                    <img src="images/mega/earring_Gulmohar Green.jpg"
+                                                        alt="Jhumka Earrings">
+                                                </div>
+                                                <span>Gulmohar Green</span>
+                                            </a>
+                                            <a href="#" class="mega-style-card">
+                                                <div class="mega-style-image">
+                                                    <img src="images/mega/earring_jumkas.jpg" alt="Hoop Earrings">
+                                                </div>
+                                                <span>Jumkas</span>
+                                            </a>
+                                            <a href="#" class="mega-style-card">
+                                                <div class="mega-style-image">
+                                                    <img src="images/mega/earring_kundan.jpg" alt="Stud Earrings">
+                                                </div>
+                                                <span>kundan</span>
+                                            </a>
+                                            <a href="#" class="mega-style-card">
+                                                <div class="mega-style-image">
+                                                    <img src="images/mega/earring_Panchi Kashmiri.jpg"
+                                                        alt="Danglers and Drops">
+                                                </div>
+                                                <span>Panchi Kashmiri</span>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- By Collection -->
+                                    <div class="mega-link-section">
+
+                                        <h4 class="mega-heading">By Collection</h4>
+
+                                        <div class="mega-text-links">
+                                            <a href="#">Kundan Earrings</a>
+                                            <a href="#">Meenakari Earrings</a>
+                                            <a href="#">Oxidised Earrings</a>
+                                            <a href="#">Sterling Silver Earrings</a>
+                                            <a href="#">Western Earrings</a>
+                                            <a href="#">Zircon Earrings</a>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- By Price -->
+                                    <div class="mega-price-section">
+
+                                        <h4 class="mega-heading">By Price</h4>
+
+                                        <div class="mega-price-links">
+                                            <a href="#">Earrings under ₹1000</a>
+                                            <a href="#">Earrings under ₹2000</a>
+                                            <a href="#">Earrings under ₹3000</a>
+                                            <a href="#">Earrings under ₹5000</a>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Featured Collection -->
+                                    <div class="mega-featured">
+
+                                        <a href="#" class="mega-featured-image">
+                                            <img src="images/mega/earring_trending.jpg"
+                                                alt="Featured Earrings Collection">
+                                            <span class="mega-featured-tag">TRENDING NOW</span>
+                                        </a>
+
+                                        <a href="#" class="mega-featured-button">
+                                            Shop All Earrings
+                                            <span class="material-symbols-outlined">arrow_forward</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="#" class="nav-link">
+                            Bangles & Bracelets
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+                        <a href="#" class="nav-link">
+                            Rings
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+                        <a href="#" class="nav-link">
+                            The Wedding Edit
+                        </a>
+                        <a href="#" class="nav-link">
+                            Combos at ₹1288
+                        </a>
+                        <a href="#" class="nav-link">
+                            Men's Jewellery
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+                        <a href="#" class="nav-link">
+                            Handbags
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+                        <a href="#" class="nav-link">
+                            Collections
+                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                        </a>
+                        <a href="#" class="nav-offer">
+                            Buy 2 Get 2 Free
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- My Account Dashboard -->
+    <main class="account-page">
+        <section class="container">
+            <div class="account-container">
+                <div class="account-page-heading">
+                    <div>
+                        <span class="account-eyebrow">YOUR VASUH EXPERIENCE</span>
+                        <h1>My Account</h1>
+                        <p>Manage your profile, orders and everything you love.</p>
+                    </div>
+                    <div class="account-member-note">
+                        <span class="material-symbols-outlined">workspace_premium</span>
+                        <span>Made for moments that matter.</span>
+                    </div>
+                </div>
+
+                <div class="account-layout">
+                    <aside class="account-sidebar">
+                        <div class="account-user-card">
+                            <div class="account-avatar">A</div>
+                            <div class="account-user-copy">
+                                <span class="account-welcome">WELCOME BACK</span>
+                                <strong>Alex Morgan</strong>
+                                <small>alex.morgan@email.com</small>
+                            </div>
+                        </div>
+
+                        <nav class="account-menu" aria-label="Account navigation">
+                            <button class="account-menu-link is-active" type="button" data-account-tab="overview">
+                                <span class="material-symbols-outlined">grid_view</span><span>Overview</span>
+                            </button>
+                            <button class="account-menu-link" type="button" data-account-tab="orders">
+                                <span class="material-symbols-outlined">package_2</span><span>My Orders</span><span
+                                    class="account-menu-count">3</span>
+                            </button>
+                            <button class="account-menu-link" type="button" data-account-tab="profile">
+                                <span class="material-symbols-outlined">person</span><span>My Profile</span>
+                            </button>
+                            <button class="account-menu-link" type="button" data-account-tab="addresses">
+                                <span class="material-symbols-outlined">location_on</span><span>My Addresses</span>
+                            </button>
+                            <button class="account-menu-link" type="button" data-account-tab="wishlist">
+                                <span class="material-symbols-outlined">favorite</span><span>My Wishlist</span>
+                                <span class="account-menu-count">4</span>
+                            </button>
+                            <div class="account-menu-divider"></div>
+                            <button class="account-menu-link account-logout" type="button" data-account-logout>
+                                <span class="material-symbols-outlined">logout</span><span>Logout</span>
+                            </button>
+                        </nav>
+                        <div class="account-sidebar-help">
+                            <span class="material-symbols-outlined">support_agent</span>
+                            <div><strong>Need a little help?</strong><a
+                                    href="mailto:vasuhJewelscrafts@gmail.com">Contact
+                                    our team</a></div>
+                        </div>
+                    </aside>
+
+                    <div class="account-content">
+                        <!-- Overview -->
+                        <section class="account-panel is-active" data-account-panel="overview">
+                            <div class="account-panel-heading">
+                                <div><span class="account-eyebrow">YOUR PERSONAL SPACE</span>
+                                    <h2>Hello, Alex!</h2>
+                                    <p>Here’s a little overview of your Vasuh account.</p>
+                                </div>
+                                <span class="account-date-label"><span
+                                        class="material-symbols-outlined">calendar_today</span> Account overview</span>
+                            </div>
+
+                            <div class="account-stat-grid">
+                                <article class="account-stat-card"><span class="account-stat-icon"><span
+                                            class="material-symbols-outlined">shopping_bag</span></span><span
+                                        class="account-stat-label">Total Orders</span><strong>08</strong><small>Orders
+                                        placed with us</small></article>
+                                <article class="account-stat-card"><span class="account-stat-icon"><span
+                                            class="material-symbols-outlined">local_shipping</span></span><span
+                                        class="account-stat-label">In Progress</span><strong>02</strong><small>On their
+                                        way
+                                        to you</small></article>
+                                <article class="account-stat-card"><span class="account-stat-icon"><span
+                                            class="material-symbols-outlined">favorite</span></span><span
+                                        class="account-stat-label">Wishlist Items</span><strong>04</strong><small>Your
+                                        saved
+                                        favourites</small></article>
+                            </div>
+
+                            <div class="account-section-card">
+                                <div class="account-section-heading">
+                                    <div>
+                                        <h3>Recent Orders</h3>
+                                        <p>A look at your latest purchases.</p>
+                                    </div><button class="account-text-button" type="button" data-go-tab="orders">View
+                                        all
+                                        orders <span class="material-symbols-outlined">arrow_forward</span></button>
+                                </div>
+                                <div class="account-order-list">
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img src="images/mega/earring_jumkas.jpg"
+                                                alt="Traditional earrings"></div>
+                                        <div class="account-order-info"><strong>Traditional Jhumka
+                                                Earrings</strong><span>Order #VJ10248 · 18 Dec 2026</span></div>
+                                        <div class="account-order-price">₹1,950</div><span
+                                            class="account-status status-shipped">Shipped</span>
+                                    </article>
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img src="images/mega/earring_kundan.jpg"
+                                                alt="Kundan earrings"></div>
+                                        <div class="account-order-info"><strong>Kundan Statement
+                                                Earrings</strong><span>Order #VJ10231 · 10 Dec 2026</span></div>
+                                        <div class="account-order-price">₹2,450</div><span
+                                            class="account-status status-delivered">Delivered</span>
+                                    </article>
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img
+                                                src="images/mega/earring_Gulmohar Green.jpg" alt="Green earrings"></div>
+                                        <div class="account-order-info"><strong>Gulmohar Green
+                                                Earrings</strong><span>Order
+                                                #VJ10196 · 02 Dec 2026</span></div>
+                                        <div class="account-order-price">₹1,650</div><span
+                                            class="account-status status-delivered">Delivered</span>
+                                    </article>
+                                </div>
+                            </div>
+
+                            <div class="account-bottom-grid">
+                                <div class="account-section-card account-profile-summary">
+                                    <div class="account-section-heading">
+                                        <div>
+                                            <h3>Personal Details</h3>
+                                            <p>Your account information.</p>
+                                        </div><button class="account-icon-button" type="button" data-go-tab="profile"
+                                            aria-label="Edit profile"><span
+                                                class="material-symbols-outlined">edit</span></button>
+                                    </div>
+                                    <div class="account-detail-line"><span>Full Name</span><strong>Alex Morgan</strong>
+                                    </div>
+                                    <div class="account-detail-line"><span>Email
+                                            Address</span><strong>alex.morgan@email.com</strong></div>
+                                    <div class="account-detail-line"><span>Phone Number</span><strong>+91 98765
+                                            43210</strong></div>
+                                </div>
+                                <div class="account-section-card account-address-summary">
+                                    <div class="account-section-heading">
+                                        <div>
+                                            <h3>Default Address</h3>
+                                            <p>Your preferred delivery location.</p>
+                                        </div><button class="account-icon-button" type="button" data-go-tab="addresses"
+                                            aria-label="View addresses"><span
+                                                class="material-symbols-outlined">arrow_forward</span></button>
+                                    </div>
+                                    <strong>Alex Morgan</strong>
+                                    <p>42, Rose Garden, Vaishali Nagar,<br>Jaipur, Rajasthan - 302021</p><span
+                                        class="account-default-label">DEFAULT ADDRESS</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Orders -->
+                        <section class="account-panel" data-account-panel="orders">
+                            <div class="account-panel-heading">
+                                <div><span class="account-eyebrow">YOUR PURCHASES</span>
+                                    <h2>My Orders</h2>
+                                    <p>Track and revisit all your jewellery purchases.</p>
+                                </div>
+                            </div>
+                            <div class="account-filter-row"><span>Showing all orders</span><select
+                                    aria-label="Filter orders">
+                                    <option>All Orders</option>
+                                    <option>In Progress</option>
+                                    <option>Delivered</option>
+                                    <option>Cancelled</option>
+                                </select></div>
+                            <div class="account-section-card">
+                                <div class="account-order-list account-all-orders">
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img src="images/mega/earring_jumkas.jpg"
+                                                alt="Traditional earrings"></div>
+                                        <div class="account-order-info"><strong>Traditional Jhumka
+                                                Earrings</strong><span>Order #VJ10248 · 18 Dec 2026</span><small>Qty: 1
+                                                ·
+                                                Payment: Prepaid</small></div>
+                                        <div class="account-order-price">₹1,950</div><span
+                                            class="account-status status-shipped">Shipped</span><button
+                                            class="account-outline-button" type="button">Track Order</button>
+                                    </article>
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img src="images/mega/earring_kundan.jpg"
+                                                alt="Kundan earrings"></div>
+                                        <div class="account-order-info"><strong>Kundan Statement
+                                                Earrings</strong><span>Order #VJ10231 · 10 Dec 2026</span><small>Qty: 1
+                                                ·
+                                                Payment: Prepaid</small></div>
+                                        <div class="account-order-price">₹2,450</div><span
+                                            class="account-status status-delivered">Delivered</span><button
+                                            class="account-outline-button" type="button">View Details</button>
+                                    </article>
+                                    <article class="account-order-row">
+                                        <div class="account-order-thumb"><img
+                                                src="images/mega/earring_Gulmohar Green.jpg" alt="Green earrings"></div>
+                                        <div class="account-order-info"><strong>Gulmohar Green
+                                                Earrings</strong><span>Order
+                                                #VJ10196 · 02 Dec 2026</span><small>Qty: 1 · Payment: Prepaid</small>
+                                        </div>
+                                        <div class="account-order-price">₹1,650</div><span
+                                            class="account-status status-delivered">Delivered</span><button
+                                            class="account-outline-button" type="button">View Details</button>
+                                    </article>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Profile -->
+                        <section class="account-panel" data-account-panel="profile">
+                            <div class="account-panel-heading">
+                                <div><span class="account-eyebrow">ABOUT YOU</span>
+                                    <h2>My Profile</h2>
+                                    <p>Keep your personal details up to date.</p>
+                                </div>
+                            </div>
+                            <div class="account-section-card">
+                                <div class="account-form-heading">
+                                    <div class="account-avatar account-avatar-large">A</div>
+                                    <div>
+                                        <h3>Personal Information</h3>
+                                        <p>Your details help us make your shopping experience better.</p>
+                                    </div>
+                                </div>
+                                <form class="account-form" data-static-form>
+                                    <label>Full Name<input type="text" value="Alex Morgan"
+                                            placeholder="Enter your full name"></label>
+                                    <label>Email Address<input type="email" value="alex.morgan@email.com"
+                                            placeholder="Enter your email"></label>
+                                    <label>Mobile Number<input type="tel" value="+91 98765 43210"
+                                            placeholder="Enter your mobile number"></label>
+                                    <label>Date of Birth<input type="date"></label>
+                                    <label class="account-form-wide">Profile photo<input type="file"></label>
+                                    <div class="account-form-actions"><button class="account-primary-button"
+                                            type="submit">Save Changes</button><button class="account-cancel-button"
+                                            type="reset">Cancel</button></div>
+                                </form>
+                            </div>
+                        </section>
+
+                        <!-- Addresses -->
+                        <section class="account-panel" data-account-panel="addresses">
+                            <div class="account-panel-heading">
+                                <div><span class="account-eyebrow">DELIVERY DETAILS</span>
+                                    <h2>My Addresses</h2>
+                                    <p>Your saved places, ready for your next order.</p>
+                                </div><button class="account-primary-button account-add-address" type="button"><span
+                                        class="material-symbols-outlined">add</span> Add New Address</button>
+                            </div>
+                            <div class="account-address-grid">
+                                <article class="account-section-card account-address-card">
+                                    <div class="account-address-card-top"><span class="account-address-type"><span
+                                                class="material-symbols-outlined">home</span> HOME</span><span
+                                            class="account-default-label">DEFAULT</span></div>
+                                    <h3>Alex Morgan</h3>
+                                    <p>42, Rose Garden, Vaishali Nagar,<br>Jaipur, Rajasthan - 302021</p>
+                                    <p>+91 98765 43210</p>
+                                    <div class="account-address-actions"><button type="button">Edit</button><button
+                                            type="button">Remove</button></div>
+                                </article>
+                                <article class="account-section-card account-address-card">
+                                    <div class="account-address-card-top"><span class="account-address-type"><span
+                                                class="material-symbols-outlined">work</span> WORK</span></div>
+                                    <h3>Alex Morgan</h3>
+                                    <p>Office 204, Business Square,<br>C-Scheme, Jaipur, Rajasthan - 302001</p>
+                                    <p>+91 98765 43210</p>
+                                    <div class="account-address-actions"><button type="button">Edit</button><button
+                                            type="button">Remove</button></div>
+                                </article>
+                            </div>
+                        </section>
+
+                        <!-- Wishlist -->
+                        <section class="account-panel" data-account-panel="wishlist">
+                            <div class="account-panel-heading">
+                                <div><span class="account-eyebrow">SAVED WITH LOVE</span>
+                                    <h2>My Wishlist</h2>
+                                    <p>Your favourite pieces, all in one place.</p>
+                                </div>
+                            </div>
+                            <div class="account-wishlist-grid">
+                                <article class="account-wishlist-card">
+                                    <div class="account-wishlist-image"><img src="images/mega/earring_jumkas.jpg"
+                                            alt="Jhumka earrings"><button type="button"
+                                            aria-label="Remove from wishlist"><span
+                                                class="material-symbols-outlined">close</span></button></div>
+                                    <div class="account-wishlist-info">
+                                        <h3>Traditional Jhumka Earrings</h3><strong>₹1,950</strong><button type="button"
+                                            class="account-primary-button">Add to Cart</button>
+                                    </div>
+                                </article>
+                                <article class="account-wishlist-card">
+                                    <div class="account-wishlist-image"><img src="images/mega/earring_kundan.jpg"
+                                            alt="Kundan earrings"><button type="button"
+                                            aria-label="Remove from wishlist"><span
+                                                class="material-symbols-outlined">close</span></button></div>
+                                    <div class="account-wishlist-info">
+                                        <h3>Kundan Statement Earrings</h3><strong>₹2,450</strong><button type="button"
+                                            class="account-primary-button">Add to Cart</button>
+                                    </div>
+                                </article>
+                                <article class="account-wishlist-card">
+                                    <div class="account-wishlist-image"><img
+                                            src="images/mega/earring_Gulmohar Green.jpg" alt="Green earrings"><button
+                                            type="button" aria-label="Remove from wishlist"><span
+                                                class="material-symbols-outlined">close</span></button></div>
+                                    <div class="account-wishlist-info">
+                                        <h3>Gulmohar Green Earrings</h3><strong>₹1,650</strong><button type="button"
+                                            class="account-primary-button">Add to Cart</button>
+                                    </div>
+                                </article>
+                                <article class="account-wishlist-card">
+                                    <div class="account-wishlist-image"><img
+                                            src="images/mega/earring_Panchi Kashmiri.jpg"
+                                            alt="Kashmiri earrings"><button type="button"
+                                            aria-label="Remove from wishlist"><span
+                                                class="material-symbols-outlined">close</span></button></div>
+                                    <div class="account-wishlist-info">
+                                        <h3>Panchi Kashmiri Earrings</h3><strong>₹2,150</strong><button type="button"
+                                            class="account-primary-button">Add to Cart</button>
+                                    </div>
+                                </article>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="account-toast" role="status" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <section class="footer-wrapper">
+        <footer>
+            <div class="footer-main">
+                <div class="footer-column footer-brand">
+                    <h2>Address</h2>
+                    <address>
+                        Store No. 8,<br>
+                        Hawa Sarak Civil Lines Bais Godam,<br>
+                        Jaipur, Rajasthan 302018, India
+                    </address>
+                    <a href="tel:+919587777677">9587777677</a>
+                    <a href="mailto:vasuhJewelscrafts@gmail.com">vasuhJewelscrafts@gmail.com</a>
+
+                    <div class="newsletter-form">
+                        <input type="email" name="contact[email]" class="newsletter-input" value=""
+                            placeholder="Your Email Address" required="" aria-label="Email address">
+                        <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+                            Subscribe
+                        </button>
+                    </div>
+                </div>
+
+                <nav class="footer-column" aria-label="Quick links">
+                    <h2>Quick Links</h2>
+                    <a href="https://vasuhjewels.com/">Quality Jewellery</a>
+                    <a href="https://vasuhjewels.com/cart">Easy Checkout</a>
+                    <a href="https://vasuhjewels.com/contact">Contact Us</a>
+                </nav>
+
+                <nav class="footer-column" aria-label="Shopping links">
+                    <h2>Quick Links</h2>
+                    <a href="https://vasuhjewels.com/account">Order Tracking</a>
+                    <a href="https://vasuhjewels.com/account">Wishlist</a>
+                    <a href="https://vasuhjewels.com/">Secure Shopping</a>
+                </nav>
+
+                <nav class="footer-column" aria-label="Categories">
+                    <h2>Categories</h2>
+                    <a href="https://vasuhjewels.com/bangles">Bangles</a>
+                    <a href="https://vasuhjewels.com/bracelet">Bracelet</a>
+                    <a href="https://vasuhjewels.com/earrings">Earrings</a>
+                    <a href="https://vasuhjewels.com/necklace">Necklace</a>
+                    <a href="https://vasuhjewels.com/pendent">Pendent</a>
+                </nav>
+
+                <nav class="footer-column" aria-label="Information">
+                    <h2>Information</h2>
+                    <a href="https://vasuhjewels.com/terms-of-use">Terms of Use</a>
+                    <a href="https://vasuhjewels.com/cookies-policy">Cookies Policy</a>
+                    <a href="https://vasuhjewels.com/privacy-policy">Privacy Policy</a>
+                    <a href="https://vasuhjewels.com/shipping-returns">Shipping &amp; Return Policies</a>
+                </nav>
+            </div>
+
+            <div class="copy-right text-center">
+                &copy; 2026, VasuhJewels. All Rights Reserved.
+            </div>
+
+            <div class="footer-tag-line">
+                <span> <img src="images/v-logo-icon.png" alt=""></span>
+                <div class="text">Vasuh Jewels</div>
+                <span><img src="images/v-logo-icon.png" alt=""></span>
+            </div>
+        </footer>
+    </section>
+    <nav class="mobile-bottom-nav" aria-label="Quick navigation">
+        <a class="mobile-bottom-nav-item is-active" href="index.html" aria-label="Home">
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            <span>Home</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="/account" aria-label="Wishlist">
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+            <span>Wishlist</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="/account" aria-label="My account">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span>My Account</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="https://vasuhjewels.com/cart" aria-label="Cart">
+            <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
+            <span>Cart</span>
+        </a>
+    </nav>
+
+    <script src="js/header.js"></script>
+    <script src="js/mobile-menu.js"></script>
+    <script src="js/search-modal.js"></script>
+    <script src="js/login.js"></script>
+    <script src="js/my-account.js"></script>
+</body>
+
+</html>

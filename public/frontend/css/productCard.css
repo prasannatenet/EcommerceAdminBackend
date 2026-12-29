@@ -25,6 +25,21 @@
     height: auto;
 }
 
+.jewellery-products-main-swiper .jewellery-product-card {
+    height: 100%;
+}
+
+.jewellery-products-main-swiper .jewellery-product-info {
+    display: flex;
+    min-height: 13.5rem;
+    flex-direction: column;
+}
+
+.jewellery-products-main-swiper .proudcut-info-buttons {
+    margin-top: auto;
+    padding-top: 1.5rem;
+}
+
 .jewellery-products-main-controls {
     display: flex;
     justify-content: center;
@@ -435,12 +450,12 @@
 /* Hover Animation */
 @media (hover: hover) and (pointer: fine) {
 
-    .jewellery-product-card:not(:has(.jewellery-card-swiper)):hover
+    .jewellery-product-card:has(.secondary-image):not(:has(.jewellery-card-swiper)):hover
     .primary-image {
         transform: translateX(-100%);
     }
 
-    .jewellery-product-card:not(:has(.jewellery-card-swiper)):hover
+    .jewellery-product-card:has(.secondary-image):not(:has(.jewellery-card-swiper)):hover
     .secondary-image {
         transform: translateX(0);
     }

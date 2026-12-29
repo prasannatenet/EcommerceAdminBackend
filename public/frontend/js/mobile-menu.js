@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
             modal.setAttribute("role", "dialog");
             modal.setAttribute("aria-modal", "true");
             modal.setAttribute("aria-label", "Site menu");
-            modal.innerHTML = '<div class="mobile-menu-modal__panel"><p class="mobile-menu-loading">Loading menu…</p></div>';
+            modal.innerHTML = '<div class="mobile-menu-modal__panel"></div>';
             modal.addEventListener("click", (event) => {
                 if (event.target === modal || event.target.closest(".mobile-menu-close")) closeMenu();
             });
@@ -28,20 +28,13 @@ document.addEventListener("DOMContentLoaded", () => {
             requestAnimationFrame(() => modal?.classList.add("is-open"));
 
             try {
-                const response = await fetch("mobile-menu.html", { cache: "no-store" });
-                if (!response.ok) throw new Error(`Menu request failed: ${response.status}`);
-                const page = new DOMParser().parseFromString(await response.text(), "text/html");
-                const menu = page.querySelector(".mobile-menu-shell");
+                const menuTemplate = document.querySelector("#mobile-menu-template");
+                const menu = menuTemplate?.content.firstElementChild.cloneNode(true);
                 const panel = modal?.querySelector(".mobile-menu-modal__panel");
-                if (!menu || !panel) throw new Error("Menu content was not found in mobile-menu.html");
+                const sourceNavigation = document.querySelector(".main-header .header-navigation .navigation-menu");
+                const navigationSlot = menu?.querySelector(".mobile-header-navigation-slot");
+                if (!menu || !panel || !sourceNavigation || !navigationSlot) throw new Error("Mobile menu template or header navigation was not found");
                 panel.replaceChildren(menu);
-
-                const indexResponse = await fetch("index.html", { cache: "no-store" });
-                if (!indexResponse.ok) throw new Error(`Header navigation request failed: ${indexResponse.status}`);
-                const indexPage = new DOMParser().parseFromString(await indexResponse.text(), "text/html");
-                const sourceNavigation = indexPage.querySelector(".header-navigation .navigation-menu");
-                const navigationSlot = menu.querySelector(".mobile-header-navigation-slot");
-                if (!sourceNavigation || !navigationSlot) throw new Error("Header navigation slot or source was not found");
 
                 const navigation = sourceNavigation.cloneNode(true);
                 navigation.querySelectorAll(":scope > .nav-link").forEach((link) => {
@@ -68,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             } catch (error) {
                 const panel = modal?.querySelector(".mobile-menu-modal__panel");
-                if (panel) panel.innerHTML = '<div class="mobile-menu-load-error">Menu load nahi hua. Page ko local server se open karke dobara try karein.</div>';
+                if (panel) panel.innerHTML = '<div class="mobile-menu-load-error">Menu could not be opened. Please try again.</div>';
                 console.error(error);
             }
         });
@@ -81,6 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeButton = document.querySelector(".mobile-menu-close");
     closeButton?.addEventListener("click", () => {
         if (window.parent !== window) window.parent.postMessage("close-mobile-menu", "*");
-        else window.location.href = "index.html";
+        else window.location.href = "/";
     });
 });

@@ -15,11 +15,18 @@ use Illuminate\View\View;
 
 class CustomerShoppingController extends Controller
 {
-    public function catalog(): View
+    public function catalog(Request $request): View
     {
-        $products = Product::query()->where('status', 'published')->orderBy('name')->paginate(18);
+        $data = $request->validate(['category' => ['nullable', 'integer', 'exists:categories,id']]);
+        $category = isset($data['category']) ? Category::query()->findOrFail($data['category']) : null;
+        $products = Product::query()
+            ->where('status', 'published')
+            ->when($category, fn ($query) => $query->where('category_id', $category->id))
+            ->orderBy('name')
+            ->paginate(18)
+            ->withQueryString();
 
-        return view('frontend.customer-shop', compact('products'));
+        return view('frontend.customer-shop', compact('products', 'category'));
     }
 
     public function product(Request $request, string $product): View|RedirectResponse

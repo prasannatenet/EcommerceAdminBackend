@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   if (!window.categoryTreeToggleHandlerReady) {
     window.categoryTreeToggleHandlerReady = true;
     document.addEventListener("click", (event) => {
@@ -27,7 +27,6 @@
   const imageInput = document.querySelector("[data-category-image]");
   const dropzone = document.querySelector("[data-category-dropzone]");
   const preview = document.querySelector("[data-category-preview]");
-  const form = document.querySelector("[data-category-form]");
 
   if (imageInput && dropzone && preview) {
     const showPreview = (file) => {
@@ -72,13 +71,4 @@
     });
   }
 
-  if (form) {
-    form.addEventListener("submit", (event) => {
-      const file = imageInput?.files[0];
-      if (file && file.size > 3 * 1024 * 1024) {
-        event.preventDefault();
-        window.alert("The category image must be 3 MB or smaller.");
-      }
-    });
-  }
 })();

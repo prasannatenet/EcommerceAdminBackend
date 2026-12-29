@@ -4,7 +4,7 @@
 ])
 
 <header class="admin-top-header bg-white border-b z-40 pr-10 border-gray-100 flex items-center justify-between sticky top-0">
-  <div class="flex min-w-0 flex-1 items-center gap-4">
+  {{-- <div class="flex min-w-0 flex-1 items-center gap-4">
     <div class="admin-header-logo-section grid shrink-0 grid-cols-2 items-center" aria-label="OS2OS and company logo">
       <a class="admin-product-brand flex h-10 items-center justify-center border-r border-gray-200" href="{{ route('admin.dashboard') }}" aria-label="OS2OS Dashboard">
         <span class="admin-product-wordmark" aria-hidden="true"><span>OS</span><span class="admin-product-wordmark-two">²</span><span>OS</span></span>
@@ -18,7 +18,7 @@
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M26.667 16H13.333M26.667 6.667H5.333M26.667 25.333H5.333"></path>
       </svg>
     </button>
-  </div>
+  </div> --}}
   <div class="admin-header-search-section flex min-w-0 flex-1 items-center">
     @if ($searchAction)
       <form method="GET" action="{{ $searchAction }}" class="admin-header-search relative hidden md:block">
@@ -76,7 +76,7 @@
 </header>
 @if (session('success'))
   <div data-server-toast role="status" class="fixed right-5 top-24 z-[2000] flex max-w-md items-center gap-3 rounded-xl border border-green-200 bg-white px-4 py-3 text-sm font-medium text-green-800 shadow-lg">
-    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">âœ“</span>
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">&#10003;</span>
     <p data-toast-message class="flex-1">{{ session('success') }}</p>
     <button type="button" class="rounded p-1 text-green-800/70 hover:bg-green-50" aria-label="Dismiss notification">&times;</button>
   </div>

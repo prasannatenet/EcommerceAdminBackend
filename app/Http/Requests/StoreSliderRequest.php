@@ -28,7 +28,7 @@ class StoreSliderRequest extends FormRequest
             'desktop_image' => [$this->route('slider') ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:5120'],
             'mobile_image' => [$this->route('slider') ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:5120'],
             'image_link' => $this->linkRules(),
-            'title' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
             'button_1' => ['nullable', 'string', 'max:255', 'required_with:button_1_link'],

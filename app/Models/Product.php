@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\ProductFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,22 +10,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable([
-    'name', 'title_name', 'slug', 'category', 'category_id', 'product_type', 'brand', 'brand_id', 'seller', 'short_description', 'description',
-    'product_attribute_id',
-    'primary_image', 'additional_images', 'videos', 'variant_option', 'variant_value', 'variants', 'variant_groups', 'tags',
-    'regular_price', 'discount_type', 'discount_value', 'sale_price', 'price_change_reason', 'sku',
-    'stock_quantity', 'manage_stock', 'weight', 'return_days', 'exchange_days', 'upsell_search',
-    'cross_sell_category', 'cross_sell_search', 'discount_title', 'promotional_discount_price',
-    'discount_duration', 'status',
-    'meta_title', 'meta_description', 'meta_keywords', 'seo_slug', 'canonical_url', 'meta_robots',
-    'focus_keyword', 'secondary_keywords', 'og_title', 'og_description', 'og_image',
-    'twitter_title', 'twitter_description', 'twitter_image', 'image_alt_text',
-])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    protected $fillable = [
+        'name', 'title_name', 'slug', 'category', 'category_id', 'product_type', 'brand', 'brand_id', 'seller', 'short_description', 'description',
+        'product_attribute_id',
+        'primary_image', 'additional_images', 'videos', 'variant_option', 'variant_value', 'variants', 'variant_groups', 'tags',
+        'regular_price', 'discount_type', 'discount_value', 'sale_price', 'price_change_reason', 'sku',
+        'stock_quantity', 'manage_stock', 'weight', 'return_days', 'exchange_days', 'upsell_search',
+        'cross_sell_category', 'cross_sell_search', 'discount_title', 'promotional_discount_price',
+        'discount_duration', 'status',
+        'meta_title', 'meta_description', 'meta_keywords', 'seo_slug', 'canonical_url', 'meta_robots',
+        'focus_keyword', 'secondary_keywords', 'og_title', 'og_description', 'og_image',
+        'twitter_title', 'twitter_description', 'twitter_image', 'image_alt_text',
+    ];
 
     public function publicSlug(): string
     {

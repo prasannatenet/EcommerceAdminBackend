@@ -1,4 +1,4 @@
-<details class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" open>
+﻿<details class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" open>
   <summary class="cursor-pointer text-lg font-bold text-gray-900">SEO Information</summary>
   <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2" data-product-seo data-preview-base="{{ url('/') }}">
     @foreach ([
@@ -37,8 +37,8 @@
     @foreach(['og_image' => 'OG Image', 'twitter_image' => 'Twitter Image'] as $field => $label)
       <div>
         <label for="seo-{{ $field }}" class="mb-2 block text-sm font-semibold text-gray-800">{{ $label }}</label>
-        <input id="seo-{{ $field }}" name="{{ $field }}" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif" class="block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
-        <p class="mt-1 text-xs text-gray-500">Optional. Defaults to the primary product image. Maximum 3 MB.</p>
+        <input id="seo-{{ $field }}" name="{{ $field }}" type="file" accept="image/*" class="block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        <p class="mt-1 text-xs text-gray-500">Optional. Defaults to the primary product image. Image is converted to WebP when saved.</p>
         <img data-seo-image="{{ $field }}" src="{{ $product->$field ? Storage::disk('public')->url($product->$field) : '' }}" alt="{{ $label }} preview" class="mt-2 max-h-32 rounded object-contain {{ $product->$field ? '' : 'hidden' }}">
         @error($field)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
       </div>

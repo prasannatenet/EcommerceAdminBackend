@@ -22,6 +22,16 @@ document.addEventListener("DOMContentLoaded", () => {
        VIDEO CONTROL
     ========================================== */
 
+    function preloadVideos() {
+        slides.forEach((slide) => {
+            const video = slide.querySelector(".hero-video");
+            if (video) {
+                video.preload = "auto";
+                video.load();
+            }
+        });
+    }
+
     function manageVideos() {
         slides.forEach((slide, index) => {
             const video = slide.querySelector(".hero-video");
@@ -31,6 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 !isPaused &&
                 !isMobile()
             ) {
+                if (video.preload !== "auto") {
+                    video.preload = "auto";
+                    video.load();
+                }
                 const playPromise = video.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(() => {});
@@ -116,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /* ==========================================
        INITIALIZE
     ========================================== */
+    preloadVideos();
     showSlide(0);
     startAutoplay();
 });

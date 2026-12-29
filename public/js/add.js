@@ -580,6 +580,13 @@
     dropzone.setAttribute("aria-label", `Choose ${label}`);
     const fileDescription = dropzone.querySelector("p.text-xs");
     const originalDescription = fileDescription && fileDescription.textContent;
+    const previewImage = dropzone.querySelector("[data-primary-image-preview]");
+
+    if (previewImage) {
+      previewImage.addEventListener("error", () => {
+        previewImage.classList.add("hidden");
+      });
+    }
 
     const updateFileDescription = () => {
       if (!fileDescription || !input.files.length) {
@@ -592,6 +599,13 @@
       fileDescription.textContent = Array.from(input.files)
         .map((file) => file.name)
         .join(", ");
+
+      if (previewImage && input.files[0] && input.files[0].type.startsWith("image/")) {
+        const objectUrl = URL.createObjectURL(input.files[0]);
+        previewImage.src = objectUrl;
+        previewImage.classList.remove("hidden");
+        previewImage.onload = () => URL.revokeObjectURL(objectUrl);
+      }
     };
 
     dropzone.addEventListener("click", () => input.click());

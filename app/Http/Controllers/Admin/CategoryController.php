@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -170,7 +171,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)],
             'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id'), Rule::notIn([$category->id])],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:3072'],
+            'image' => ['nullable', 'file'],
         ]);
         $oldImage = $category->image;
         $image = $attributes['image'] ?? null;

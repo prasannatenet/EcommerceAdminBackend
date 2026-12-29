@@ -34,13 +34,69 @@ use App\Http\Controllers\CustomerShoppingController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Models\Category;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\Slider;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 Route::get('/', fn (): View => view('frontend.home', [
     'sliders' => Slider::query()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->get(),
+    'latestProducts' => Product::query()->where('status', 'published')->latest()->limit(8)->get(),
+    'bestSellerProducts' => (function (): Collection {
+        $latestProductIds = Product::query()
+            ->where('status', 'published')
+            ->latest()
+            ->limit(8)
+            ->pluck('id')
+            ->all();
+
+        $bestSellerIds = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.payment_status', 'paid')
+            ->whereNotNull('order_items.product_id')
+            ->whereNotIn('order_items.product_id', $latestProductIds)
+            ->selectRaw('order_items.product_id, SUM(order_items.line_total) as sales_total')
+            ->groupBy('order_items.product_id')
+            ->orderByDesc('sales_total')
+            ->limit(6)
+            ->pluck('order_items.product_id')
+            ->all();
+
+        $bestSellers = Product::query()
+            ->where('status', 'published')
+            ->whereIn('id', $bestSellerIds)
+            ->get()
+            ->sortBy(fn (Product $product): int => (int) array_search($product->id, $bestSellerIds, true))
+            ->values();
+
+        if ($bestSellers->count() < 6) {
+            $excludedProductIds = array_merge($latestProductIds, $bestSellerIds);
+            $bestSellers = $bestSellers->concat(Product::query()
+                ->where('status', 'published')
+                ->whereNotIn('id', $excludedProductIds)
+                ->latest()
+                ->limit(6 - $bestSellers->count())
+                ->get());
+        }
+
+        return $bestSellers;
+    })(),
+    'categories' => Category::query()
+        ->whereHas('products', fn ($query) => $query->where('status', 'published'))
+        ->orderBy('position')
+        ->orderBy('name')
+        ->get(),
 ]))->name('home');
+
+Route::get('/categories', fn (): View => view('frontend.categories', [
+    'categories' => Category::query()
+        ->whereHas('products', fn ($query) => $query->where('status', 'published'))
+        ->orderBy('position')
+        ->orderBy('name')
+        ->get(),
+]))->name('customer.categories');
 
 Route::prefix('api/customer')->name('api.customer.')->group(function (): void {
     Route::get('/csrf-token', [CustomerOtpController::class, 'csrfToken'])->name('csrf-token');

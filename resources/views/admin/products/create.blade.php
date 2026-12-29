@@ -221,7 +221,7 @@
               </h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 <div class="w-full">
-                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp,.bmp,.avif" name="primary_image" data-primary-image />
+                  <input type="file" class="hidden" accept="image/*" name="primary_image" data-primary-image />
                   <div
                     class="group relative flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-500/30 bg-white p-6 text-center transition-colors hover:bg-gray-50">
                     <div class="flex flex-col items-center gap-4">
@@ -236,18 +236,24 @@
                         <p class="text-sm font-semibold text-light-secondary-text">
                           Primary Image (Single)
                         </p>
-                        @if ($product->primary_image)
-                          <img class="mx-auto mt-3 h-16 rounded object-cover" src="{{ Storage::disk('public')->url($product->primary_image) }}" alt="Current primary product image">
-                        @endif
+                        @php
+                          $hasPrimaryImage = $product->primary_image && Storage::disk('public')->exists($product->primary_image);
+                        @endphp
+                        <img
+                          class="mx-auto mt-3 h-16 rounded object-cover {{ $hasPrimaryImage ? '' : 'hidden' }}"
+                          @if ($hasPrimaryImage) src="{{ Storage::disk('public')->url($product->primary_image) }}" @endif
+                          alt="Current primary product image"
+                          data-primary-image-preview
+                        >
                         <p class="text-xs text-light-secondary-text">
-                          JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP<br />Maximum 3 MB
+                          Any image format supported by the server; converted to WebP when saved.
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="w-full">
-                  <input type="file" class="hidden" accept=".jpeg,.jpg,.png,.gif,.webp,.bmp,.avif" name="additional_images[]" multiple @disabled(count($product->additional_images ?? []) >= 4) data-additional-images />
+                  <input type="file" class="hidden" accept="image/*" name="additional_images[]" multiple @disabled(count($product->additional_images ?? []) >= 4) data-additional-images />
                   <div
                     class="group relative flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-500/30 bg-white p-6 text-center transition-colors hover:bg-gray-50">
                     <div class="flex flex-col items-center gap-4">
@@ -266,7 +272,7 @@
                           <span class="mt-2 block text-xs">{{ count($product->additional_images) }} of 4 additional images saved</span>
                         @endif
                         <p class="text-xs text-light-secondary-text">
-                          JPEG, PNG, GIF, WebP, BMP or AVIF; saved as WebP<br />Up to 4 images; 3 MB each
+                          Images are converted to WebP when saved; up to 4 additional images.
                         </p>
                       </div>
                     </div>

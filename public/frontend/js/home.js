@@ -2,13 +2,14 @@
 document.addEventListener("DOMContentLoaded", () => {
     const slider = document.querySelector(".collectionSwiper");
     if (!slider || typeof Swiper === "undefined") return;
+    const slideCount = slider.querySelectorAll(".swiper-slide").length;
 
     new Swiper(slider, {
         effect: "coverflow",
         centeredSlides: true,
         slidesPerView: "auto",
         initialSlide: 0,
-        loop: true,
+        loop: slideCount > 2,
         speed: 800,
         grabCursor: true,
         watchSlidesProgress: true,

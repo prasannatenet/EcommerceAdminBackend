@@ -1,11 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const mainProductsSwiper = document.querySelector(
+    const mainProductsSwipers = document.querySelectorAll(
         ".jewellery-products-main-swiper"
     );
 
-    if (mainProductsSwiper) {
-        new Swiper(mainProductsSwiper, {
+    mainProductsSwipers.forEach(function (swiperElement) {
+        const section = swiperElement.closest(
+            ".jewellery-products-section"
+        );
+
+        if (!section) return;
+
+        const nextButton = section.querySelector(
+            ".jewellery-products-main-next"
+        );
+
+        const prevButton = section.querySelector(
+            ".jewellery-products-main-prev"
+        );
+
+        new Swiper(swiperElement, {
             slidesPerView: 2,
             spaceBetween: 16,
             speed: 500,
@@ -13,8 +27,8 @@ document.addEventListener("DOMContentLoaded", function () {
             watchOverflow: true,
             nested: true,
             navigation: {
-                nextEl: ".jewellery-products-main-next",
-                prevEl: ".jewellery-products-main-prev"
+                nextEl: nextButton,
+                prevEl: prevButton
             },
             breakpoints: {
                 360: { slidesPerView: 2, spaceBetween: 16 },
@@ -24,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 1101: { slidesPerView: 4, spaceBetween: 24 }
             }
         });
-    }
+    });
 
     /* =====================================
        PRODUCT CARD SWIPER

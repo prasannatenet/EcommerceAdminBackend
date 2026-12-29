@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('sliders')) {
+            return;
+        }
+
         Schema::create('sliders', function (Blueprint $table): void {
             $table->id();
             $table->string('slider_name');
@@ -36,6 +40,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('sliders');
+        if (Schema::hasColumn('sliders', 'desktop_image')) {
+            Schema::dropIfExists('sliders');
+        }
     }
 };
