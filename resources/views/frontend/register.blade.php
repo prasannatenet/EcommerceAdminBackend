@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>Create account | Sellzy</title></head>
+<head>@include('components.frontend.favicon')<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>Create account | Sellzy</title></head>
 <body class="min-h-screen bg-gray-50 p-4 antialiased">
     <main class="mx-auto mt-10 max-w-md rounded-2xl bg-white p-6 shadow-sm">
         <h1 class="text-2xl font-bold text-light-primary-text">Create your account</h1>

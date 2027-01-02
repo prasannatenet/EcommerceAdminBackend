@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>Cart | Vasuh Jewels</title></head>
+<html lang="en"><head>@include('components.frontend.favicon')<meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>Cart | Vasuh Jewels</title></head>
 <body class="min-h-screen bg-gray-50 p-4 antialiased">
 <main class="mx-auto mt-8 max-w-3xl rounded-2xl bg-white p-6 shadow-sm">
     <div class="flex justify-between gap-4"><a href="{{ url('/') }}" class="text-sm font-semibold text-primary">Home</a>@auth('web')<a href="{{ route('customer.account') }}" class="text-sm font-semibold text-primary">My account</a>@else<a href="{{ route('customer.login') }}" data-open-auth class="text-sm font-semibold text-primary">My account</a>@endauth</div>

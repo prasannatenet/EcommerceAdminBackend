@@ -3,18 +3,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomWindow = document.querySelector('.product-zoom');
     const imageStage = document.querySelector('.product-image-stage');
     const zoomLens = document.querySelector('.product-zoom-lens');
+    const productVideo = document.querySelector('.product-video');
 
     document.querySelectorAll('.thumbnail').forEach((thumbnail) => {
         thumbnail.addEventListener('click', () => {
             const selectedPhoto = thumbnail.querySelector('img');
 
-            if (!selectedPhoto || !mainPhoto) {
+            if (!selectedPhoto && !thumbnail.dataset.videoUrl) {
                 return;
             }
 
-            mainPhoto.src = selectedPhoto.src;
-            if (zoomWindow) {
-                zoomWindow.style.backgroundImage = `url("${selectedPhoto.src}")`;
+            if (productVideo) {
+                productVideo.pause();
+                productVideo.hidden = Boolean(selectedPhoto);
+            }
+            imageStage?.classList.toggle('is-video', !selectedPhoto);
+
+            if (selectedPhoto && mainPhoto) {
+                mainPhoto.src = selectedPhoto.src;
+                mainPhoto.hidden = false;
+                if (zoomWindow) {
+                    zoomWindow.style.backgroundImage = `url("${selectedPhoto.src}")`;
+                }
+            } else if (productVideo) {
+                if (mainPhoto) {
+                    mainPhoto.hidden = true;
+                }
+                if (productVideo.src !== thumbnail.dataset.videoUrl) {
+                    productVideo.src = thumbnail.dataset.videoUrl;
+                    productVideo.load();
+                }
+                productVideo.play().catch(() => {});
             }
 
             document.querySelector('.thumbnail.is-active')?.classList.remove('is-active');

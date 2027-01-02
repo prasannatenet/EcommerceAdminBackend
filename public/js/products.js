@@ -93,7 +93,7 @@
   addLink.textContent = "Add Product";
   const count = document.createElement("span");
   count.className = "rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-light-secondary-text";
-  count.textContent = `${products.length} items`;
+  count.textContent = `${body.dataset.totalCount} items`;
   titleRow.insertBefore(count, addLink);
 
   const toolbarInput = main.querySelector('input[placeholder="Search..."]');
@@ -106,6 +106,8 @@
   search.placeholder = "Product name or SKU...";
   search.setAttribute("aria-label", "Search product name or SKU");
   search.className = "h-10 w-full rounded-full border border-gray-300 bg-gray-50 px-4 text-sm text-light-primary-text placeholder:text-light-secondary-text focus:border-primary focus:outline-none sm:w-[300px]";
+  const currentFilters = new URLSearchParams(window.location.search);
+  search.value = currentFilters.get("q") || "";
   const filters = document.createElement("div");
   filters.className = "flex flex-wrap items-center gap-3";
   const makeFilter = (label, allLabel, values, getValue) => {
@@ -125,7 +127,7 @@
     filters.appendChild(select);
     return select;
   };
-  const typeFilter = makeFilter("Type", "All Types", products, (product) => [product.type]);
+  const typeFilter = makeFilter("Type", "All Types", ["simple", "variable"], (type) => [type]);
   let categoryOptions = [];
   try {
     categoryOptions = JSON.parse(table.dataset.categoryOptions || "[]");
@@ -146,8 +148,13 @@
     categoryFilter.appendChild(option);
   });
   filters.appendChild(categoryFilter);
-  const brandFilter = makeFilter("Brand", "All Brands", products, (product) => [product.brand]);
-  const tagFilter = makeFilter("Tag", "All Tags", products, (product) => product.tags);
+  const brandFilter = makeFilter("Brand", "All Brands", JSON.parse(table.dataset.brandOptions || "[]"), (brand) => [brand]);
+  const tagFilter = makeFilter("Tag", "All Tags", JSON.parse(table.dataset.tagOptions || "[]"), (tag) => [tag]);
+  const statusFilter = makeFilter("Status", "All Statuses", ["published", "draft", "pending"], (status) => [status]);
+  const filterFields = { type: typeFilter, category: categoryFilter, brand: brandFilter, tag: tagFilter, status: statusFilter };
+  Object.entries(filterFields).forEach(([name, select]) => {
+    select.value = currentFilters.get(name) || "";
+  });
   const apply = document.createElement("button");
   apply.type = "button";
   apply.className = "h-10 rounded-full bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark";
@@ -159,22 +166,25 @@
   toolbar.className = "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between";
   toolbar.replaceChildren(searchWrapper, filters);
 
-  const updateProducts = () => {
-    const query = search.value.trim().toLowerCase();
-    let visible = 0;
-    products.forEach((product) => {
-      const matches = (!query || product.name.toLowerCase().includes(query) || product.sku.toLowerCase().includes(query)) &&
-        (!typeFilter.value || product.type === typeFilter.value) &&
-        (!categoryFilter.value || product.categoryId === categoryFilter.value) &&
-        (!brandFilter.value || product.brand === brandFilter.value) &&
-        (!tagFilter.value || product.tags.includes(tagFilter.value));
-      product.row.hidden = !matches;
-      if (matches) visible += 1;
+  const applyFilters = () => {
+    const params = new URLSearchParams();
+    const query = search.value.trim();
+    if (query) params.set("q", query);
+    Object.entries(filterFields).forEach(([name, select]) => {
+      if (select.value) params.set(name, select.value);
     });
-    if (emptyRow) emptyRow.hidden = visible > 0;
-    count.textContent = visible === products.length ? `${products.length} items` : `${visible} of ${products.length} items`;
+    const perPage = currentFilters.get("per_page");
+    if (perPage) params.set("per_page", perPage);
+    window.location.assign(`${window.location.pathname}${params.size ? `?${params}` : ""}`);
   };
-  search.addEventListener("input", updateProducts);
-  [typeFilter, categoryFilter, brandFilter, tagFilter].forEach((filter) => filter.addEventListener("change", updateProducts));
-  apply.addEventListener("click", updateProducts);
+  let searchTimer;
+  search.addEventListener("input", () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(applyFilters, 400);
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") applyFilters();
+  });
+  Object.values(filterFields).forEach((filter) => filter.addEventListener("change", applyFilters));
+  apply.addEventListener("click", applyFilters);
 })();

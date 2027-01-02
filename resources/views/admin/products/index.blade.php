@@ -94,7 +94,7 @@
               </div>
             </div>
             <div class="relative w-full overflow-auto">
-              <table class="w-full caption-bottom text-sm" data-category-options='@json($categories->map(fn ($category) => ["id" => $category->id, "name" => $category->name])->values())'>
+              <table class="w-full caption-bottom text-sm" data-category-options='@json($categories->map(fn ($category) => ["id" => $category->id, "name" => $category->name])->values())' data-brand-options='@json($brands)' data-tag-options='@json($tags)'>
                 <thead class="[&amp;_tr]:border-b">
                   <tr class="transition-colors data-[state=selected]:bg-muted bg-gray-100 hover:bg-gray-100 border-y border-gray-500/20">
                     <th class="h-12 p-3 first:pl-5 whitespace-nowrap last:pr-5 text-left align-middle text-light-primary-text text-sm font-semibold [&amp;:has([role=checkbox])]:pr-0 w-[50px] pl-6">
@@ -142,7 +142,7 @@
 <td class="px-3 py-3.5 pr-6"><div class="flex items-center justify-end gap-1"><a class="inline-flex size-9 items-center justify-center rounded-lg text-light-primary-text transition-colors hover:bg-gray-100 hover:text-primary" href="{{ route('admin.products.show', $product) }}" aria-label="View details for {{ $product->name }}" title="View details"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></a><a class="inline-flex size-9 items-center justify-center rounded-lg text-light-primary-text transition-colors hover:bg-gray-100 hover:text-primary" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}" title="Edit"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></a><form method="POST" action="{{ route('admin.products.destroy', $product) }}" data-product-delete-form>@csrf @method('DELETE')<button type="submit" class="inline-flex size-9 items-center justify-center rounded-lg text-light-primary-text transition-colors hover:bg-red-50 hover:text-error" aria-label="Delete {{ $product->name }}" title="Delete"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/></svg></button></form></div></td>
 </tr>
 @empty
-<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-light-secondary-text" style="padding: 15px">No products found. Use Add Product to create your first item.</td></tr>
+<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-light-secondary-text" style="padding: 15px">No products match the current search or filters.</td></tr>
 @endforelse
 </tbody>
               </table>

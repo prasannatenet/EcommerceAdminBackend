@@ -55,5 +55,11 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('shopName', filled($name) ? trim($name) : 'Sellzy');
         });
+
+        ViewFacade::composer('components.frontend.favicon', function (View $view): void {
+            $faviconPath = Setting::query()->where('scope', 'shop')->where('key', 'favicon_path')->value('value');
+
+            $view->with('faviconUrl', filled($faviconPath) ? asset('storage/'.$faviconPath) : asset('frontend/images/favicon.ico'));
+        });
     }
 }

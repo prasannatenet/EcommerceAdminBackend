@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    @include('components.frontend.favicon')
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,15 +40,23 @@
     <main class="product-page container">
         <section class="product-layout" aria-label="Product details">
             <div class="product-gallery">
-                <div class="product-thumbnails" aria-label="More product photos">
+                <div class="product-thumbnails" aria-label="Product photos and videos">
                     @foreach($images as $image)
                         <button class="thumbnail {{ $loop->first ? 'is-active' : '' }}" type="button" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-label="View product photo {{ $loop->iteration }}"><img src="{{ asset('storage/'.$image) }}" alt="" @if(!$loop->first) loading="lazy" @endif decoding="async" width="80" height="80"></button>
                     @endforeach
+                    @foreach($product->videos ?? [] as $video)
+                        @if(is_string($video) && $video !== '')
+                            <button class="thumbnail thumbnail-video {{ !$images && $loop->first ? 'is-active' : '' }}" type="button" data-video-url="{{ asset('storage/'.$video) }}" aria-pressed="{{ !$images && $loop->first ? 'true' : 'false' }}" aria-label="View product video {{ $loop->iteration }}"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span><span>Video</span></button>
+                        @endif
+                    @endforeach
                 </div>
                 <div class="product-photos">
-                    <div class="product-image-stage">
+                    <div class="product-image-stage {{ !$images ? 'is-video' : '' }}">
                         @if($images)
                             <img class="product-photo product-photo-primary" src="{{ asset('storage/'.$images[0]) }}" alt="{{ $product->image_alt_text ?: $product->name }}" fetchpriority="high" decoding="async" width="600" height="600">
+                        @endif
+                        @if($product->videos)
+                            <video class="product-video" controls autoplay muted loop playsinline preload="metadata" aria-label="Product video for {{ $product->name }}" @if($images) hidden @else src="{{ asset('storage/'.$product->videos[0]) }}" @endif></video>
                         @endif
                         <div class="product-zoom-lens" aria-hidden="true"></div>
                         <div class="product-zoom" aria-hidden="true"></div>
@@ -447,7 +456,7 @@
     <script src="{{ asset('frontend/js/header.min.js') }}" defer></script>
     <script src="{{ asset('frontend/js/mobile-menu.min.js') }}" defer></script>
     <script src="{{ asset('frontend/js/search-modal.min.js') }}" defer></script>
-    <script src="{{ asset('frontend/js/product.min.js') }}" defer></script>
+    <script src="{{ asset('frontend/js/product.min.js') }}?v={{ filemtime(public_path('frontend/js/product.min.js')) }}" defer></script>
     <script src="{{ asset('frontend/js/shipping-progress.min.js') }}" defer></script>
     <script src="{{ asset('frontend/js/frontend-optimizer.js') }}?v={{ filemtime(public_path('frontend/js/frontend-optimizer.js')) }}" defer></script>
 

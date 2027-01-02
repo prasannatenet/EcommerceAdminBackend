@@ -35,18 +35,32 @@ class ProductController extends Controller
     {
         $search = $request->string('q')->trim()->toString();
         $status = $request->query('status');
+        $type = $request->query('type');
+        $category = $request->query('category');
+        $brand = $request->query('brand');
+        $tag = $request->query('tag');
+        $hasFilters = $search !== '' || in_array($status, ['published', 'draft', 'pending'], true)
+            || in_array($type, ['simple', 'variable'], true) || filter_var($category, FILTER_VALIDATE_INT)
+            || (is_string($brand) && $brand !== '') || (is_string($tag) && $tag !== '');
 
-        $products = Product::query()
+        $productQuery = Product::query()
             ->with('categoryRecord:id,name')
             ->search($search)
             ->when(in_array($status, ['published', 'draft', 'pending'], true), fn ($query) => $query->where('status', $status))
-            ->latest()
-            ->paginate(AdminPagination::perPage(10))
+            ->when(in_array($type, ['simple', 'variable'], true), fn ($query) => $query->where('product_type', $type))
+            ->when(filter_var($category, FILTER_VALIDATE_INT), fn ($query) => $query->where('category_id', $category))
+            ->when(is_string($brand) && $brand !== '', fn ($query) => $query->where('brand', $brand))
+            ->when(is_string($tag) && $tag !== '', fn ($query) => $query->whereJsonContains('tags', $tag));
+
+        $products = $productQuery->latest()
+            ->paginate($hasFilters ? max(1, (clone $productQuery)->count()) : AdminPagination::perPage(10), ['*'], 'page', $hasFilters ? 1 : null)
             ->withQueryString();
 
         $categories = Category::query()->orderBy('name')->get(['id', 'name']);
+        $brands = Product::query()->whereNotNull('brand')->where('brand', '!=', '')->distinct()->orderBy('brand')->pluck('brand');
+        $tags = Product::query()->whereNotNull('tags')->get(['tags'])->pluck('tags')->flatten()->filter()->unique()->sort()->values();
 
-        return view('admin.products.index', compact('products', 'search', 'status', 'categories'));
+        return view('admin.products.index', compact('products', 'search', 'status', 'type', 'category', 'brand', 'tag', 'categories', 'brands', 'tags'));
     }
 
     public function create(): View
