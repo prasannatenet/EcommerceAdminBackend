@@ -34,9 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     searchForm?.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const query = searchInput?.value.trim();
-        if (query) window.location.href = `https://vasuhjewels.com/search?q=${encodeURIComponent(query)}`;
+        if (!searchInput?.value.trim()) {
+            event.preventDefault();
+            searchInput?.focus();
+        }
     });
 
     document.addEventListener("keydown", (event) => {

@@ -460,9 +460,8 @@
       <div class="space-y-1">
         <div>
           @if (auth('admin')->user()?->canViewAdminRoute('admin.sales-reports.index'))
-            <a data-admin-sidebar-active
-              class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'sales-reports' ? 'bg-primary-lighter text-primary' : 'hover:bg-white/5 text-white' }} justify-between px-3"
-              href="{{ route('admin.sales-reports.index') }}" @if ($active === 'sales-reports') aria-current="page" @endif>
+            <button type="button" aria-disabled="true" aria-describedby="sales-reports-upgrade-tooltip"
+              class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
               <div class="flex items-center gap-3 min-w-0">
                 <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
                     <path fill="currentColor"
@@ -470,13 +469,13 @@
                     </path>
                   </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Sales reports</span>
               </div>
-            </a>
+              <span id="sales-reports-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+            </button>
           @endif
         </div>
         <div>
           @if (auth('admin')->user()?->canViewAdminRoute('admin.sales-reports.index'))
-            <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-              href="{{ route('admin.sales-reports.index') }}">
+            <button type="button" aria-disabled="true" aria-describedby="seller-performance-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
               <div class="flex items-center gap-3 min-w-0">
                 <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
                     <path fill="currentColor"
@@ -484,7 +483,8 @@
                     </path>
                   </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Seller performance</span>
               </div>
-            </a>
+              <span id="seller-performance-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+            </button>
           @endif
         </div>
 
@@ -495,8 +495,7 @@
           </div>
           <div class="space-y-1">
             <div>
-              <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                href="earning.html">
+              <button type="button" aria-disabled="true" aria-describedby="earning-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                       class="size-5.5">
@@ -505,11 +504,11 @@
                       </path>
                     </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Earning</span>
                 </div>
-              </a>
+                <span id="earning-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+              </button>
             </div>
             <div>
-              <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                href="withdraws.html">
+              <button type="button" aria-disabled="true" aria-describedby="withdraws-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
                 <div class="flex items-center gap-3 min-w-0">
                   <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                       class="size-5.5">
@@ -518,12 +517,12 @@
                       </path>
                     </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Withdraws</span>
                 </div>
-              </a>
+                <span id="withdraws-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+              </button>
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.orders.return-and-refund'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.orders.return-and-refund') }}">
+                <button type="button" aria-disabled="true" aria-describedby="refunds-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -532,13 +531,13 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Refunds</span>
                   </div>
-                </a>
+                  <span id="refunds-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+                </button>
               @endif
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.sales-reports.index'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.sales-reports.index') }}">
+                <button type="button" aria-disabled="true" aria-describedby="tax-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -547,7 +546,8 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Tax</span>
                   </div>
-                </a>
+                  <span id="tax-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+                </button>
               @endif
             </div>
           </div>
@@ -592,8 +592,7 @@
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.sales-reports.index'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.sales-reports.index') }}">
+                <button type="button" aria-disabled="true" aria-describedby="featured-deal-upgrade-tooltip" class="admin-upgrade-entry relative flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-white transition-colors hover:bg-white/5 focus:bg-white/5 focus:outline-none">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -602,13 +601,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Featured Deal</span>
                   </div>
-                </a>
+                  <span id="featured-deal-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+                </button>
               @endif
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#" aria-describedby="clearance-deal-upgrade-tooltip">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -617,6 +617,8 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Clearance Deal</span>
                   </div>
+                  <span id="clearance-deal-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
+
                 </a>
               @endif
             </div>
@@ -630,8 +632,8 @@
           <div class="space-y-1">
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="home-page-control-634-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -640,13 +642,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Home Page Control</span>
                   </div>
+                  <span id="home-page-control-634-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="promo-popup-649-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -655,13 +658,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Promo Popup</span>
                   </div>
+                  <span id="promo-popup-649-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
-            <div>
+            {{-- <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="faq-664-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -670,13 +674,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">FAQ</span>
                   </div>
+                  <span id="faq-664-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
-            </div>
+            </div> --}}
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="privacy-policy-679-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -685,13 +690,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Privacy Policy</span>
                   </div>
+                  <span id="privacy-policy-679-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="terms-and-694-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -701,6 +707,7 @@
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Terms &amp;
                       Condition</span>
                   </div>
+                  <span id="terms-and-694-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
@@ -714,8 +721,8 @@
           <div class="space-y-1">
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.orders.index'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.orders.index') }}">
+                <a aria-describedby="inbox-718-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -724,13 +731,14 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Inbox</span>
                   </div>
+                  <span id="inbox-718-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.orders.index'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.orders.index') }}">
+                <a aria-describedby="support-and-733-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -740,6 +748,7 @@
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Support &amp;
                       Ticket</span>
                   </div>
+                  <span id="support-and-733-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
@@ -886,8 +895,8 @@
             </div>
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.dashboard'))
-                <a class="flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
-                  href="{{ route('admin.dashboard') }}">
+                <a aria-describedby="firebase-890-upgrade-tooltip" class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group hover:bg-white/5 text-white justify-between px-3"
+                  href="#">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
                         class="size-5.5">
@@ -896,6 +905,7 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Firebase</span>
                   </div>
+                  <span id="firebase-890-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
@@ -909,9 +919,9 @@
           <div class="space-y-1">
             <div>
               @if (auth('admin')->user()?->canViewAdminRoute('admin.affiliate-marketing.index'))
-                <a data-admin-sidebar-active
-                  class="flex items-center rounded-md transition-colors py-2 group {{ $active === 'affiliate-marketing' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
-                  href="{{ route('admin.affiliate-marketing.index') }}" @if ($active === 'affiliate-marketing')
+                <a data-admin-sidebar-active aria-describedby="affiliate-marketing-913-upgrade-tooltip"
+                  class="admin-upgrade-entry relative flex items-center rounded-md transition-colors py-2 group {{ $active === 'affiliate-marketing' ? 'bg-primary-lighter text-primary' : 'text-white hover:bg-white/5' }} justify-between px-3"
+                  href="#" @if ($active === 'affiliate-marketing')
                   aria-current="page" @endif>
                   <div class="flex items-center gap-3 min-w-0">
                     <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22"
@@ -921,6 +931,7 @@
                         </path>
                       </svg></span><span class="font-medium text-sm whitespace-nowrap truncate">Affiliate Marketing</span>
                   </div>
+                  <span id="affiliate-marketing-913-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
                 </a>
               @endif
             </div>
@@ -997,8 +1008,8 @@
             SELLERS
           </div>
           <div class="space-y-1">
-            <button data-admin-sidebar-submenu type="button" aria-expanded="false"
-              class="w-full font-semibold flex items-center rounded-lg transition-colors py-2 pl-3 pr-3 text-white hover:bg-white/5 justify-between px-4">
+            <button data-admin-sidebar-submenu type="button" aria-expanded="false" aria-describedby="sellers-1001-upgrade-tooltip"
+              class="admin-upgrade-entry relative w-full font-semibold flex items-center rounded-lg transition-colors py-2 pl-3 pr-3 text-white hover:bg-white/5 justify-between px-4">
               <div class="flex items-center gap-3 min-w-0">
                 <span class=""><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 22 22" class="size-5.5">
                     <path fill="currentColor"
@@ -1011,6 +1022,7 @@
                   d="M6.897 4.555a.75.75 0 0 1 1.048-.159l.002.001.003.002.054.041.164.122a46 46 0 0 1 2.325 1.877c.634.55 1.288 1.16 1.789 1.727.25.282.477.572.646.853.157.26.322.607.323.98 0 .374-.166.72-.323.981a6 6 0 0 1-.646.854c-.501.566-1.155 1.175-1.79 1.726a44 44 0 0 1-2.324 1.877l-.164.122-.054.041-.003.002-.001.001h-.001a.75.75 0 1 1-.889-1.207l.002-.003.01-.007.041-.029.154-.116a46 46 0 0 0 2.245-1.814c.616-.534 1.212-1.093 1.649-1.587a4.6 4.6 0 0 0 .486-.634c.068-.113.094-.18.103-.206a1 1 0 0 0-.103-.206 4.6 4.6 0 0 0-.486-.635c-.437-.494-1.032-1.053-1.648-1.587a43 43 0 0 0-2.246-1.814l-.154-.116-.04-.03q-.008-.003-.01-.006-.002-.001-.003-.002a.75.75 0 0 1-.159-1.049">
                 </path>
               </svg>
+                  <span id="sellers-1001-upgrade-tooltip" role="tooltip" class="admin-upgrade-tooltip">Upgrade your plan</span>
             </button>
             <div class="grid transition-all duration-300 ease-in-out grid-rows-[0fr] opacity-0 mt-0">
               <div class="overflow-hidden min-h-0 relative space-y-0">
@@ -1044,6 +1056,31 @@
       </div>
 </aside>
 <style>
+  .admin-upgrade-tooltip {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 60;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fff;
+    color: #34211d;
+    box-shadow: 0 8px 24px #0003;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .15s ease, visibility .15s ease;
+    pointer-events: none;
+  }
+
+  .admin-upgrade-entry:hover .admin-upgrade-tooltip,
+  .admin-upgrade-entry:focus .admin-upgrade-tooltip {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .admin-content-shell {
     min-width: 0;
     transition: margin-left .3s ease

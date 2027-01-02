@@ -1,9 +1,14 @@
 @if ($sliders->isNotEmpty())
     @php
         $heroVideos = [
-            'H2_HPSidekick_Luxury_DT.mp4',
+            'slide_video_01.mp4',
             'slide_video_02.mp4',
             'slide_video_03.mp4',
+        ];
+        $heroPosters = [
+            'slide_image_02.webp',
+            'slide_image_03.webp',
+            'slide_image_04.webp',
         ];
     @endphp
 
@@ -11,12 +16,13 @@
         <div class="hero-slider" id="jewelleryHeroSlider">
             @foreach ($sliders as $slide)
                 @php($video = $heroVideos[$loop->index % count($heroVideos)])
+                @php($poster = $heroPosters[$loop->index % count($heroPosters)])
                 <div class="hero-slide {{ $loop->first ? 'active' : '' }}">
                     <div class="hero-image-panel">
                         @if ($slide->image_link)<a href="{{ $slide->image_link }}" aria-label="{{ $slide->title }}">@endif
                         <picture>
                             <source media="(max-width: 767px)" srcset="{{ $slide->mobile_image ? Storage::disk('public')->url($slide->mobile_image) : asset('frontend/images/hero/mobile_view.jpg') }}">
-                            <img src="{{ $slide->desktop_image ? Storage::disk('public')->url($slide->desktop_image) : asset('frontend/images/hero/slide_image_02.webp') }}" alt="{{ $slide->title }}" class="hero-main-image">
+                            <img src="{{ $slide->desktop_image ? Storage::disk('public')->url($slide->desktop_image) : asset('frontend/images/hero/slide_image_02.webp') }}" alt="{{ $slide->title }}" class="hero-main-image" loading="{{ $loop->first ? 'eager' : 'lazy' }}" fetchpriority="{{ $loop->first ? 'high' : 'low' }}" decoding="async">
                         </picture>
                         @if ($slide->image_link)</a>@endif
                         <div class="hero-image-content">
@@ -31,9 +37,7 @@
                     </div>
 
                     <div class="hero-video-panel">
-                        <video class="hero-video" muted loop playsinline preload="auto">
-                            <source src="{{ asset('frontend/images/hero/' . $video) }}" type="video/mp4">
-                        </video>
+                        <video class="hero-video" muted loop playsinline  @if($loop->first) autoplay fetchpriority="high" src="{{ asset('frontend/images/hero/' . $video) }}" @else data-src="{{ asset('frontend/images/hero/' . $video) }}" @endif preload="{{ $loop->first ? 'auto' : 'none' }}"></video>
                         <div class="video-overlay"></div>
                         <div class="video-caption">
                             <span>{{ sprintf('%02d', $loop->iteration) }} / {{ $slide->slider_name }}</span>

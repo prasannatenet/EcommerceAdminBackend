@@ -25,21 +25,6 @@
     height: auto;
 }
 
-.jewellery-products-main-swiper .jewellery-product-card {
-    height: 100%;
-}
-
-.jewellery-products-main-swiper .jewellery-product-info {
-    display: flex;
-    min-height: 13.5rem;
-    flex-direction: column;
-}
-
-.jewellery-products-main-swiper .proudcut-info-buttons {
-    margin-top: auto;
-    padding-top: 1.5rem;
-}
-
 .jewellery-products-main-controls {
     display: flex;
     justify-content: center;
@@ -412,7 +397,7 @@
         font-size: 1.05rem;
     }
 
-    .proudcut-info-buttons .like-btn { display: none;}
+    .proudcut-info-buttons .like-btn { display: flex;}
 
 }
 

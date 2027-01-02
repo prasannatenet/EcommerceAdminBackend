@@ -42,4 +42,13 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function completeCustomerProfile(): static
+    {
+        return $this->state(fn (): array => [
+            'phone' => '+91'.fake()->unique()->numerify('##########'),
+            'country_code' => '+91',
+            'country' => 'India',
+        ]);
+    }
 }

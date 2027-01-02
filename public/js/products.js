@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   document.addEventListener("change", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const statusSelect = target?.closest('[data-product-status-form] select[name="status"]');

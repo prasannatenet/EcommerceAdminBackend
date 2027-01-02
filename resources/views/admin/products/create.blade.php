@@ -236,15 +236,6 @@
                         <p class="text-sm font-semibold text-light-secondary-text">
                           Primary Image (Single)
                         </p>
-                        @php
-                          $hasPrimaryImage = $product->primary_image && Storage::disk('public')->exists($product->primary_image);
-                        @endphp
-                        <img
-                          class="mx-auto mt-3 h-16 rounded object-cover {{ $hasPrimaryImage ? '' : 'hidden' }}"
-                          @if ($hasPrimaryImage) src="{{ Storage::disk('public')->url($product->primary_image) }}" @endif
-                          alt="Current primary product image"
-                          data-primary-image-preview
-                        >
                         <p class="text-xs text-light-secondary-text">
                           Any image format supported by the server; converted to WebP when saved.
                         </p>
@@ -268,9 +259,7 @@
                         <p class="text-sm font-semibold text-light-secondary-text">
                           Additional Images (Up to 4)
                         </p>
-                        @if ($product->additional_images)
-                          <span class="mt-2 block text-xs">{{ count($product->additional_images) }} of 4 additional images saved</span>
-                        @endif
+                        <span class="mt-2 block text-xs">{{ count($product->additional_images ?? []) }} of 4 additional images saved</span>
                         <p class="text-xs text-light-secondary-text">
                           Images are converted to WebP when saved; up to 4 additional images.
                         </p>
@@ -291,19 +280,59 @@
                         </svg>
                       </div>
                       <div class="space-y-1">
-                        <p class="text-sm font-semibold text-light-secondary-text">
-                          Upload Product Video (Single)
-                        </p>
-                        @if ($product->videos)
-                          <a class="text-xs text-primary underline" href="{{ Storage::disk('public')->url($product->videos[0]) }}" target="_blank" rel="noopener">View current product video</a>
-                        @endif
-                        <p class="text-xs text-light-secondary-text">
-                          Allowed *.MP4, .MOV, .AVI, .WMV<br />Max size of 5 MB
-                        </p>
+                        <p class="text-sm font-semibold text-light-secondary-text">Upload Product Video (Single)</p>
+                        <p class="text-xs text-light-secondary-text">Allowed *.MP4, .MOV, .AVI, .WMV<br />Max size of 5 MB</p>
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
+              @php
+                $hasPrimaryImage = $product->primary_image && Storage::disk('public')->exists($product->primary_image);
+              @endphp
+              <div class="mt-6 space-y-6 border-t border-gray-200 pt-6">
+                <section aria-label="Primary image preview">
+                  <h3 class="mb-3 text-sm font-semibold text-light-primary-text">Primary image</h3>
+                  <img class="h-32 w-32 max-w-full rounded-xl border border-gray-200 bg-gray-50 object-contain {{ $hasPrimaryImage ? '' : 'hidden' }}"
+                    @if ($hasPrimaryImage) src="{{ Storage::disk('public')->url($product->primary_image) }}" @endif
+                    alt="Primary image for {{ $product->name }}" data-primary-image-preview>
+                  <p class="text-xs text-light-secondary-text {{ $hasPrimaryImage ? 'hidden' : '' }}" data-no-primary-image>No primary image uploaded.</p>
+                </section>
+                <section aria-label="Additional image previews">
+                  <h3 class="mb-3 text-sm font-semibold text-light-primary-text">Additional images</h3>
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-additional-image-previews>
+                    @forelse ($product->additional_images ?? [] as $imagePath)
+                      @if (is_string($imagePath) && Storage::disk('public')->exists($imagePath))
+                        <figure class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                          <a href="{{ Storage::disk('public')->url($imagePath) }}" target="_blank" rel="noopener" class="block">
+                            <img src="{{ Storage::disk('public')->url($imagePath) }}" alt="Additional image for {{ $product->name }}" class="h-32 w-full bg-gray-50 object-contain" loading="lazy">
+                          </a>
+                          <figcaption class="truncate px-2 py-1.5 text-xs text-light-secondary-text">{{ basename($imagePath) }}</figcaption>
+                        </figure>
+                      @endif
+                    @empty
+                      <p class="col-span-2 text-xs text-light-secondary-text" data-no-additional-images>No additional images uploaded.</p>
+                    @endforelse
+                  </div>
+                </section>
+                <section aria-label="Product video preview">
+                  <h3 class="mb-3 text-sm font-semibold text-light-primary-text">Product video</h3>
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-product-video-preview>
+                    @forelse ($product->videos ?? [] as $videoPath)
+                      @if (is_string($videoPath) && Storage::disk('public')->exists($videoPath))
+                        <figure class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                          <video controls preload="metadata" class="h-32 w-full bg-black object-contain" aria-label="Uploaded product video">
+                            <source src="{{ Storage::disk('public')->url($videoPath) }}">
+                            Your browser cannot play this video.
+                          </video>
+                          <figcaption class="truncate px-3 py-2 text-xs text-light-secondary-text">{{ basename($videoPath) }}</figcaption>
+                        </figure>
+                      @endif
+                    @empty
+                      <p class="text-xs text-light-secondary-text" data-no-product-video>No product video uploaded.</p>
+                    @endforelse
+                  </div>
+                </section>
               </div>
             </div>
             </div>

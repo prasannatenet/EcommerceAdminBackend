@@ -39,6 +39,12 @@
               <h2 class="mb-5 text-lg font-bold text-light-primary-text">Coupon Details</h2>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 <div>
+                  <label for="coupon_title" class="mb-2 block text-sm font-medium text-light-primary-text">Coupon Title <span class="text-red-500">*</span></label>
+                  <input type="text" name="title" id="coupon_title" value="{{ old('title') }}" maxlength="255" required class="h-14 w-full rounded-full border border-gray-500/20 px-4 text-sm text-light-primary-text focus:border-primary focus:outline-none" placeholder="e.g. Festive season savings">
+                  @error('title')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
                   <label for="coupon_code" class="mb-2 block text-sm font-medium text-light-primary-text">Coupon Code <span class="text-red-500">*</span></label>
                   <input type="text" name="code" id="coupon_code" value="{{ old('code') }}" maxlength="255" required class="h-14 w-full rounded-full border border-gray-500/20 px-4 text-sm uppercase text-light-primary-text focus:border-primary focus:outline-none" placeholder="e.g. SUMMER20">
                   @error('code')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror

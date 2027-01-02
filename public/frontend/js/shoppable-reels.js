@@ -1,88 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const reelsSection = document.querySelector("#shop-reels");
+    if (!reelsSection) return;
 
-    /* =========================================
-       PRODUCT / VIDEO DATA
-       Add new products here when needed.
-    ========================================= */
+    const initializeReels = () => {
+        if (reelsSection.dataset.reelsInitialized === 'true') return;
+        if (!Array.isArray(window.shopReelsProducts) || window.shopReelsProducts.length === 0) return;
+        reelsSection.dataset.reelsInitialized = 'true';
 
-    const reelsProducts = [
-        {
-            id: 1,
-            title: "Parrot Pendant",
-            price: 1657.50,
-            oldPrice: 1950,
-            video: "https://vasuhjewels.com/storage/products/videos/aYfVOTjbeJlSCLD08H0fiji4HxAnuFuiNP0eClDj.mov",
-            productUrl: "",
-            images: [
-                "images/mega/earring_Ear Cuff.jpg",
-                "images/mega/earring_Ear Cuff.jpg",
-                "images/mega/earring_Ear Cuff.jpg"
-            ],
-            description: "Add your product description here.",
-
-            specifications: [
-                "Material: Skin Friendly | Hypoallergenic",
-                "Craftsmanship: Ethically Handmade",
-                "Waterproof: Retains Colour and Brilliance"
-            ],
-
-            highlights: [
-                "Premium Materials: Add product highlight here.",
-                "Perfect for Layering: Add product highlight here."
-            ]
-
-        },
-        {
-            id: 2,
-            title: "Pachi Kundan Earcuff with Jhumka",
-            price: 2150,
-            oldPrice: null,
-            video: "https://vasuhjewels.com/storage/products/videos/BvF0pUhDRLv260gIcrBenLm5lUUPrIasc6KushML.mov",
-            productUrl: "",
-            images: [
-                "images/mega/earring_jumkas.jpg",
-                "images/mega/earring_jumkas.jpg",
-                "images/mega/earring_jumkas.jpg"
-            ],
-            description: "Add your product description here.",
-
-            specifications: [
-                "Material: Skin Friendly | Hypoallergenic",
-                "Craftsmanship: Ethically Handmade",
-                "Waterproof: Retains Colour and Brilliance"
-            ],
-
-            highlights: [
-                "Premium Materials: Add product highlight here.",
-                "Perfect for Layering: Add product highlight here."
-            ]
-        },
-        {
-            id: 3,
-            title: "Panchi Kashmiri Earrings-016",
-            price: 1550,
-            oldPrice: null,
-            video: "https://vasuhjewels.com/storage/products/videos/Cjf7m5mMVGC917xdPHrA1Y02PuX1O1CQ4fBzEuVB.mov",
-            productUrl: "",
-            images: [
-                "images/mega/earring_kundan.jpg",
-                "images/mega/earring_kundan.jpg",
-                "images/mega/earring_kundan.jpg"
-            ],
-            description: "Add your product description here.",
-
-            specifications: [
-                "Material: Skin Friendly | Hypoallergenic",
-                "Craftsmanship: Ethically Handmade",
-                "Waterproof: Retains Colour and Brilliance"
-            ],
-
-            highlights: [
-                "Premium Materials: Add product highlight here.",
-                "Perfect for Layering: Add product highlight here."
-            ]
-        }
-    ];
+    const reelsProducts = Array.isArray(window.shopReelsProducts) ? window.shopReelsProducts : [];
 
 
 
@@ -247,7 +172,7 @@ if (detailsOverlay) {
        STATE
     ========================================= */
 
-    let activeIndex = 0;
+    let activeIndex = Math.max(0, Math.min(2, Math.floor((reelsProducts.length - 1) / 2)));
     let currentProduct = null;
     let toastTimer = null;
     let isMuted = true;
@@ -255,6 +180,7 @@ if (detailsOverlay) {
     let isAnimating = false;
     let resizeTimer = null;
     let hasAutoAdvanced = false;
+    let reelsInViewport = true;
 
     const ANIMATION_DURATION = 720;
 
@@ -263,7 +189,7 @@ if (detailsOverlay) {
     ========================================= */
 
     const money = value => {
-        return "₹" + Number(value).toLocaleString("en-IN", {
+        return "\u20b9" + Number(value).toLocaleString("en-IN", {
             minimumFractionDigits: value % 1 ? 2 : 0,
             maximumFractionDigits: 2
         });
@@ -291,14 +217,6 @@ if (detailsOverlay) {
             toast.classList.remove("show");
         }, 2500);
     };
-
-    function getProduct(index) {
-        const safeIndex =
-            (index % reelsProducts.length + reelsProducts.length) %
-            reelsProducts.length;
-
-        return reelsProducts[safeIndex];
-    }
 
     function updateMobileProductThumb(product) {
         if (!mobileProductThumb) return;
@@ -383,11 +301,15 @@ if (detailsOverlay) {
         // Video
         const video = document.createElement("video");
 
-        video.src = product.video;
+        video.dataset.src = product.video;
         video.playsInline = true;
         video.muted = true;
         video.loop = true;
-        video.preload = offset === 0 ? "auto" : "metadata";
+        video.preload = "none";
+        if (Math.abs(offset) <= 1) {
+            video.preload = offset === 0 ? "auto" : "metadata";
+            video.src = product.video;
+        }
 
         // Play Icon
         const playIcon = document.createElement("div");
@@ -439,15 +361,35 @@ if (detailsOverlay) {
        CENTER VIDEO PLAY / OTHER VIDEOS PAUSE
     ========================================= */
 
+    function ensureReelVideoLoaded(video) {
+        if (!video || !video.dataset.src || video.getAttribute("src")) return;
+        video.preload = "auto";
+        video.src = video.dataset.src;
+    }
+
     function playCenterVideo() {
         track.querySelectorAll(".shop-reels-card video").forEach(video => {
             const card = video.closest(".shop-reels-card");
-            if (card?.dataset.offset === "0") {
+            const offset = Number(card?.dataset.offset ?? 99);
+            if (Math.abs(offset) <= 1) {
+                ensureReelVideoLoaded(video);
+            }
+            if (reelsInViewport && offset === 0) {
                 video.play().catch(() => { });
             } else {
                 video.pause();
             }
         });
+    }
+
+    if ("IntersectionObserver" in window) {
+        const visibilityObserver = new IntersectionObserver((entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            reelsInViewport = entry.isIntersecting;
+            playCenterVideo();
+        }, { threshold: 0.1 });
+        visibilityObserver.observe(reelsSection);
     }
 
     /* =========================================
@@ -456,11 +398,11 @@ if (detailsOverlay) {
 
     function renderDesktopCarousel() {
         track.innerHTML = "";
-        for (let offset = -2; offset <= 2; offset++) {
-            const product = getProduct(activeIndex + offset);
-            const card = createCard(product, offset);
+        reelsProducts.forEach((product, index) => {
+            const card = createCard(product, index - activeIndex);
             track.appendChild(card);
-        }
+        });
+        updateCarouselButtons();
         playCenterVideo();
     }
     /* =========================================
@@ -476,92 +418,20 @@ if (detailsOverlay) {
 ========================================= */
 
     function moveCarousel(direction) {
-        if (
-            isAnimating ||
-            popup.classList.contains("active") ||
-            isMobile ||
-            reelsProducts.length === 0
-        ) {
-            return;
-        }
+        if (isAnimating || popup.classList.contains("active") || isMobile || reelsProducts.length < 2) return;
 
-        // Side card click: move by the clicked card's offset.
-        const step = direction > 0 ? 1 : -1;
-        if (Math.abs(direction) > 1) {
-            const steps = Math.min(Math.abs(direction), 2);
-            for (let i = 0; i < steps; i++) {
-                setTimeout(() => {
-                    moveCarousel(step);
-                }, i * (ANIMATION_DURATION + 50));
-            }
-            return;
-        }
+        const nextIndex = Math.max(0, Math.min(reelsProducts.length - 1, activeIndex + direction));
+        if (nextIndex === activeIndex) return;
 
         isAnimating = true;
-
-        const existingCards = [
-            ...track.querySelectorAll(".shop-reels-card")
-        ];
-
-        // Pause preview videos during animation.
-        existingCards.forEach(card => {
-            const video = card.querySelector("video");
-            if (video) video.pause();
+        activeIndex = nextIndex;
+        track.querySelectorAll(".shop-reels-card").forEach((card, index) => {
+            card.querySelector("video")?.pause();
+            setCardPosition(card, index - activeIndex);
         });
+        updateCarouselButtons();
 
-        if (direction === 1) {
-
-            // New card right side se enter karega.
-            const incomingProduct = getProduct(activeIndex + 3);
-            const incomingCard = createCard(incomingProduct, 3);
-            track.appendChild(incomingCard);
-
-            // Existing cards left side move hongi.
-            existingCards.forEach(card => {
-                const oldOffset = Number(card.dataset.offset);
-                setCardPosition(card, oldOffset - 1);
-            });
-
-            // Incoming card visible right position par aayega.
-            setCardPosition(incomingCard, 2);
-
-        } else {
-
-            // New card left side se enter karega.
-            const incomingProduct = getProduct(activeIndex - 3);
-            const incomingCard = createCard(incomingProduct, -3);
-
-            track.prepend(incomingCard);
-
-            // Existing cards right side move hongi.
-            existingCards.forEach(card => {
-                const oldOffset = Number(card.dataset.offset);
-                setCardPosition(card, oldOffset + 1);
-            });
-            // Incoming card visible left position par aayega.
-            setCardPosition(incomingCard, -2);
-        }
-
-        // Update active product index.
-        activeIndex =
-            (activeIndex + direction + reelsProducts.length) %
-            reelsProducts.length;
         window.setTimeout(() => {
-            // Remove cards outside visible area.
-            track.querySelectorAll(".shop-reels-card").forEach(card => {
-                const offset = Number(card.dataset.offset);
-                if (offset < -2 || offset > 2) {
-                    card.remove();
-                }
-            });
-
-            // Reset final card positions.
-            [
-                ...track.querySelectorAll(".shop-reels-card")
-            ].forEach(card => {
-                const offset = Number(card.dataset.offset);
-                setCardPosition(card, offset, false);
-            });
             playCenterVideo();
             isAnimating = false;
         }, ANIMATION_DURATION);
@@ -573,6 +443,11 @@ if (detailsOverlay) {
 
     const previousButton = document.getElementById("reels-prev");
     const nextButton = document.getElementById("reels-next");
+
+    function updateCarouselButtons() {
+        if (previousButton) previousButton.style.display = activeIndex > 0 ? "" : "none";
+        if (nextButton) nextButton.style.display = activeIndex < reelsProducts.length - 1 ? "" : "none";
+    }
 
     if (previousButton) {
         previousButton.addEventListener("click", () => {
@@ -687,6 +562,10 @@ if (detailsOverlay) {
 
         const productDiscount = discount(product);
         updateMobileProductThumb(product);
+
+        const popupDescription = document.getElementById("reels-popup-description");
+        if (popupDescription) popupDescription.textContent = product.description || "";
+        updatePopupButtons();
 
         const popupGallery = document.getElementById("reels-popup-gallery");
         if (popupGallery) {
@@ -816,6 +695,10 @@ if (detailsOverlay) {
 
         const productDiscount = discount(product);
         updateMobileProductThumb(product);
+
+        const popupDescription = document.getElementById("reels-popup-description");
+        if (popupDescription) popupDescription.textContent = product.description || "";
+        updatePopupButtons();
 
         const popupGallery = document.getElementById("reels-popup-gallery");
         if (popupGallery) {
@@ -971,6 +854,11 @@ if (detailsOverlay) {
     const popupPrev = document.getElementById("reels-popup-prev");
     const popupNext = document.getElementById("reels-popup-next");
 
+    function updatePopupButtons() {
+        if (popupPrev) popupPrev.style.display = activeIndex > 0 ? "" : "none";
+        if (popupNext) popupNext.style.display = activeIndex < reelsProducts.length - 1 ? "" : "none";
+    }
+
     function changePopupProduct(direction) {
 
         if (!currentProduct || reelsProducts.length === 0) return;
@@ -981,16 +869,8 @@ if (detailsOverlay) {
 
         if (currentIndex === -1) return;
 
-        let newIndex = currentIndex + direction;
-
-        // Infinite navigation: last -> first, first -> last.
-        if (newIndex >= reelsProducts.length) {
-            newIndex = 0;
-        }
-
-        if (newIndex < 0) {
-            newIndex = reelsProducts.length - 1;
-        }
+        const newIndex = currentIndex + direction;
+        if (newIndex < 0 || newIndex >= reelsProducts.length) return;
 
         activeIndex = newIndex;
         openPopup(reelsProducts[newIndex]);
@@ -1378,4 +1258,23 @@ if (detailsOverlay) {
         });
     }
 
+    };
+
+    document.addEventListener('vasuh:reels-loaded', initializeReels);
+
+    if (!Array.isArray(window.shopReelsProducts) || window.shopReelsProducts.length === 0) {
+        return;
+    }
+
+    if (!('IntersectionObserver' in window)) {
+        initializeReels();
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        initializeReels();
+    }, { rootMargin: '1200px 0px' });
+    observer.observe(reelsSection);
 });

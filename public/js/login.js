@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const passwordInput = document.querySelector("#login-password");
   const togglePassword = document.querySelector("#toggle-password");
   const loginShell = document.querySelector(".login-shell");

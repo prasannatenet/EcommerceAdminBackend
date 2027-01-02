@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CartSession;
 use App\Models\CustomerEvent;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -31,7 +33,7 @@ class CustomerAuthController extends Controller
 
         $this->captureAttribution($request);
 
-        return view('frontend.customer-register');
+        return view('frontend.register');
     }
 
     public function register(Request $request): RedirectResponse
@@ -68,7 +70,7 @@ class CustomerAuthController extends Controller
 
         $this->captureAttribution($request);
 
-        return view('frontend.customer-login');
+        return view('frontend.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -113,9 +115,40 @@ class CustomerAuthController extends Controller
         $customer = $request->user('web');
         abort_unless($customer->is_active, 403);
         $cartItems = DB::table('customer_cart_items')->where('user_id', $customer->id)->count();
-        $wishlistItems = DB::table('customer_wishlist_items')->where('user_id', $customer->id)->count();
+        $wishlistProductIds = DB::table('customer_wishlist_items')->where('user_id', $customer->id)->pluck('product_id');
+        $wishlistProducts = Product::query()->whereIn('id', $wishlistProductIds)->where('status', 'published')->get();
+        $orders = Order::query()->placed()->with('items.product')->where('user_id', $customer->id)->latest()->get();
+        $addresses = DB::table('customer_addresses')->where('user_id', $customer->id)
+            ->orderByDesc('is_primary')->orderBy('id')->get()->map(fn (object $address): array => (array) $address);
+        $recentOrders = $orders->take(3);
+        $inProgressOrders = $orders->whereNotIn('status', ['delivered', 'cancelled'])->count();
+        $wishlistItems = $wishlistProducts->count();
 
-        return view('frontend.customer-account', compact('customer', 'cartItems', 'wishlistItems'));
+        return view('frontend.account', compact('customer', 'cartItems', 'wishlistItems', 'wishlistProducts', 'orders', 'recentOrders', 'inProgressOrders', 'addresses'));
+    }
+
+    public function updateProfilePhoto(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'profile_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $customer = $request->user('web');
+        $photoPath = $validated['profile_photo']->store('customer-profiles', 'public');
+
+        if (! is_string($photoPath)) {
+            return back()->withErrors(['profile_photo' => 'The profile photo could not be saved.'])->withInput();
+        }
+
+        $previousPhotoPath = $customer->profile_photo_path;
+        $customer->profile_photo_path = $photoPath;
+        $customer->save();
+
+        if (filled($previousPhotoPath)) {
+            Storage::disk('public')->delete($previousPhotoPath);
+        }
+
+        return redirect()->route('customer.account', ['tab' => 'profile'])->with('success', 'Profile photo updated.');
     }
 
     private function captureAttribution(Request $request): void

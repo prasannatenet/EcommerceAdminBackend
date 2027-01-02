@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +20,15 @@ class Order extends Model
     protected function casts(): array
     {
         return ['shipping_address' => 'array', 'billing_address' => 'array', 'subtotal' => 'decimal:2', 'total' => 'decimal:2', 'combo_discount' => 'decimal:2', 'coupon_discount' => 'decimal:2', 'coins_discount' => 'decimal:2', 'shipping_charge' => 'decimal:2', 'refunded_total' => 'decimal:2', 'coins_redeemed' => 'integer', 'coupon_reward_coins' => 'integer', 'coupon_reward_credited_at' => 'datetime', 'paid_at' => 'datetime', 'stock_deducted_at' => 'datetime', 'inventory_restocked_at' => 'datetime', 'cancelled_at' => 'datetime', 'delivered_at' => 'datetime', 'invoice_queued_at' => 'datetime'];
+    }
+
+    #[Scope]
+    protected function placed(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->where('payment_status', 'paid')
+                ->orWhereHas('paymentProvider', fn (Builder $provider): Builder => $provider->where('slug', 'cod'));
+        });
     }
 
     public function user(): BelongsTo

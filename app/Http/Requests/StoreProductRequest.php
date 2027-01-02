@@ -41,7 +41,7 @@ class StoreProductRequest extends FormRequest
             'seller' => ['nullable', 'string', 'max:255'],
             'short_description' => ['nullable', 'string', 'max:2000'],
             'description' => ['nullable', 'string'],
-            'primary_image' => ['nullable', 'file'],
+            'primary_image' => ['nullable', 'image', 'max:3072'],
             'additional_images' => ['nullable', 'array', 'max:4'],
             'additional_images.*' => ['file'],
             'product_video' => ['nullable', 'file', 'mimes:mp4,mov,avi,wmv', 'max:5120'],

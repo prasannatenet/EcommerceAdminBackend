@@ -1,4 +1,4 @@
-﻿@props([
+@props([
     'searchAction' => null,
     'searchValue' => '',
 ])

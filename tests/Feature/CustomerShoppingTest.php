@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -17,16 +18,99 @@ class CustomerShoppingTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_out_of_stock_products_cannot_be_added_to_cart(): void
+    {
+        $product = Product::factory()->create(['stock_quantity' => 0, 'manage_stock' => true]);
+
+        $this->postJson(route('customer.cart.add'), ['product_id' => $product->id, 'quantity' => 1])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+
+        $this->assertSame([], session('cart', []));
+        $this->assertDatabaseCount('customer_cart_items', 0);
+    }
+
+    public function test_cart_cannot_exceed_available_stock_but_can_remove_an_out_of_stock_item(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['stock_quantity' => 2, 'manage_stock' => true]);
+
+        $this->actingAs($customer)->postJson(route('customer.cart.add'), ['product_id' => $product->id, 'quantity' => 2])->assertOk();
+        $this->postJson(route('customer.cart.add'), ['product_id' => $product->id, 'quantity' => 1])->assertUnprocessable()->assertJsonValidationErrors('quantity');
+        $this->putJson(route('customer.cart.update', $product), ['quantity' => 3])->assertUnprocessable()->assertJsonValidationErrors('quantity');
+        $this->assertDatabaseHas('customer_cart_items', ['user_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 2]);
+
+        $product->update(['stock_quantity' => 0]);
+        $this->putJson(route('customer.cart.update', $product), ['quantity' => 0])->assertOk();
+        $this->assertDatabaseMissing('customer_cart_items', ['user_id' => $customer->id, 'product_id' => $product->id]);
+    }
+
+    public function test_header_search_forms_filter_the_shop_catalog(): void
+    {
+        Product::factory()->create(['name' => 'Emerald Pendant', 'status' => 'published']);
+        Product::factory()->create(['name' => 'Silver Bracelet', 'status' => 'published']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('class="header-search" role="search" method="GET" action="'.route('customer.shop').'"', false)
+            ->assertSee('class="mobile-search-form" role="search" method="GET" action="'.route('customer.shop').'"', false);
+
+        $this->get(route('customer.shop', ['search' => 'Emerald']))
+            ->assertOk()
+            ->assertSee('Emerald Pendant')
+            ->assertDontSee('Silver Bracelet');
+    }
+
+    public function test_shop_rebuilds_cached_categories_when_they_are_not_category_models(): void
+    {
+        $category = Category::factory()->create(['name' => 'Earrings']);
+        Product::factory()->create(['category_id' => $category->id, 'status' => 'published']);
+        Cache::put('frontend.shop.categories', collect(['Earrings']), now()->addMinutes(10));
+
+        $this->get(route('customer.shop'))
+            ->assertOk()
+            ->assertSee('Earrings')
+            ->assertViewHas('filterCategories', fn ($categories): bool => $categories->first() instanceof Category && $categories->first()->id === $category->id);
+    }
+
     public function test_product_view_is_recorded_once_per_half_hour(): void
     {
         $customer = User::factory()->create();
         $product = Product::factory()->create();
 
-        $this->actingAs($customer)->get(route('customer.product', $product))->assertOk();
-        $this->get(route('customer.product', $product))->assertOk();
+        $this->actingAs($customer)->get(route('customer.product', $product->publicSlug()))->assertOk();
+        $this->get(route('customer.product', $product->publicSlug()))->assertOk();
 
         $this->assertDatabaseCount('customer_events', 1);
         $this->assertDatabaseHas('customer_events', ['user_id' => $customer->id, 'product_id' => $product->id, 'event_type' => 'product_view']);
+    }
+
+    public function test_recently_viewed_grid_tracks_previous_products_in_visit_order(): void
+    {
+        $first = Product::factory()->create(['name' => 'First Viewed']);
+        $second = Product::factory()->create(['name' => 'Second Viewed']);
+        $current = Product::factory()->create(['name' => 'Current Product']);
+
+        $this->get(route('customer.product', $first->publicSlug()))->assertOk()->assertDontSee('Recently Viewed');
+        $this->get(route('customer.product', $second->publicSlug()))->assertOk()->assertSee('Recently Viewed');
+        $this->get(route('customer.product', $first->publicSlug()))->assertOk();
+        $this->get(route('customer.product', $current->publicSlug()))
+            ->assertOk()
+            ->assertSessionHas('recently_viewed_product_ids', [$current->id, $first->id, $second->id])
+            ->assertViewHas('recentlyViewedProducts', fn ($products): bool => $products->modelKeys() === [$first->id, $second->id]);
+    }
+
+    public function test_recently_viewed_grid_does_not_show_unpublished_products(): void
+    {
+        $previous = Product::factory()->create();
+        $current = Product::factory()->create();
+
+        $this->get(route('customer.product', $previous->publicSlug()))->assertOk();
+        $previous->update(['status' => 'draft']);
+
+        $this->get(route('customer.product', $current->publicSlug()))
+            ->assertOk()
+            ->assertDontSee('Recently Viewed');
     }
 
     public function test_product_detail_uses_storefront_assets_and_published_product_data(): void
@@ -49,10 +133,10 @@ class CustomerShoppingTest extends TestCase
         Product::factory()->create(['name' => 'Unpublished Necklace', 'status' => 'draft']);
         $product->reviews()->create(['user_id' => User::factory()->create(['name' => 'Priya'])->id, 'rating' => 5, 'review' => 'Beautiful craftsmanship']);
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
-            ->assertSee('frontend/css/customer-product.css')
-            ->assertSee('frontend/js/customer-product.js')
+            ->assertSee('frontend/css/style.min.css')
+            ->assertSee('frontend/js/product.min.js')
             ->assertSee('Emerald Earrings')
             ->assertSee('Handcrafted earrings')
             ->assertSee('storage/images/emerald-side.jpg')
@@ -70,7 +154,7 @@ class CustomerShoppingTest extends TestCase
     {
         $product = Product::factory()->create();
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
             ->assertSee('Sample review')
             ->assertSee('Beautiful craftsmanship');
@@ -81,7 +165,7 @@ class CustomerShoppingTest extends TestCase
             'review' => 'The real customer review.',
         ]);
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
             ->assertSee('The real customer review.')
             ->assertDontSee('Sample review')
@@ -102,7 +186,7 @@ class CustomerShoppingTest extends TestCase
         Product::factory()->create(['name' => 'Unpublished Ring', 'category_id' => $crossSellCategory->id, 'status' => 'draft']);
         Product::factory()->create(['name' => 'Other Category Ring', 'category_id' => $otherCategory->id]);
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
             ->assertViewHas('crossSellProducts', fn ($products): bool => $products->pluck('name')->all() === ['Silver Ring', 'Gold Ring'])
             ->assertSee('id="frequently-bought-title"', false)
@@ -122,7 +206,7 @@ class CustomerShoppingTest extends TestCase
         Product::factory()->create(['name' => 'Draft Earrings', 'category_id' => $earringsCategory->id, 'status' => 'draft']);
         Product::factory()->create(['name' => 'Silver Ring', 'category_id' => $ringsCategory->id]);
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
             ->assertViewHas('upsellProducts', fn ($products): bool => $products->pluck('name')->all() === ['Silver Earrings', 'Gold Earrings'])
             ->assertSee('id="complete-look-title"', false)
@@ -149,7 +233,7 @@ class CustomerShoppingTest extends TestCase
             ['code' => 'OLD10', 'type' => 'percent', 'amount' => 10, 'is_active' => false, 'used_count' => 0, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
-        $this->get(route('customer.product', $product))
+        $this->get(route('customer.product', $product->publicSlug()))
             ->assertOk()
             ->assertSee('SAVE10')
             ->assertDontSee('OLD10');

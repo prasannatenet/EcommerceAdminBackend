@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   if (!window.categoryTreeToggleHandlerReady) {
     window.categoryTreeToggleHandlerReady = true;
     document.addEventListener("click", (event) => {

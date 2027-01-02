@@ -25,7 +25,7 @@ class CouponController extends Controller
         $type = $filters['type'] ?? '';
 
         $query = DB::table('coupons')
-            ->when($search !== '', fn ($query) => $query->where('code', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('code', 'like', "%{$search}%")->orWhere('title', 'like', "%{$search}%")))
             ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->when($status === 'active', fn ($query) => $query->where('is_active', true)->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', now()))->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', now())))
             ->when($status === 'inactive', fn ($query) => $query->where('is_active', false))
@@ -48,6 +48,7 @@ class CouponController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', Rule::unique('coupons', 'code')],
             'type' => ['required', Rule::in(['percent', 'fixed', 'buy_get', 'gehna_coins'])],
             'amount' => ['nullable', 'numeric', 'min:0', Rule::requiredIf(in_array($request->input('type'), ['percent', 'fixed'], true)), Rule::when($request->input('type') === 'percent', ['max:100'])],
@@ -63,6 +64,7 @@ class CouponController extends Controller
 
         $type = $validated['type'];
         DB::table('coupons')->insert([
+            'title' => trim($validated['title']),
             'code' => strtoupper(trim($validated['code'])),
             'type' => $type,
             'amount' => in_array($type, ['percent', 'fixed'], true) ? $validated['amount'] : null,
@@ -104,10 +106,10 @@ class CouponController extends Controller
     {
         return response()->streamDownload(function (): void {
             $output = fopen('php://output', 'w');
-            fputcsv($output, ['ID', 'Code', 'Type', 'Amount', 'Minimum order', 'Uses', 'Maximum uses', 'Starts at', 'Expires at', 'Active']);
+            fputcsv($output, ['ID', 'Title', 'Code', 'Type', 'Amount', 'Minimum order', 'Uses', 'Maximum uses', 'Starts at', 'Expires at', 'Active']);
 
             DB::table('coupons')->orderBy('id')->cursor()->each(function (object $coupon) use ($output): void {
-                fputcsv($output, [$coupon->id, $coupon->code, $coupon->type, $coupon->amount, $coupon->min_order_amount, $coupon->used_count, $coupon->max_uses, $coupon->starts_at, $coupon->expires_at, $coupon->is_active ? 'Yes' : 'No']);
+                fputcsv($output, [$coupon->id, $coupon->title, $coupon->code, $coupon->type, $coupon->amount, $coupon->min_order_amount, $coupon->used_count, $coupon->max_uses, $coupon->starts_at, $coupon->expires_at, $coupon->is_active ? 'Yes' : 'No']);
             });
 
             fclose($output);

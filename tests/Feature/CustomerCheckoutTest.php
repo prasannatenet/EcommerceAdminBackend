@@ -20,9 +20,38 @@ class CustomerCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_incomplete_profile_cannot_open_checkout_or_place_an_order(): void
+    {
+        $user = User::factory()->create(['country' => null]);
+        $product = Product::factory()->create();
+        $this->addCartItem($user, $product, 1);
+        $provider = PaymentProvider::query()->where('slug', 'cod')->firstOrFail();
+        $token = (string) Str::uuid();
+
+        $this->actingAs($user)->get(route('customer.checkout.show'))
+            ->assertRedirect(route('customer.account', ['tab' => 'profile']));
+        $this->withSession(['checkout_token' => $token])->post(route('customer.checkout.place'), $this->checkoutInput($provider, $token))
+            ->assertRedirect(route('customer.account', ['tab' => 'profile']));
+        $this->postJson(route('customer.checkout.place'), $this->checkoutInput($provider, $token))
+            ->assertUnprocessable()
+            ->assertJsonPath('profile_url', route('customer.account', ['tab' => 'profile']));
+        $this->postJson(route('customer.checkout.token'))->assertUnprocessable();
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_verified_email_customer_can_checkout_after_completing_profile(): void
+    {
+        $user = User::factory()->create(['phone' => null, 'country_code' => null, 'country' => 'India', 'registration_source' => 'email']);
+        $product = Product::factory()->create();
+        $this->addCartItem($user, $product, 1);
+
+        $this->assertTrue($user->hasCompleteCustomerProfile());
+        $this->actingAs($user)->get(route('customer.checkout.show'))->assertOk();
+    }
+
     public function test_cod_checkout_clears_cart_and_deducts_stock_only_when_processing(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 250, 'stock_quantity' => 5, 'manage_stock' => true]);
         $provider = PaymentProvider::query()->where('slug', 'cod')->firstOrFail();
         $this->addCartItem($user, $product, 2);
@@ -73,7 +102,7 @@ class CustomerCheckoutTest extends TestCase
                 return ['status' => 'in_transit', 'tracking_number' => 'AUTO123'];
             }
         });
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 5]);
         $this->addCartItem($user, $product, 1);
         $provider = PaymentProvider::query()->where('slug', 'cod')->firstOrFail();
@@ -116,7 +145,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_only_ready_supported_providers_appear_at_checkout(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'stock_quantity' => 5]);
         $this->addCartItem($user, $product, 1);
         PaymentProvider::factory()->create(['name' => 'Unknown Pay', 'slug' => 'unknown-pay', 'is_active' => true]);
@@ -128,7 +157,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_stripe_checkout_and_verified_return_mark_order_paid(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 4, 'manage_stock' => true]);
         $this->addCartItem($user, $product, 1);
         $provider = PaymentProvider::query()->where('slug', 'stripe')->firstOrFail();
@@ -149,7 +178,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_razorpay_confirmation_requires_signature_and_captured_payment(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 5]);
         $this->addCartItem($user, $product, 1);
         $provider = PaymentProvider::query()->where('slug', 'razorpay')->firstOrFail();
@@ -171,7 +200,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_failed_razorpay_payment_can_retry_the_same_order(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 3]);
         $this->addCartItem($user, $product, 1);
         $provider = PaymentProvider::query()->where('slug', 'razorpay')->firstOrFail();
@@ -197,7 +226,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_cashfree_return_verifies_order_status_with_gateway(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 5]);
         $this->addCartItem($user, $product, 1);
         $provider = PaymentProvider::query()->where('slug', 'cashfree')->firstOrFail();
@@ -214,7 +243,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_checkout_calculates_combo_coupon_shipping_and_coins_once(): void
     {
-        $user = User::factory()->create(['gehna_coins' => 100]);
+        $user = User::factory()->completeCustomerProfile()->create(['gehna_coins' => 100]);
         $first = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 10]);
         $second = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 50, 'stock_quantity' => 10]);
         $this->addCartItem($user, $first, 1);
@@ -250,7 +279,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_gehna_coin_coupon_rewards_once_after_delivery(): void
     {
-        $user = User::factory()->create(['gehna_coins' => 0]);
+        $user = User::factory()->completeCustomerProfile()->create(['gehna_coins' => 0]);
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 5]);
         $this->addCartItem($user, $product, 1);
         DB::table('coupons')->insert(['code' => 'COINS10', 'type' => 'gehna_coins', 'reward_coins' => 10, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
@@ -271,7 +300,7 @@ class CustomerCheckoutTest extends TestCase
 
     public function test_delivered_customer_can_request_return_and_admin_can_review_it(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->completeCustomerProfile()->create();
         $product = Product::factory()->create(['product_type' => 'simple', 'status' => 'published', 'sale_price' => 100, 'stock_quantity' => 5, 'manage_stock' => true, 'return_days' => 7]);
         $this->addCartItem($user, $product, 2);
         $provider = PaymentProvider::query()->where('slug', 'cod')->firstOrFail();

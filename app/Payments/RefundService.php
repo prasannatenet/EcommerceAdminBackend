@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Refund;
 use App\Models\ReturnRequest;
 use App\Models\User;
+use App\Support\GehnaCoinConversion;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
@@ -42,11 +43,14 @@ class RefundService
         if ($method === 'razorpay' && $amountPaise < 100) {
             throw ValidationException::withMessages(['amount' => 'Razorpay refunds must be at least ₹1.00.']);
         }
-        if ($method === 'gehna_coins' && $amountPaise % 2 !== 0) {
-            throw ValidationException::withMessages(['amount' => 'Gehna Coin refunds must use ₹0.02 increments at 50 coins per rupee.']);
+        $paisePerCoin = GehnaCoinConversion::paisePerCoin();
+        if ($method === 'gehna_coins' && $amountPaise % $paisePerCoin !== 0) {
+            $coinIncrement = number_format($paisePerCoin / 100, 2);
+            $coinsPerRupee = GehnaCoinConversion::coinsPerRupee();
+            throw ValidationException::withMessages(['amount' => "Gehna Coin refunds must use ₹{$coinIncrement} increments at {$coinsPerRupee} coins per rupee."]);
         }
 
-        $refund = DB::transaction(function () use ($order, $admin, $method, $amountPaise, $reason, $returnRequestId): Refund {
+        $refund = DB::transaction(function () use ($order, $admin, $method, $amountPaise, $reason, $returnRequestId, $paisePerCoin): Refund {
             $lockedOrder = Order::query()->with('paymentProvider')->lockForUpdate()->findOrFail($order->id);
             if ($lockedOrder->payment_status !== 'paid' || $lockedOrder->currency !== 'INR') {
                 throw ValidationException::withMessages(['order' => 'Only paid INR orders can be refunded.']);
@@ -107,7 +111,7 @@ class RefundService
 
             if ($method === 'gehna_coins') {
                 $user = User::query()->lockForUpdate()->findOrFail($lockedOrder->user_id);
-                $coins = intdiv($amountPaise, 2);
+                $coins = intdiv($amountPaise, $paisePerCoin);
                 $user->gehna_coins += $coins;
                 $user->save();
 

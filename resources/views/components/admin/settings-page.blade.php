@@ -24,6 +24,7 @@
           <nav class="-mb-px flex gap-6 overflow-x-auto border-b border-gray-500/20 px-4 sm:gap-10 sm:px-6" aria-label="Settings tabs">
             <a href="{{ route('admin.settings.general') }}" @if ($active === 'general-settings') aria-current="page" @endif class="whitespace-nowrap border-b-3 py-3 text-sm font-semibold transition-colors {{ $active === 'general-settings' ? 'border-primary text-light-primary-text' : 'border-transparent text-light-secondary-text hover:border-gray-300 hover:text-light-primary-text' }}">General</a>
             <a href="{{ route('admin.settings.shop') }}" @if ($active === 'shop-settings') aria-current="page" @endif class="whitespace-nowrap border-b-3 py-3 text-sm font-semibold transition-colors {{ $active === 'shop-settings' ? 'border-primary text-light-primary-text' : 'border-transparent text-light-secondary-text hover:border-gray-300 hover:text-light-primary-text' }}">Shop</a>
+            <a href="{{ route('admin.settings.delivery') }}" @if ($active === 'delivery-settings') aria-current="page" @endif class="whitespace-nowrap border-b-3 py-3 text-sm font-semibold transition-colors {{ $active === 'delivery-settings' ? 'border-primary text-light-primary-text' : 'border-transparent text-light-secondary-text hover:border-gray-300 hover:text-light-primary-text' }}">Shipping &amp; Coins</a>
           </nav>
           <div class="space-y-4 px-4 py-6 sm:px-6">
             {{ $slot }}

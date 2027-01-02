@@ -6,8 +6,8 @@
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
         </header>
-        <form class="mobile-search-form" role="search">
-            <input id="mobileSearchInput" type="search" placeholder="Search necklaces, rings, earrings..." autocomplete="off">
+        <form class="mobile-search-form" role="search" method="GET" action="{{ route('customer.shop') }}">
+            <input id="mobileSearchInput" name="search" type="search" value="{{ request()->routeIs('customer.shop') ? request('search') : '' }}" maxlength="100" placeholder="Search necklaces, rings, earrings..." autocomplete="off">
             <button type="submit" aria-label="Search"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
         </form>
         <section class="mobile-search-trending" aria-labelledby="mobileSearchTrendingTitle">

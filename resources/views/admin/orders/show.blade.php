@@ -59,7 +59,17 @@
         </section>
 
         <div class="grid gap-5 lg:grid-cols-2">
-          <section class="rounded-2xl bg-white p-4 sm:p-6"><h2 class="mb-3 text-lg font-bold">Customer &amp; addresses</h2><p class="text-sm">{{ $order->customer_name }} · {{ $order->customer_email }} · {{ $order->customer_phone }}</p><h3 class="mt-4 font-semibold">Shipping</h3><p class="text-sm text-light-secondary-text">{{ implode(', ', array_filter($order->shipping_address ?? [])) }}</p><h3 class="mt-4 font-semibold">Billing</h3><p class="text-sm text-light-secondary-text">{{ implode(', ', array_filter($order->billing_address ?? $order->shipping_address ?? [])) }}</p></section>
+          <section class="rounded-2xl bg-white p-4 sm:p-6">
+            <h2 class="mb-3 text-lg font-bold">Customer &amp; addresses</h2>
+            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+              <div><dt class="text-light-secondary-text">Name</dt><dd class="font-semibold">{{ $order->customer_name ?: $order->user?->name ?: 'Not provided' }}</dd></div>
+              <div><dt class="text-light-secondary-text">Customer account</dt><dd>{{ $order->user ? '#'.$order->user->id : 'Guest order' }}</dd></div>
+              <div><dt class="text-light-secondary-text">Email</dt><dd class="break-all">{{ $order->customer_email ?: $order->user?->email ?: 'Not provided' }}</dd></div>
+              <div><dt class="text-light-secondary-text">Phone</dt><dd>{{ $order->customer_phone ?: $order->user?->phone ?: 'Not provided' }}</dd></div>
+            </dl>
+            <h3 class="mt-4 font-semibold">Shipping address</h3><p class="text-sm text-light-secondary-text">{{ implode(', ', array_filter($order->shipping_address ?? [])) ?: 'Not provided' }}</p>
+            <h3 class="mt-4 font-semibold">Billing address</h3><p class="text-sm text-light-secondary-text">{{ implode(', ', array_filter($order->billing_address ?? $order->shipping_address ?? [])) ?: 'Not provided' }}</p>
+          </section>
           <section class="rounded-2xl bg-white p-4 sm:p-6"><h2 class="mb-3 text-lg font-bold">Refunds</h2><p class="text-sm">{{ ucfirst(str_replace('_', ' ', $order->refund_status)) }} · Refunded ₹{{ number_format((float) $order->refunded_total, 2) }}</p>@foreach($order->refunds as $refund)<p class="mt-2 text-sm text-light-secondary-text">#{{ $refund->id }} · {{ ucfirst(str_replace('_', ' ', $refund->method)) }} · {{ ucfirst($refund->status) }} · ₹{{ number_format((float) $refund->amount, 2) }}</p>@endforeach @if ($order->payment_status === 'paid')<a href="{{ route('admin.orders.return-and-refund', ['q' => $order->id]) }}" class="mt-4 inline-block text-sm font-semibold text-primary">Create or review refund →</a>@endif</section>
         </div>
 

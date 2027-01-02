@@ -22,14 +22,14 @@ class OrderController extends Controller
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'requires_attention'])],
             'payment_method' => ['nullable', 'string', 'max:50'],
-            'payment_status' => ['nullable', Rule::in(['pending', 'initiated', 'paid', 'failed'])],
+            'payment_status' => ['nullable', Rule::in(['pending', 'paid'])],
             'refund_status' => ['nullable', Rule::in(['none', 'pending', 'partially_refunded', 'refunded'])],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $orders = Order::query()
-            ->with(['user:id,name,email', 'paymentProvider:id,name,slug'])
+        $orders = Order::query()->placed()
+            ->with(['user:id,name,email,phone', 'paymentProvider:id,name,slug'])
             ->withCount('shipments')
             ->when(filled($filters['q'] ?? null), function ($query) use ($filters): void {
                 $search = trim($filters['q']);

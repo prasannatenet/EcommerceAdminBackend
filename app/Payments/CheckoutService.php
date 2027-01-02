@@ -7,6 +7,7 @@ use App\Models\PaymentProvider;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\GehnaCoinConversion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -98,14 +99,24 @@ class CheckoutService
                 DB::table('coupons')->where('id', $coupon->id)->increment('used_count');
             }
 
-            $shippingChargePaise = max(0, (int) round((float) (Setting::query()->where('scope', 'shop')->where('key', 'shipping_charge')->value('value') ?? 0) * 100));
+            $shippingSettings = Setting::query()
+                ->where('scope', 'shop')
+                ->whereIn('key', ['shipping_charge', 'free_shipping_threshold'])
+                ->pluck('value', 'key');
+            $configuredShippingChargePaise = max(0, (int) round((float) ($shippingSettings['shipping_charge'] ?? 0) * 100));
+            $freeShippingThresholdPaise = max(0, (int) round((float) ($shippingSettings['free_shipping_threshold'] ?? 0) * 100));
+            $shippingChargePaise = $freeShippingThresholdPaise > 0 && $subtotalPaise >= $freeShippingThresholdPaise
+                ? 0
+                : $configuredShippingChargePaise;
             $coins = (int) ($options['coins_to_redeem'] ?? 0);
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             $payableBeforeCoins = $subtotalPaise - $comboDiscountPaise - $couponDiscountPaise + $shippingChargePaise;
-            if ($coins < 0 || $coins > $user->gehna_coins || $coins * 2 > $payableBeforeCoins) {
+            $coinValuePaise = GehnaCoinConversion::paisePerCoin();
+            $coinsDiscountPaise = $coins * $coinValuePaise;
+            if ($coins < 0 || $coins > $user->gehna_coins || $coinsDiscountPaise > $payableBeforeCoins) {
                 throw ValidationException::withMessages(['coins_to_redeem' => 'The selected Gehna Coins exceed your balance or order total.']);
             }
-            $totalPaise = $payableBeforeCoins - $coins * 2;
+            $totalPaise = $payableBeforeCoins - $coinsDiscountPaise;
             if ($totalPaise < 1) {
                 throw ValidationException::withMessages(['cart' => 'The order total must be at least ₹0.01.']);
             }
@@ -119,7 +130,7 @@ class CheckoutService
                 'subtotal' => $subtotalPaise / 100,
                 'combo_discount' => $comboDiscountPaise / 100,
                 'coupon_discount' => $couponDiscountPaise / 100,
-                'coins_discount' => $coins * 2 / 100,
+                'coins_discount' => $coinsDiscountPaise / 100,
                 'shipping_charge' => $shippingChargePaise / 100,
                 'coupon_code' => $couponCode ?: null,
                 'coins_redeemed' => $coins,

@@ -41,7 +41,7 @@ class AdminSliderTest extends TestCase
         $this->assertStringEndsWith('.webp', $slider->desktop_image);
         $this->assertStringEndsWith('.webp', $slider->mobile_image);
         $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($slider->desktop_image))['mime']);
-        $this->get(route('home'))->assertOk()->assertSee('Summer collection')->assertSee('home-slider.js');
+        $this->get(route('home'))->assertOk()->assertSee('Summer collection')->assertSee('hero.js')->assertSee('slide_video_01.mp4');
 
         $this->actingAs($admin, 'admin')->put(route('admin.sliders.update', $slider), [
             'slider_name' => 'Summer promotion',

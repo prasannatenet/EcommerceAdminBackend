@@ -30,7 +30,7 @@ class ProductFactory extends Factory
             'discount_value' => 0,
             'sale_price' => $price,
             'sku' => fake()->unique()->bothify('SKU-####'),
-            'stock_quantity' => fake()->numberBetween(0, 100),
+            'stock_quantity' => fake()->numberBetween(10, 100),
             'manage_stock' => true,
             'tags' => [],
             'status' => 'published',

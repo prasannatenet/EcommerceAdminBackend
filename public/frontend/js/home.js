@@ -1,15 +1,14 @@
 // Zoya-style 3D coverflow for the home collection cards.
 document.addEventListener("DOMContentLoaded", () => {
     const slider = document.querySelector(".collectionSwiper");
-    if (!slider || typeof Swiper === "undefined") return;
-    const slideCount = slider.querySelectorAll(".swiper-slide").length;
+    if (slider && typeof Swiper !== "undefined") {
 
     new Swiper(slider, {
         effect: "coverflow",
         centeredSlides: true,
         slidesPerView: "auto",
         initialSlide: 0,
-        loop: slideCount > 2,
+        loop: true,
         speed: 800,
         grabCursor: true,
         watchSlidesProgress: true,
@@ -58,33 +57,38 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
     });
+    }
 
-    const categorySlider = document.querySelector(".jewellery-category-swiper");
-    if (categorySlider) {
-        const categoryMobileQuery = window.matchMedia("(max-width: 600px)");
+    function initCategoryShowcaseSwiper(root = document) {
+        const categorySlider = root.querySelector('.jewellery-category-swiper');
+        if (!categorySlider || categorySlider.dataset.vasuhInitialized === 'true' || typeof Swiper === 'undefined') return;
+        categorySlider.dataset.vasuhInitialized = 'true';
+
+        const mobileQuery = window.matchMedia('(max-width: 767px)');
         let categorySwiper = null;
-
         const syncCategorySwiper = () => {
-            if (categoryMobileQuery.matches && !categorySwiper) {
+            if (mobileQuery.matches && !categorySwiper) {
                 categorySwiper = new Swiper(categorySlider, {
-                    slidesPerView: 1,
-                    centeredSlides: true,
+                    slidesPerView: 1.15,
                     spaceBetween: 12,
                     speed: 450,
                     grabCursor: true,
                     watchOverflow: true,
                     pagination: {
-                        el: ".jewellery-category-pagination",
+                        el: categorySlider.querySelector('.jewellery-category-pagination'),
                         clickable: true
                     }
                 });
-            } else if (!categoryMobileQuery.matches && categorySwiper) {
+            } else if (!mobileQuery.matches && categorySwiper) {
                 categorySwiper.destroy(true, true);
                 categorySwiper = null;
             }
         };
 
         syncCategorySwiper();
-        categoryMobileQuery.addEventListener("change", syncCategorySwiper);
+        mobileQuery.addEventListener('change', syncCategorySwiper);
     }
+
+    window.initCategoryShowcaseSwiper = initCategoryShowcaseSwiper;
+    initCategoryShowcaseSwiper(document);
 });

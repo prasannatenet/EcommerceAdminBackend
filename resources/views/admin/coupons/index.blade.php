@@ -72,7 +72,7 @@
                     $isScheduled = $coupon->starts_at !== null && \Illuminate\Support\Carbon::parse($coupon->starts_at)->isFuture() && (bool) $coupon->is_active && ! $isExpired;
                     $isActive = (bool) $coupon->is_active && ! $isExpired;
                     $isEnabled = (bool) $coupon->is_active;
-                    $couponTitle = match ($coupon->type) {
+                    $couponTypeLabel = match ($coupon->type) {
                       'percent' => 'Percentage discount',
                       'fixed' => 'Fixed amount discount',
                       'buy_get' => 'Buy '.$coupon->buy_quantity.' Get '.$coupon->get_quantity,
@@ -90,7 +90,7 @@
                   <tr class="transition-colors hover:bg-gray-50/50">
                     <td class="whitespace-nowrap px-4 py-3.5 text-light-secondary-text">#{{ $coupon->id }}</td>
                     <td class="px-4 py-3.5"><span class="flex size-8 items-center justify-center rounded bg-gray-100 text-xs font-bold text-primary">%</span></td>
-                    <td class="whitespace-nowrap px-4 py-3.5 font-medium text-light-primary-text">{{ $couponTitle }}</td>
+                    <td class="px-4 py-3.5"><div class="font-medium text-light-primary-text">{{ $coupon->title ?: $couponTypeLabel }}</div>@if (filled($coupon->title))<div class="text-xs text-light-secondary-text">{{ $couponTypeLabel }}</div>@endif</td>
                     <td class="whitespace-nowrap px-4 py-3.5 font-mono text-light-primary-text">{{ $coupon->code }}</td>
                     <td class="whitespace-nowrap px-4 py-3.5 text-light-secondary-text">{{ $couponAmount }}</td>
                     <td class="whitespace-nowrap px-4 py-3.5 text-light-secondary-text">{{ $coupon->min_order_amount !== null ? '₹'.number_format((float) $coupon->min_order_amount, 2) : '—' }}</td>

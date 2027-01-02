@@ -1,0 +1,330 @@
+.store-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 8000;
+    background: rgba(23, 18, 16, .48);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.store-drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.store-drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: min(46rem, 100%);
+    height: 100%;
+    padding: 2.4rem;
+    background: #fff;
+    box-shadow: -1rem 0 4rem rgba(26, 20, 18, .18);
+    transform: translateX(100%);
+    transition: transform .3s ease;
+}
+
+.store-drawer-backdrop.is-open .store-drawer {
+    transform: translateX(0);
+}
+
+.store-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid #eee8e3;
+}
+
+.store-drawer__eyebrow {
+    margin: 0 0 .35rem;
+    color: #9a6b42;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+.store-drawer__header h2 {
+    margin: 0;
+    color: #4b302a;
+    font-family: var(--font-heading, inherit);
+    font-size: 2.4rem;
+}
+
+.store-drawer__close {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid #e9e1db;
+    border-radius: 50%;
+    background: #fff;
+    color: #4b302a;
+    cursor: pointer;
+}
+
+.store-drawer__content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.4rem 0;
+}
+
+.store-drawer__loading,
+.store-drawer__empty {
+    margin: 3rem 0;
+    color: #817771;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.store-drawer__list {
+    display: grid;
+    gap: 1.3rem;
+}
+
+.store-drawer__item {
+    display: grid;
+    grid-template-columns: 7.2rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1.2rem;
+    padding-bottom: 1.3rem;
+    border-bottom: 1px solid #f0ebe7;
+}
+
+.store-drawer__image,
+.store-drawer__image-placeholder {
+    display: grid;
+    place-items: center;
+    width: 7.2rem;
+    height: 7.2rem;
+    overflow: hidden;
+    border-radius: .8rem;
+    background: #f7f2ed;
+    color: #9a6b42;
+}
+
+.store-drawer__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.store-drawer__item-info {
+    min-width: 0;
+}
+
+.store-drawer__item-name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #4b302a;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.store-drawer__item-meta {
+    margin: .45rem 0 0;
+    color: #817771;
+    font-size: 1.15rem;
+}
+
+.store-drawer__quantity {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-top: .6rem;
+}
+
+.store-drawer__quantity .store-drawer__item-meta {
+    margin: 0 .2rem 0 0;
+}
+
+.store-drawer__quantity-button {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 1px solid #e9e1db;
+    border-radius: .5rem;
+    background: #fff;
+    color: #67221b;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.store-drawer__quantity-button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+.store-drawer__quantity-value {
+    min-width: 1.8rem;
+    color: #4b302a;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.store-drawer__item-price {
+    color: #67221b;
+    font-size: 1.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.store-drawer__remove {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    border: 1px solid #eee1dc;
+    border-radius: 50%;
+    background: #fff;
+    color: #8b4a40;
+    cursor: pointer;
+}
+
+.store-drawer__remove:disabled {
+    cursor: wait;
+    opacity: .5;
+}
+
+.store-drawer__footer {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid #eee8e3;
+}
+
+.store-drawer__subtotal {
+    display: flex;
+    justify-content: space-between;
+    color: #4b302a;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.store-drawer__action {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 4.6rem;
+    padding: 1rem 1.5rem;
+    border: 1px solid #67221b;
+    border-radius: .6rem;
+    background: #67221b;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.store-drawer__action--secondary {
+    background: #fff;
+    color: #67221b;
+}
+
+.header-actions .header-drawer-count {
+    position: absolute;
+    top: -.6rem;
+    right: -.8rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.8rem;
+    height: 1.8rem;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    background: var(--color-primary, #67221b);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.header-actions .header-drawer-count[hidden],
+.store-drawer__footer[hidden] {
+    display: none;
+}
+
+body.store-drawer-open {
+    overflow: hidden;
+}
+
+.proudcut-info-buttons .like-btn.active {
+    border-color: var(--color-primary-dark, #67221b);
+    background: var(--color-primary-dark, #67221b);
+    color: #fff;
+}
+
+.proudcut-info-buttons .like-btn.active .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1;
+}
+
+.store-action-toast {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    z-index: 9000;
+    max-width: min(38rem, calc(100vw - 4rem));
+    padding: 1.2rem 1.6rem;
+    border-radius: .8rem;
+    background: #2d3d32;
+    color: #fff;
+    font-size: 1.3rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1rem);
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.store-action-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.store-action-toast.is-error {
+    background: #9e2f26;
+}
+
+@media (max-width: 480px) {
+    .store-drawer {
+        padding: 1.8rem;
+    }
+
+    .store-drawer__item {
+        grid-template-columns: 6rem minmax(0, 1fr) auto;
+    }
+
+    .store-drawer__image,
+    .store-drawer__image-placeholder {
+        width: 6rem;
+        height: 6rem;
+    }
+
+    .store-drawer__item-price {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .store-drawer__remove {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-drawer-backdrop,
+    .store-drawer {
+        transition: none;
+    }
+}

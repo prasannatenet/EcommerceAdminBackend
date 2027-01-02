@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Setting;
+use App\Support\GehnaCoinConversion;
 use App\Support\WebpImage;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ class SettingsController extends Controller
 
     private const NOTIFICATIONS = ['order_updates', 'product_updates', 'customer_activity', 'inventory_alerts', 'promotions', 'security_alerts'];
 
-    private const SHOP_FIELDS = ['shop_name', 'shop_slug', 'shop_phone', 'shop_email', 'shop_country', 'shop_state', 'shop_city', 'shop_zip', 'shop_description', 'shipping_charge'];
+    private const SHOP_FIELDS = ['shop_name', 'shop_slug', 'shop_phone', 'shop_email', 'shop_country', 'shop_state', 'shop_city', 'shop_zip', 'shop_description'];
 
     private const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -95,11 +96,10 @@ class SettingsController extends Controller
         $rules = [
             'shop_email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'shop_description' => ['sometimes', 'nullable', 'string', 'max:10000'],
-            'shipping_charge' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
             'logo' => $this->brandingImageRules(),
             'favicon' => $this->brandingImageRules(),
         ];
-        foreach (array_diff(self::SHOP_FIELDS, ['shop_email', 'shop_description', 'shipping_charge']) as $field) {
+        foreach (array_diff(self::SHOP_FIELDS, ['shop_email', 'shop_description']) as $field) {
             $rules[$field] = ['sometimes', 'nullable', 'string', 'max:255'];
         }
         foreach (self::DAYS as $day) {
@@ -123,6 +123,27 @@ class SettingsController extends Controller
         $this->saveImage($request, 'shop', 'favicon', 'favicon_path');
 
         return redirect()->route('admin.settings.shop')->with('success', 'Shop settings saved.');
+    }
+
+    public function delivery(): View
+    {
+        return view('admin.settings.delivery', [
+            'settings' => $this->values('shop'),
+            'coinsPerRupeeOptions' => GehnaCoinConversion::COINS_PER_RUPEE_OPTIONS,
+        ]);
+    }
+
+    public function updateDelivery(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'shipping_charge' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            'free_shipping_threshold' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            'coins_per_rupee' => ['required', 'integer', Rule::in(GehnaCoinConversion::COINS_PER_RUPEE_OPTIONS)],
+        ]);
+
+        $this->saveValues('shop', $data, ['shipping_charge', 'free_shipping_threshold', 'coins_per_rupee']);
+
+        return redirect()->route('admin.settings.delivery')->with('success', 'Delivery and coin settings saved.');
     }
 
     /** @return array<string, string|null> */

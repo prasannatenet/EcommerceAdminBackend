@@ -77,6 +77,24 @@ class CustomerAuthenticationTest extends TestCase
         $this->assertNull($inactive->fresh()->last_login_at);
     }
 
+    public function test_otp_remember_option_sets_a_thirty_day_cookie_only_when_selected(): void
+    {
+        $this->prepareWhatsApp();
+        User::factory()->create(['phone' => '+919876543210']);
+
+        $token = $this->requestCode('9876543210');
+        $response = $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode, 'remember' => true])->assertOk();
+        $rememberCookie = collect($response->headers->getCookies())->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_'));
+        $this->assertNotNull($rememberCookie);
+        $this->assertEqualsWithDelta(60 * 60 * 24 * 30, $rememberCookie->getExpiresTime() - time(), 5);
+
+        $this->postJson('/api/customer/logout')->assertOk();
+        $this->travel(61)->seconds();
+        $token = $this->requestCode('9876543210');
+        $response = $this->postJson('/api/customer/otp/verify', ['challenge_token' => $token, 'code' => $this->sentCode, 'remember' => false])->assertOk();
+        $this->assertNull(collect($response->headers->getCookies())->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_')));
+    }
+
     public function test_existing_phone_signs_in_and_duplicate_profile_email_is_rejected(): void
     {
         $this->prepareWhatsApp();

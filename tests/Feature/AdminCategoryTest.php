@@ -127,7 +127,7 @@ class AdminCategoryTest extends TestCase
             ->assertOk()
             ->assertSeeText('Home / Furniture')
             ->assertSeeText('Home / Furniture / Desks')
-            ->assertDontSee('value="'.$draftCategory->id.'"', false);
+            ->assertSeeText('Unreleased (Draft)');
     }
 
     public function test_category_tree_shows_subcategories_with_their_parent(): void

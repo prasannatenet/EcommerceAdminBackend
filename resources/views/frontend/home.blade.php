@@ -1,8 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Standalone Vashu Jewels & Crafts header and footer">
     <title>Vashu Jewels &amp; Crafts | Header &amp; Footer</title>
@@ -10,26 +11,29 @@
     <!-- Material Icon and FONT -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Material+Symbols+Outlined"
-        rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Material+Symbols+Outlined&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Material+Symbols+Outlined&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap" rel="stylesheet">
+    </noscript>
 
     <!-- Swiper -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ asset('frontend/css/style.css?v=collection-3d-3') }}">
-    <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu.css') }}">
-    <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu-modal.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/style.min.css') }}?v={{ filemtime(public_path('frontend/css/style.min.css')) }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/mobile-cart-icons.css') }}?v={{ filemtime(public_path('frontend/css/mobile-cart-icons.css')) }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/homeCategory.min.css') }}?v={{ filemtime(public_path('frontend/css/homeCategory.min.css')) }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu-modal.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/home-skeleton.css') }}?v={{ filemtime(public_path('frontend/css/home-skeleton.css')) }}">
 
-    <!-- Preload hero videos before the page is displayed -->
-    <link rel="preload" href="{{ asset('frontend/images/hero/H2_HPSidekick_Luxury_DT.mp4') }}" as="video"
-        type="video/mp4">
-    <link rel="preload" href="{{ asset('frontend/images/hero/slide_video_02.mp4') }}" as="video" type="video/mp4">
-    <link rel="preload" href="{{ asset('frontend/images/hero/slide_video_03.mp4') }}" as="video" type="video/mp4">
+    <link rel="preload" href="{{ asset('frontend/images/hero/slide_image_02.webp') }}" as="image" fetchpriority="high">
+    <link rel="preload" href="{{ asset('frontend/images/hero/slide_video_01.mp4') }}" as="video" type="video/mp4" media="(min-width: 768px)">
+
 </head>
 
 <body>
@@ -43,7 +47,7 @@
     @include('components.frontend.hero-slider')
 
     <!-- Best Sellers -->
-    <section class="jewellery-products-section py-70">
+    <section class="jewellery-products-section pt-30">
         <div class="container">
             <div class="section-heading text-center mb-30">
                 <div>
@@ -62,72 +66,7 @@
             <div class="jewellery-products-grid jewellery-products-main-swiper swiper">
                 <div class="swiper-wrapper">
                     @forelse ($bestSellerProducts as $product)
-                        <div class="jewellery-product-card swiper-slide">
-                            <div class="jewellery-product-image-wrap">
-                                @php
-                                    $productImages = array_values(array_filter(array_merge(
-                                        [$product->primary_image],
-                                        $product->additional_images ?? [],
-                                    ), fn($image) => is_string($image) && $image !== ''));
-                                    $hasDiscount = in_array($product->discount_type, ['percentage', 'fixed'], true)
-                                        && $product->sale_price !== null
-                                        && (float) $product->regular_price > 0
-                                        && (float) $product->sale_price < (float) $product->regular_price;
-                                    $discountPercentage = $hasDiscount
-                                        ? (int) round(((float) $product->regular_price - (float) $product->sale_price) / (float) $product->regular_price * 100)
-                                        : 0;
-                                @endphp
-                                @if ($discountPercentage > 0)
-                                    <span class="jewellery-discount-badge">{{ $discountPercentage }}% OFF</span>
-                                @endif
-                                @if (count($productImages) > 1)
-                                    <div class="swiper jewellery-card-swiper">
-                                        <div class="swiper-wrapper">
-                                            @foreach ($productImages as $image)
-                                                <div class="swiper-slide">
-                                                    <img src="{{ asset('storage/' . $image) }}"
-                                                        alt="{{ $product->image_alt_text ?: $product->name }}">
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        <button type="button" class="jewellery-card-prev" aria-label="Previous image"><span
-                                                class="material-symbols-outlined">chevron_left</span></button>
-                                        <button type="button" class="jewellery-card-next" aria-label="Next image"><span
-                                                class="material-symbols-outlined">chevron_right</span></button>
-                                        <div class="jewellery-card-pagination"></div>
-                                    </div>
-                                @elseif (count($productImages) === 1)
-                                    <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                        class="jewellery-product-image-link">
-                                        <img src="{{ asset('storage/' . $productImages[0]) }}"
-                                            alt="{{ $product->image_alt_text ?: $product->name }}"
-                                            class="jewellery-product-image primary-image">
-                                    </a>
-                                @else
-                                    <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                        class="jewellery-product-image-link">
-                                        <div class="jewellery-product-image primary-image" role="img"
-                                            aria-label="{{ $product->name }}"></div>
-                                    </a>
-                                @endif
-                            </div>
-                            <div class="jewellery-product-info">
-                                <div class="jewellery-product-prices">
-                                    <strong>₹{{ number_format((float) ($hasDiscount ? $product->sale_price : $product->regular_price), 2) }}</strong>
-                                    @if ($hasDiscount)
-                                        <del>₹{{ number_format((float) $product->regular_price, 2) }}</del>
-                                    @endif
-                                </div>
-                                <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                    class="jewellery-product-name">{{ $product->name }}</a>
-                                <div class="proudcut-info-buttons">
-                                    <button type="button" class="jewellery-add-cart">Add to cart</button>
-                                    <button type="button" class="like-btn"
-                                        aria-label="Add {{ $product->name }} to wishlist"><span
-                                            class="material-symbols-outlined">favorite</span></button>
-                                </div>
-                            </div>
-                        </div>
+                        <x-frontend.product-card :product="$product" card-class="swiper-slide" />
                     @empty
                         <p class="swiper-slide">No products are available right now.</p>
                     @endforelse
@@ -190,103 +129,53 @@
         </div>
     </section> --}}
 
-    @include('components.frontend.category-showcase')
+    <div data-deferred-section="categories" data-deferred-url="{{ route('home.section', ['section' => 'categories']) }}" aria-busy="true">
+        <div class="home-skeleton-categories" data-deferred-skeleton aria-hidden="true">
+            <div class="home-skeleton-category home-skeleton-shimmer"></div>
+            <div class="home-skeleton-category home-skeleton-category-content">
+                <span class="home-skeleton-line home-skeleton-shimmer"></span>
+                <span class="home-skeleton-line home-skeleton-line-short home-skeleton-shimmer"></span>
+                <span class="home-skeleton-category-image home-skeleton-shimmer"></span>
+            </div>
+            <div class="home-skeleton-category home-skeleton-shimmer"></div>
+            <div class="home-skeleton-category home-skeleton-shimmer"></div>
+        </div>
+    </div>
 
     <!-- Prduct Grid -->
-    <section class="jewellery-products-section latest-products-section py-70">
+    <section class="jewellery-products-section latest-products-section py-70" data-deferred-section="latest-products" data-deferred-url="{{ route('home.section', ['section' => 'latest-products']) }}" aria-busy="true">
         <div class="container">
             <div class="section-heading text-center mb-30">
                 <div>
                     <h2 class="mb-0 mt-0">Shop The Latest <span>Collection</span></h2>
                     <p class="mt-0">Explore our eight newest jewellery arrivals.</p>
-                    <div class="jewellery-products-main-controls">
-                        <button type="button" class="jewellery-products-main-prev" aria-label="Previous products">
+                    <div class="jewellery-products-main-controls latest-products-controls">
+                        <button type="button" class="jewellery-products-main-prev latest-products-prev" aria-label="Previous latest products">
                             <span class="material-symbols-outlined">chevron_left</span>
                         </button>
-                        <button type="button" class="jewellery-products-main-next" aria-label="Next products">
+                        <button type="button" class="jewellery-products-main-next latest-products-next" aria-label="Next latest products">
                             <span class="material-symbols-outlined">chevron_right</span>
                         </button>
                     </div>
                 </div>
             </div>
-            <div class="jewellery-products-grid jewellery-products-main-swiper swiper">
-                <div class="swiper-wrapper">
-                    @forelse ($latestProducts as $product)
-                        <div class="jewellery-product-card swiper-slide">
-                            <div class="jewellery-product-image-wrap">
-                                @php
-                                    $productImages = array_values(array_filter(array_merge(
-                                        [$product->primary_image],
-                                        $product->additional_images ?? [],
-                                    ), fn($image) => is_string($image) && $image !== ''));
-                                    $hasDiscount = in_array($product->discount_type, ['percentage', 'fixed'], true)
-                                        && $product->sale_price !== null
-                                        && (float) $product->regular_price > 0
-                                        && (float) $product->sale_price < (float) $product->regular_price;
-                                    $discountPercentage = $hasDiscount
-                                        ? (int) round(((float) $product->regular_price - (float) $product->sale_price) / (float) $product->regular_price * 100)
-                                        : 0;
-                                @endphp
-                                @if ($discountPercentage > 0)
-                                    <span class="jewellery-discount-badge">{{ $discountPercentage }}% OFF</span>
-                                @endif
-                                @if (count($productImages) > 1)
-                                    <div class="swiper jewellery-card-swiper">
-                                        <div class="swiper-wrapper">
-                                            @foreach ($productImages as $image)
-                                                <div class="swiper-slide">
-                                                    <img src="{{ asset('storage/' . $image) }}"
-                                                        alt="{{ $product->image_alt_text ?: $product->name }}">
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        <button type="button" class="jewellery-card-prev" aria-label="Previous image"><span
-                                                class="material-symbols-outlined">chevron_left</span></button>
-                                        <button type="button" class="jewellery-card-next" aria-label="Next image"><span
-                                                class="material-symbols-outlined">chevron_right</span></button>
-                                        <div class="jewellery-card-pagination"></div>
-                                    </div>
-                                @elseif (count($productImages) === 1)
-                                    <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                        class="jewellery-product-image-link">
-                                        <img src="{{ asset('storage/' . $productImages[0]) }}"
-                                            alt="{{ $product->image_alt_text ?: $product->name }}"
-                                            class="jewellery-product-image primary-image">
-                                    </a>
-                                @else
-                                    <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                        class="jewellery-product-image-link">
-                                        <div class="jewellery-product-image primary-image" role="img"
-                                            aria-label="{{ $product->name }}"></div>
-                                    </a>
-                                @endif
-                            </div>
-                            <div class="jewellery-product-info">
-                                <div class="jewellery-product-prices">
-                                    <strong>₹{{ number_format((float) ($hasDiscount ? $product->sale_price : $product->regular_price), 2) }}</strong>
-                                    @if ($hasDiscount)
-                                        <del>₹{{ number_format((float) $product->regular_price, 2) }}</del>
-                                    @endif
-                                </div>
-                                <a href="{{ route('customer.product', $product->publicSlug()) }}"
-                                    class="jewellery-product-name">{{ $product->name }}</a>
-                                <div class="proudcut-info-buttons">
-                                    <button type="button" class="jewellery-add-cart">Add to cart</button>
-                                    <button type="button" class="like-btn"
-                                        aria-label="Add {{ $product->name }} to wishlist"><span
-                                            class="material-symbols-outlined">favorite</span></button>
-                                </div>
-                            </div>
+            <div class="jewellery-products-grid jewellery-products-main-swiper latest-products-swiper swiper">
+                <div class="home-skeleton-products" data-deferred-skeleton aria-hidden="true">
+                    @for ($skeletonIndex = 0; $skeletonIndex < 4; $skeletonIndex++)
+                        <div class="home-skeleton-product">
+                            <div class="home-skeleton-product-image home-skeleton-shimmer"></div>
+                            <span class="home-skeleton-line home-skeleton-shimmer"></span>
+                            <span class="home-skeleton-line home-skeleton-line-short home-skeleton-shimmer"></span>
                         </div>
-                    @empty
-                        <p class="swiper-slide">No products are available right now.</p>
-                    @endforelse
+                    @endfor
                 </div>
-
+                <div class="swiper-wrapper" data-deferred-target></div>
             </div>
         </div>
     </section>
 
+
+    @include('components.frontend.shop-reels')
 
     @include('components.frontend.footer')
 
@@ -295,28 +184,29 @@
             <span class="material-symbols-outlined" aria-hidden="true">home</span>
             <span>Home</span>
         </a>
-        <a class="mobile-bottom-nav-item" href="{{ route('customer.account') }}" aria-label="Wishlist">
+        <a class="mobile-bottom-nav-item" href="{{ route('customer.wishlist') }}" aria-label="Wishlist" data-store-drawer-open="wishlist" aria-haspopup="dialog" aria-controls="store-drawer">
             <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
             <span>Wishlist</span>
         </a>
-        <a class="mobile-bottom-nav-item" href="{{ route('customer.account') }}" aria-label="My account">
+        <a class="mobile-bottom-nav-item" href="{{ auth('web')->check() ? route('customer.account') : route('customer.login') }}" aria-label="My account" @guest('web') data-open-auth @endguest>
             <span class="material-symbols-outlined" aria-hidden="true">person</span>
             <span>My Account</span>
         </a>
-        <a class="mobile-bottom-nav-item" href="{{ route('customer.cart') }}" aria-label="Cart">
+        <a class="mobile-bottom-nav-item" href="{{ route('customer.cart') }}" aria-label="Cart" data-store-drawer-open="cart" aria-haspopup="dialog" aria-controls="store-drawer">
             <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
             <span>Cart</span>
         </a>
     </nav>
 
-    <script src="{{ asset('frontend/js/header.js') }}"></script>
-    <script src="{{ asset('frontend/js/mobile-menu.js') }}"></script>
-    <script src="{{ asset('frontend/js/search-modal.js') }}"></script>
-    <script src="{{ asset('frontend/js/hero.js') }}"></script>
-    <script src="{{ asset('frontend/js/shoppable-reels.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="{{ asset('frontend/js/home.js?v=collection-3d-3') }}"></script>
-    <script src="{{ asset('frontend/js/productCard.js') }}"></script>
+    <script src="{{ asset('frontend/js/header.min.js') }}" defer></script>
+    <script src="{{ asset('frontend/js/mobile-menu.min.js') }}" defer></script>
+    <script src="{{ asset('frontend/js/search-modal.min.js') }}" defer></script>
+    <script src="{{ asset('frontend/js/hero.js') }}?v={{ filemtime(public_path('frontend/js/hero.js')) }}" defer></script>
+    <script src="{{ asset('frontend/js/shoppable-reels.js') }}?v={{ filemtime(public_path('frontend/js/shoppable-reels.js')) }}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+    <script src="{{ asset('frontend/js/home.js') }}?v={{ filemtime(public_path('frontend/js/home.js')) }}" defer></script>
+    <script src="{{ asset('frontend/js/productCard.js') }}?v={{ filemtime(public_path('frontend/js/productCard.js')) }}" defer></script>
+    <script src="{{ asset('frontend/js/frontend-optimizer.js') }}?v={{ filemtime(public_path('frontend/js/frontend-optimizer.js')) }}" defer></script>
 </body>
 
 </html>

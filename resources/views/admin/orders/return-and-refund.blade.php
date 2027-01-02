@@ -197,10 +197,10 @@
                                                             @endif
                                                             <label class="block text-xs font-semibold text-light-primary-text">
                                                                 Amount (₹)
-                                                                <input type="number" name="amount" min="0.01" max="{{ number_format($order->remaining_refundable, 2, '.', '') }}" step="0.01" required value="{{ old('amount') }}"
+                                                                <input type="number" name="amount" min="0.01" max="{{ number_format($order->remaining_refundable, 2, '.', '') }}" step="0.01" data-coin-refund-step="{{ number_format($paisePerCoin / 100, 2, '.', '') }}" required value="{{ old('amount') }}"
                                                                     class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
                                                             </label>
-                                                            <p class="text-xs text-light-secondary-text">50 Gehna Coins = ₹1. Coin refunds must be in ₹0.02 increments. Razorpay refunds start at ₹1.</p>
+                                                            <p class="text-xs text-light-secondary-text">{{ $coinsPerRupee }} Gehna Coins = ₹1. Coin refunds must be in ₹{{ number_format($paisePerCoin / 100, 2) }} increments. Razorpay refunds start at ₹1.</p>
                                                             <label class="block text-xs font-semibold text-light-primary-text">
                                                                 Refund reason
                                                                 <textarea name="reason" maxlength="1000" required rows="2" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">{{ old('reason') }}</textarea>
@@ -330,7 +330,9 @@
             const vpaField = form.querySelector('[data-vpa]');
 
             const updateStep = () => {
-                amount.step = method.value === 'gehna_coins' ? '0.02' : '0.01';
+                const step = method.value === 'gehna_coins' ? amount.dataset.coinRefundStep : '0.01';
+                amount.min = step;
+                amount.step = step;
             };
             const updatePayoutFields = () => {
                 if (!payoutFields || !payoutProvider) {

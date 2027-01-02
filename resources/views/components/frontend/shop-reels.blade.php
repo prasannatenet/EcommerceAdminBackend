@@ -1,5 +1,6 @@
-﻿<!-- Video Reels -->
-    <section class="shop-reels-section py-70" id="shop-reels">
+<!-- Video Reels -->
+    <script>window.shopReelsProducts = {{ Js::from($reelProducts ?? []) }};</script>
+    <section class="shop-reels-section py-70" id="shop-reels" @if (!isset($reelProducts)) data-deferred-section="reels" data-deferred-url="{{ route('home.section', ['section' => 'reels']) }}" aria-busy="true" @elseif ($reelProducts->isEmpty()) hidden @endif>
         <div class="shop-reels-container">
             <div class="section-heading mb-30">
                 <div class="text-center">
@@ -9,6 +10,13 @@
             </div>
 
             <div class="shop-reels-carousel" id="shop-reels-carousel">
+                @if (! isset($reelProducts))
+                    <div class="home-skeleton-reels" data-deferred-skeleton aria-hidden="true">
+                        <div class="home-skeleton-reel home-skeleton-reel-side home-skeleton-shimmer"></div>
+                        <div class="home-skeleton-reel home-skeleton-shimmer"></div>
+                        <div class="home-skeleton-reel home-skeleton-reel-side home-skeleton-shimmer"></div>
+                    </div>
+                @endif
                 <div class="shop-reels-arrows">
                     <button class="shop-reels-arrow" id="reels-prev" aria-label="Previous video">
                         <span class="material-symbols-outlined">arrow_back</span>
@@ -70,7 +78,7 @@
 
                     <!-- MOBILE BOTTOM -->
                     <div class="shop-reels-mobile-bottom">
-                        <button class="shop-reels-add-cart" id="reels-mobile-cart">
+                        <button class="shop-reels-add-cart" id="reels-mobile-cart" aria-label="Add to cart">
                             ADD TO CART
                             <span class="material-symbols-outlined">shopping_bag</span>
                         </button>
@@ -139,7 +147,7 @@
 
                 <!-- MOBILE BOTTOM -->
                 <div class="shop-reels-mobile-bottom">
-                    <button class="shop-reels-add-cart" id="reels-mobile-cart">
+                    <button class="shop-reels-add-cart" id="reels-mobile-cart" aria-label="Add to cart">
                         ADD TO CART
                         <span class="material-symbols-outlined">shopping_bag</span>
                     </button>
@@ -187,10 +195,7 @@
                     <span id="reels-popup-discount"></span>
                 </div>
 
-                <p class="shop-reels-popup-description">
-                    Add a touch of elegance to your style with this beautiful
-                    jewellery piece from Vasuh Jewels.
-                </p>
+                <p class="shop-reels-popup-description" id="reels-popup-description"></p>
 
                 <div class="shop-reels-popup-buttons">
                     <button class="shop-reels-add-cart" id="reels-desktop-cart">

@@ -9,6 +9,7 @@ use App\Models\PaymentProvider;
 use App\Models\Refund;
 use App\Payments\RefundService;
 use App\Support\AdminPagination;
+use App\Support\GehnaCoinConversion;
 use App\Support\OrderPdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,7 +90,10 @@ class RefundController extends Controller
             })->count(),
         ];
 
-        return view('admin.orders.return-and-refund', compact('orders', 'search', 'status', 'summary'));
+        $coinsPerRupee = GehnaCoinConversion::coinsPerRupee();
+        $paisePerCoin = GehnaCoinConversion::paisePerCoin();
+
+        return view('admin.orders.return-and-refund', compact('orders', 'search', 'status', 'summary', 'coinsPerRupee', 'paisePerCoin'));
     }
 
     public function store(Request $request, Order $order, RefundService $refunds): RedirectResponse

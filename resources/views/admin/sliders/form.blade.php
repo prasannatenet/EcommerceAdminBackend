@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="admin-logout-url" content="{{ route('admin.logout') }}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{{ asset('css/styles.css') }}"><title>{{ $slider->exists ? 'Edit' : 'Add' }} Slider | <x-admin.shop-name /></title></head>
 <body class="antialiased"><div class="xl:flex min-h-screen"><x-admin.sidebar active="sliders" /><div class="admin-content-shell flex min-w-0 flex-1 flex-col  "><x-admin.header /><main class="flex-1 space-y-5 px-4 py-4 lg:p-6 xl:px-10">

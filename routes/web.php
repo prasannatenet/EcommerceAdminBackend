@@ -26,81 +26,30 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\WhatsAppController;
+use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerCheckoutController;
 use App\Http\Controllers\CustomerOtpController;
 use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\CustomerShoppingController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Middleware\EnsureAdminPermission;
-use App\Models\Category;
-use App\Models\OrderItem;
-use App\Models\Product;
-use App\Models\Slider;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\View;
 
-Route::get('/', fn (): View => view('frontend.home', [
-    'sliders' => Slider::query()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->get(),
-    'latestProducts' => Product::query()->where('status', 'published')->latest()->limit(8)->get(),
-    'bestSellerProducts' => (function (): Collection {
-        $latestProductIds = Product::query()
-            ->where('status', 'published')
-            ->latest()
-            ->limit(8)
-            ->pluck('id')
-            ->all();
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home/sections/{section}', [HomeController::class, 'section'])
+    ->whereIn('section', ['categories', 'latest-products', 'reels'])
+    ->name('home.section');
 
-        $bestSellerIds = OrderItem::query()
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->where('orders.payment_status', 'paid')
-            ->whereNotNull('order_items.product_id')
-            ->whereNotIn('order_items.product_id', $latestProductIds)
-            ->selectRaw('order_items.product_id, SUM(order_items.line_total) as sales_total')
-            ->groupBy('order_items.product_id')
-            ->orderByDesc('sales_total')
-            ->limit(6)
-            ->pluck('order_items.product_id')
-            ->all();
-
-        $bestSellers = Product::query()
-            ->where('status', 'published')
-            ->whereIn('id', $bestSellerIds)
-            ->get()
-            ->sortBy(fn (Product $product): int => (int) array_search($product->id, $bestSellerIds, true))
-            ->values();
-
-        if ($bestSellers->count() < 6) {
-            $excludedProductIds = array_merge($latestProductIds, $bestSellerIds);
-            $bestSellers = $bestSellers->concat(Product::query()
-                ->where('status', 'published')
-                ->whereNotIn('id', $excludedProductIds)
-                ->latest()
-                ->limit(6 - $bestSellers->count())
-                ->get());
-        }
-
-        return $bestSellers;
-    })(),
-    'categories' => Category::query()
-        ->whereHas('products', fn ($query) => $query->where('status', 'published'))
-        ->orderBy('position')
-        ->orderBy('name')
-        ->get(),
-]))->name('home');
-
-Route::get('/categories', fn (): View => view('frontend.categories', [
-    'categories' => Category::query()
-        ->whereHas('products', fn ($query) => $query->where('status', 'published'))
-        ->orderBy('position')
-        ->orderBy('name')
-        ->get(),
-]))->name('customer.categories');
+Route::get('/categories', [HomeController::class, 'categoriesIndex'])->name('customer.categories');
+Route::get('/categories/{category}', [CustomerShoppingController::class, 'category'])->name('customer.category');
 
 Route::prefix('api/customer')->name('api.customer.')->group(function (): void {
     Route::get('/csrf-token', [CustomerOtpController::class, 'csrfToken'])->name('csrf-token');
+    Route::get('/drawer-data', [CustomerShoppingController::class, 'drawerData'])->name('drawer-data');
     Route::post('/otp', [CustomerOtpController::class, 'request'])->middleware('throttle:customer-otp-request')->name('otp');
+    Route::post('/otp/email', [CustomerOtpController::class, 'requestEmail'])->middleware('throttle:customer-otp-request')->name('otp.email');
     Route::post('/otp/resend', [CustomerOtpController::class, 'resend'])->middleware('throttle:customer-otp-request')->name('otp.resend');
     Route::post('/otp/verify', [CustomerOtpController::class, 'verify'])->middleware('throttle:customer-otp-verify')->name('otp.verify');
     Route::middleware('auth:web')->group(function (): void {
@@ -115,8 +64,10 @@ Route::get('/register', fn () => redirect()->route('customer.login'))->name('cus
 Route::get('/login', [CustomerAuthController::class, 'loginForm'])->name('customer.login');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:web')->name('customer.logout');
 Route::get('/account', [CustomerAuthController::class, 'account'])->middleware('auth:web')->name('customer.account');
+Route::post('/account/profile-photo', [CustomerAuthController::class, 'updateProfilePhoto'])->middleware('auth:web')->name('customer.account.profile-photo');
 Route::get('/shop', [CustomerShoppingController::class, 'catalog'])->name('customer.shop');
 Route::get('/shop/products/{product}', [CustomerShoppingController::class, 'legacyProduct'])->name('customer.product.legacy');
+Route::get('/products/{product}/reviews', [CustomerShoppingController::class, 'reviews'])->whereNumber('product')->name('customer.product.reviews');
 Route::get('/cart', [CustomerShoppingController::class, 'cart'])->name('customer.cart');
 Route::post('/cart', [CustomerShoppingController::class, 'addToCart'])->name('customer.cart.add');
 Route::put('/cart/{product}', [CustomerShoppingController::class, 'updateCart'])->name('customer.cart.update');
@@ -126,7 +77,13 @@ Route::get('/wishlist', [CustomerShoppingController::class, 'wishlist'])->name('
 Route::delete('/wishlist/{product}', [CustomerShoppingController::class, 'removeFromWishlist'])->name('customer.wishlist.remove');
 Route::post('/checkout/start', [CustomerShoppingController::class, 'startCheckout'])->name('customer.checkout.start');
 Route::middleware('auth:web')->group(function (): void {
+    Route::post('/account/addresses', [CustomerAddressController::class, 'store'])->name('customer.addresses.store');
+    Route::put('/account/addresses/{address}', [CustomerAddressController::class, 'update'])->whereNumber('address')->name('customer.addresses.update');
+    Route::delete('/account/addresses/{address}', [CustomerAddressController::class, 'destroy'])->whereNumber('address')->name('customer.addresses.destroy');
+    Route::post('/account/addresses/{address}/primary', [CustomerAddressController::class, 'makePrimary'])->whereNumber('address')->name('customer.addresses.primary');
     Route::get('/checkout', [CustomerCheckoutController::class, 'show'])->name('customer.checkout.show');
+    Route::post('/checkout/token', [CustomerCheckoutController::class, 'refreshToken'])->name('customer.checkout.token');
+    Route::post('/checkout/coupon', [CustomerCheckoutController::class, 'applyCoupon'])->name('customer.checkout.coupon');
     Route::post('/checkout', [CustomerCheckoutController::class, 'place'])->name('customer.checkout.place');
     Route::get('/checkout/orders/{order}', [CustomerCheckoutController::class, 'order'])->name('customer.checkout.order');
     Route::post('/checkout/orders/{order}/cancel', [CustomerCheckoutController::class, 'cancel'])->name('customer.checkout.cancel');
@@ -199,6 +156,8 @@ Route::middleware(['auth:admin', EnsureAdminPermission::class])->prefix('admin')
     Route::patch('/settings/general', [SettingsController::class, 'updateGeneral'])->name('settings.general.update');
     Route::get('/settings/shop', [SettingsController::class, 'shop'])->name('settings.shop');
     Route::patch('/settings/shop', [SettingsController::class, 'updateShop'])->name('settings.shop.update');
+    Route::get('/settings/delivery', [SettingsController::class, 'delivery'])->name('settings.delivery');
+    Route::patch('/settings/delivery', [SettingsController::class, 'updateDelivery'])->name('settings.delivery.update');
     Route::get('/email', [EmailController::class, 'index'])->name('email.index');
     Route::get('/whatsapp', [WhatsAppController::class, 'index'])->name('whatsapp.index');
     Route::patch('/whatsapp', [WhatsAppController::class, 'update'])->name('whatsapp.update');

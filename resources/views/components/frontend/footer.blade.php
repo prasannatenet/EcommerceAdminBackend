@@ -1,4 +1,4 @@
-﻿<!-- Footer -->
+<!-- Footer -->
     <section class="footer-wrapper">
         <footer>
             <div class="footer-main">
@@ -58,9 +58,9 @@
             </div>
 
             <div class="footer-tag-line">
-                <span> <img src="{{ asset('frontend/images/v-logo-icon.png') }}" alt=""></span>
+                <span> <img src="{{ asset('frontend/images/v-logo-icon.png') }}" alt="" loading="lazy" decoding="async" ></span>
                 <div class="text">Vasuh Jewels</div>
-                <span><img src="{{ asset('frontend/images/v-logo-icon.png') }}" alt=""></span>
+                <span><img src="{{ asset('frontend/images/v-logo-icon.png') }}" alt="" loading="lazy" decoding="async" ></span>
             </div>
         </footer>
     </section>

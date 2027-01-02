@@ -14,7 +14,9 @@
 
   document.head.querySelectorAll('link[rel="stylesheet"][href]').forEach((link) => {
     const pathname = new URL(link.href, window.location.href).pathname;
-    if (pathname !== "/css/styles.css") {
+    if (pathname === "/css/styles.css") {
+      link.dataset.adminGlobalStylesheet = "true";
+    } else {
       link.dataset.adminPageStylesheet = "true";
     }
   });
@@ -151,10 +153,38 @@
 
   const loadPageStylesheets = async (nextDocument, baseUrl, sequence) => {
     const currentLinks = Array.from(document.head.querySelectorAll('link[data-admin-page-stylesheet="true"]'));
-    const stylesheetUrls = Array.from(nextDocument.head.querySelectorAll('link[rel="stylesheet"][href]'))
-      .map((link) => new URL(link.getAttribute("href"), baseUrl))
+    const nextStylesheetUrls = Array.from(nextDocument.head.querySelectorAll('link[rel="stylesheet"][href]'))
+      .map((link) => new URL(link.getAttribute("href"), baseUrl));
+    const globalStylesheetUrl = nextStylesheetUrls.find((url) => url.pathname === "/css/styles.css");
+    const stylesheetUrls = nextStylesheetUrls
       .filter((url) => url.pathname !== "/css/styles.css")
       .map((url) => url.href);
+
+    if (globalStylesheetUrl) {
+      const refreshedUrl = new URL(globalStylesheetUrl);
+      refreshedUrl.searchParams.set("admin-navigation", String(sequence));
+      const refreshedLink = document.createElement("link");
+      refreshedLink.rel = "stylesheet";
+      refreshedLink.href = refreshedUrl.href;
+      refreshedLink.dataset.adminGlobalStylesheet = "true";
+
+      const loaded = await new Promise((resolve) => {
+        refreshedLink.onload = () => resolve(true);
+        refreshedLink.onerror = () => resolve(false);
+        document.head.appendChild(refreshedLink);
+      });
+
+      if (loaded && sequence === navigationSequence) {
+        document.head.querySelectorAll('link[data-admin-global-stylesheet="true"]').forEach((link) => {
+          if (link !== refreshedLink) {
+            link.remove();
+          }
+        });
+      } else {
+        refreshedLink.remove();
+      }
+    }
+
     await Promise.all(stylesheetUrls.filter((url) => !currentLinks.some((link) => link.href === url)).map((url) => new Promise((resolve) => {
       const pageLink = document.createElement("link");
       pageLink.rel = "stylesheet";

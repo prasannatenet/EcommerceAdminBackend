@@ -11,26 +11,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const pauseIcon = pauseButton.querySelector(".material-symbols-outlined");
 
     const INTERVAL = 9000;
+    const PRELOAD_LEAD = 2000;
 
     let currentSlide = 0;
-    let sliderInterval = null;
+    let slideTimeout = null;
+    let preloadTimeout = null;
     let isPaused = false;
+    let isInViewport = true;
 
     const isMobile = () => window.matchMedia("(max-width: 767px)").matches;
+
+    function loadVideo(video) {
+        if (!video || !video.dataset.src || video.getAttribute("src")) return;
+        video.preload = "auto";
+        video.src = video.dataset.src;
+        video.load();
+    }
 
     /* ==========================================
        VIDEO CONTROL
     ========================================== */
-
-    function preloadVideos() {
-        slides.forEach((slide) => {
-            const video = slide.querySelector(".hero-video");
-            if (video) {
-                video.preload = "auto";
-                video.load();
-            }
-        });
-    }
 
     function manageVideos() {
         slides.forEach((slide, index) => {
@@ -39,12 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (
                 index === currentSlide &&
                 !isPaused &&
+                isInViewport &&
                 !isMobile()
             ) {
-                if (video.preload !== "auto") {
-                    video.preload = "auto";
-                    video.load();
-                }
+                loadVideo(video);
                 const playPromise = video.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(() => {});
@@ -68,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dot.classList.toggle("active", i === currentSlide);
         });
         manageVideos();
+        startAutoplay();
     }
 
     /* ==========================================
@@ -75,16 +74,26 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================== */
 
     function startAutoplay() {
-        clearInterval(sliderInterval);
-        if (isPaused) return;
-        sliderInterval = setInterval(() => {
+        stopAutoplay();
+        if (isPaused || slides.length < 2) return;
+        const activeVideo = slides[currentSlide].querySelector(".hero-video");
+        if (!isMobile() && activeVideo && activeVideo.paused && activeVideo.error === null) return;
+        if (!isMobile()) {
+            preloadTimeout = setTimeout(() => {
+                const nextVideo = slides[(currentSlide + 1) % slides.length].querySelector(".hero-video");
+                loadVideo(nextVideo);
+            }, INTERVAL - PRELOAD_LEAD);
+        }
+        slideTimeout = setTimeout(() => {
             showSlide(currentSlide + 1);
         }, INTERVAL);
     }
 
     function stopAutoplay() {
-        clearInterval(sliderInterval);
-        sliderInterval = null;
+        clearTimeout(slideTimeout);
+        clearTimeout(preloadTimeout);
+        slideTimeout = null;
+        preloadTimeout = null;
     }
 
     /* ==========================================
@@ -94,9 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
     dots.forEach((dot, index) => {
         dot.addEventListener("click", () => {
             showSlide(index);
-            if (!isPaused) {
-                startAutoplay();
-            }
         });
     });
 
@@ -114,10 +120,11 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         if (isPaused) {
             stopAutoplay();
+            manageVideos();
         } else {
+            manageVideos();
             startAutoplay();
         }
-        manageVideos();
     });
 
     /* ==========================================
@@ -125,12 +132,38 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================== */
     window.matchMedia("(max-width: 767px)").addEventListener("change", () => {
         manageVideos();
+        startAutoplay();
     });
+
+    slides.forEach((slide) => {
+        const video = slide.querySelector(".hero-video");
+        if (!video) return;
+        video.addEventListener("playing", () => {
+            if (slide === slides[currentSlide]) startAutoplay();
+        });
+        video.addEventListener("error", () => {
+            if (slide === slides[currentSlide]) startAutoplay();
+        });
+    });
+
+    /* ==========================================
+       VIEWPORT VISIBILITY (PAUSE OFF-SCREEN)
+    ========================================== */
+    if ("IntersectionObserver" in window) {
+        const heroObserver = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (!entry) return;
+                isInViewport = entry.isIntersecting;
+                manageVideos();
+            },
+            { threshold: 0.05 }
+        );
+        heroObserver.observe(slider);
+    }
 
     /* ==========================================
        INITIALIZE
     ========================================== */
-    preloadVideos();
     showSlide(0);
-    startAutoplay();
 });

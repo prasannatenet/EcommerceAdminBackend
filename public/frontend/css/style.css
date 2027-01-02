@@ -1,10 +1,12 @@
-﻿@import url(variables.css);
+@import url(variables.css);
 @import url(product-detail.css);
 @import url(header.css);
 @import url(search-modal.css);
 @import url(hero.css);
 @import url(productCard.css);
 @import url(homeCategory.css);
+@import url(login.css);
+@import url(my-account.css);
 
 
 
@@ -233,18 +235,15 @@
 @media (min-width: 768px) { .reels-product-details-overlay {     display: none !important; }}
 
 
-.collection-explore-btn { display: inline-flex; align-items: center; align-self: flex-start; gap: 10px; color: var(--color-primary-dark, #67221b); font-size: 1.4rem; font-weight: 600; text-decoration: none; transition: color .2s ease; }
-.collection-explore-btn:hover { color: var(--gold, #c4823d);}
+.collection-explore-btn { display: flex; gap: 10px;}
+.collection-explore-btn:hover { color: var(--color-primary-dark);}
 
 /* COLLECTION SHOWCASE */
 .collection-showcase { width: 100%; background: #fff; overflow: hidden; }
 .collection-showcase-inner { width: 100%; min-height: 54rem; margin: 0 auto; padding: 0 9rem; display: grid; grid-template-columns: 32% 68%; align-items: center; }
 .collection-showcase-content { position: relative; z-index: 5; align-self: start; margin-top: 18rem; padding: 0; display: flex; flex-direction: column; }
-.collection-showcase-eyebrow { margin-bottom: 1rem; color: var(--gold, #c4823d); font-size: 1.2rem; font-weight: 700; letter-spacing: 2px; }
 
-.collection-showcase-content h2 { display: inline-block; margin: 0; padding: .2rem 0; background: #fff; color: #26221f; font-size: 2.8rem; line-height: 1.3; font-weight: 400; }
-.collection-showcase-content h2 span { color: var(--color-primary-dark, #67221b); }
-.collection-showcase-content p { max-width: 32rem; margin: 1.2rem 0 2rem; color: #706b66; font-size: 1.5rem; line-height: 1.7; }
+.collection-showcase-content h2 { display: inline-block; margin: 0; padding: .2rem 0; background: #fff; color: #26221f;  font-size: 2.8rem; line-height: 1.3; font-weight: 400; }
 
 .collection-showcase-slider { position: relative; width: 100%; min-width: 0; min-height: 54rem; overflow: visible; transform: translateX(-22.8%); }
 .collectionSwiper { position: relative; width: 100%; height: 50rem; margin-top: 0; overflow: visible; perspective: 1200px; }

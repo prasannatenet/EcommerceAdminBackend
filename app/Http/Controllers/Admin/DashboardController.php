@@ -24,7 +24,7 @@ class DashboardController extends Controller
             : null;
 
         $paidOrders = Order::query()->where('payment_status', 'paid');
-        $orderStatuses = Order::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $orderStatuses = Order::query()->placed()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $shipmentStatuses = Shipment::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $monthlyRevenue = collect(range(11, 0))->mapWithKeys(function (int $monthsAgo): array {
             $month = now()->subMonths($monthsAgo);
@@ -79,14 +79,14 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'adminPhotoUrl' => filled($photoPath) ? asset('storage/'.$photoPath) : null,
             'totalSales' => (float) (clone $paidOrders)->sum('total') - (float) (clone $paidOrders)->sum('refunded_total'),
-            'totalOrders' => Order::query()->count(),
+            'totalOrders' => Order::query()->placed()->count(),
             'totalCustomers' => User::query()->count(),
             'totalProducts' => Product::query()->count(),
-            'pendingOrders' => Order::query()->where('status', 'pending')->count(),
+            'pendingOrders' => Order::query()->placed()->where('status', 'pending')->count(),
             'paidOrders' => (clone $paidOrders)->count(),
             'lowStockCount' => Product::query()->where('manage_stock', true)->whereBetween('stock_quantity', [1, 10])->count(),
             'outOfStockCount' => Product::query()->where('manage_stock', true)->where('stock_quantity', 0)->count(),
-            'recentOrders' => Order::query()->latest()->limit(8)->get(),
+            'recentOrders' => Order::query()->placed()->latest()->limit(8)->get(),
             'stockProducts' => Product::query()->where('manage_stock', true)->where('stock_quantity', '<=', 10)->orderBy('stock_quantity')->limit(8)->get(),
             'categoryCards' => $categoryCards,
             'fulfillmentCards' => $fulfillmentCards,

@@ -40,7 +40,7 @@ class CustomerOtpTest extends TestCase
 
         $this->getJson('/api/customer/csrf-token')->assertOk()->assertJsonStructure(['csrf_token']);
         $response = $this->postJson('/api/customer/otp', ['country_code' => '+91', 'phone' => '98765 43210', 'name' => 'Asha']);
-        $response->assertOk()->assertJsonPath('masked_number', '+91******3210');
+        $response->assertOk()->assertJsonPath('masked_destination', '+91******3210');
         $challenge = $response->json('challenge_token');
         $this->postJson('/api/customer/otp/verify', ['challenge_token' => $challenge, 'code' => $code])->assertOk()->assertJsonPath('customer.name', 'Asha')->assertJsonPath('customer.country_code', '+91')->assertJsonPath('customer.profile_complete', false);
         $this->getJson('/api/customer/me')->assertOk()->assertJsonPath('customer.phone', '+919876543210');

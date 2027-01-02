@@ -1,4 +1,4 @@
-﻿<details class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" open>
+<details class="rounded-2xl border border-gray-500/20 bg-white p-4 sm:p-6" open>
   <summary class="cursor-pointer text-lg font-bold text-gray-900">SEO Information</summary>
   <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2" data-product-seo data-preview-base="{{ url('/') }}">
     @foreach ([

@@ -1,0 +1,527 @@
+
+/* =========================================
+   VASUH JEWELS - MY ACCOUNT
+   Namespaced styles to avoid global conflicts
+========================================= */
+.account-page{background:#67201b1a; padding:5.8rem 0 8rem; color:#302321; min-height:65rem; font-family:'Figtree',sans-serif;  border-radius: 0 0 6rem 6rem; }
+
+.account-page-heading {display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:3.2rem; padding-bottom:2.5rem; border-bottom:1px solid #b1a69d}
+.account-eyebrow{display:block; color:#b47a43; font-size:1.05rem; font-weight:700; letter-spacing:.19em; margin-bottom:.8rem}
+.account-page-heading h1,.account-panel-heading h2{font-weight:400; color: var(--color-primary-dark); line-height:1.1; margin:0}
+
+.account-page-heading h1{font-size:4.4rem}
+.account-page-heading p,.account-panel-heading p{font-size: 14px; color:#887a73; margin:.9rem 0 0}
+.account-member-note{display:flex; align-items:center; gap:.8rem; color:#86613e; font-size:1.25rem}
+.account-member-note .material-symbols-outlined{font-size:2rem}
+.account-layout{display:grid; grid-template-columns:27rem minmax(0,1fr); gap:2.5rem; align-items:start}
+.account-sidebar,.account-section-card{background:#fff; border:1px solid #eee5de; border-radius:1.2rem}
+.account-sidebar{padding:2rem; position:sticky; top:2rem}
+.account-user-card{display:flex; align-items:center; gap:1.2rem; padding:.3rem 0 2rem; border-bottom:1px solid #f0e8e2}
+.account-avatar{width:4.8rem; height:4.8rem; border-radius:50%; background:#f3e8dc; color: var(--color-primary-dark); display:grid; place-items:center; font-size:2.5rem; flex:none}
+.account-avatar-image{object-fit:cover; overflow:hidden}
+.account-user-copy{min-width:0; display:flex; flex-direction:column; gap:.25rem}
+.account-welcome{font-size:12px; letter-spacing:.15em; color:#b47a43; font-weight:700}
+.account-user-copy strong{font-size:18px; color:#422c28}
+.account-user-copy small{font-size:15px;  color:#95877f;  overflow-wrap:anywhere}
+.account-menu{display:grid; gap:.45rem; padding:1.8rem 0}
+.account-menu-link{width:100%; border:0; background:transparent; display:flex; align-items:center; gap:12px; text-align:left; padding:15px 12px; border-radius:.7rem; color:#6f625d; font:500 1.3rem 'Figtree',sans-serif; cursor:pointer; transition:.25s}
+.account-menu-link>.material-symbols-outlined{font-size:2rem; color:#9b8980}
+.account-menu-link:hover,.account-menu-link.is-active{background:#f8f0e9; color: var(--color-primary-dark)}
+.account-menu-link.is-active{font-weight:700}
+.account-menu-link.is-active>.material-symbols-outlined{color:#b77c45}
+.account-menu-count{margin-left:auto; background:#f1e5d9; color:#8a5a35; border-radius:2rem; padding:.25rem .7rem; font-size:12px}
+.account-menu-divider{height:1px; background:#f0e8e2; margin:.7rem 0}
+.account-logout{color:#9a4b42}
+.account-logout>.material-symbols-outlined{color:#9a4b42}
+.account-sidebar-help{border-top:1px solid #f0e8e2; padding:1.6rem .2rem .2rem; display:flex; gap:.9rem; color:#9a6b42}
+.account-sidebar-help>.material-symbols-outlined{font-size:2.2rem}
+.account-sidebar-help div{display:grid; gap:.4rem}
+.account-sidebar-help strong{color:#55413a}
+.account-sidebar-help a{font-size:12px; color:#9a6b42; text-decoration:none}
+.account-content{min-width:0}
+.account-panel{display:none; animation:accountFade .3s ease}
+.account-panel.is-active{display:block}
+@keyframes accountFade{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:translateY(0)}}
+.account-panel-heading{display:flex; justify-content:space-between; align-items:flex-end; gap:1.5rem; margin:.3rem 0 2.2rem}
+.account-panel-heading h2{font-size:3.2rem}
+.account-date-label{display:flex; align-items:center; gap:.6rem; color: var(--color-primary-dark); font-size:15px}
+.account-date-label .material-symbols-outlined{font-size:1.8rem}
+.account-stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1.5rem; margin-bottom:2rem;  }
+.account-stat-card{background: linear-gradient(45deg, var(--color-primary-dark), var(--gold));  box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;  border:1px solid #eee5de; border-radius:1rem; padding:1.8rem; display:grid; grid-template-columns:4rem 1fr; column-gap:1rem; align-items:center}
+.account-stat-icon{grid-row:span 2; width:4rem; height:4rem; border-radius:.8rem; background:#f8f0e9; color:#a66e3d; display:grid; place-items:center}
+.account-stat-icon .material-symbols-outlined{font-size:2.2rem}
+.account-stat-label{color:var(--gold-light)}
+.account-stat-card strong{font-size:2.4rem; color:var(--mobile-menu-line); line-height:1.1}
+.account-stat-card small{grid-column:2; font-size:12px; color:var(--mobile-menu-line); margin-top:.45rem}
+.account-section-card{padding:2.2rem; margin-bottom:1.8rem}
+.account-section-heading{display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.5rem}
+.account-section-heading h3,.account-form-heading h3{font-size: clamp(20px, 2.2rem, 2.3rem); color:#4b2c27; margin:0; font-weight:700}
+.account-section-heading p,.account-form-heading p{color:#9a8b83; margin:0 0}
+.account-text-button{border:0; background:none; color:#9a6539; font:600 16px 'Figtree',sans-serif; display:flex; align-items:center; gap:.5rem; cursor:pointer}
+.account-text-button .material-symbols-outlined{font-size:1.8rem}
+.account-order-list{display:grid}
+.account-order-row{display:flex; align-items:center; gap:1.4rem; padding:1.35rem 0; border-top:1px solid #f1eae5; min-width:0}
+.account-order-thumb{width:6.2rem; height:6.2rem; background:#f7f1eb; border-radius:.7rem; overflow:hidden; flex:none}
+.account-order-thumb img{width:100%; height:100%; object-fit:cover}
+.account-order-info{display:grid; gap:.45rem; min-width:0; flex:1}
+.account-order-info strong{font-size: 17px;  color:#4b302a}
+.account-order-info span,.account-order-info small{font-size: 14px; color:#988a82}
+.account-order-price{font-size:13px; font-weight:700; color:#4d3029; white-space:nowrap}
+.account-status{font-size:12px; font-weight:700; padding:.55rem .85rem; border-radius:3rem; white-space:nowrap}
+.status-shipped{background:#fdf2df; color:#9a6a27}
+.status-delivered{background:#edf4ed; color:#547451}
+.account-bottom-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.8rem}
+.account-bottom-grid .account-section-card{margin:0}
+.account-icon-button{width:3.3rem; height:3.3rem; border:1px solid #eee2d8; border-radius:50%; background:#fff; color:#8c5c38; display:grid; place-items:center; cursor:pointer}
+.account-icon-button .material-symbols-outlined{font-size:1.8rem}
+.account-detail-line{display:flex; justify-content:space-between; gap:1rem; padding:1rem 0; border-top:1px solid #f2ece7; font-size:12px}
+.account-detail-line span{color:#9a8b83}
+.account-detail-line strong{color:#51403a; text-align:right; font-weight:600}
+.account-address-summary>strong{font-size:13px; color:#4b302a}
+.account-address-summary>p,.account-address-card p{line-height:1.8; color:#84766e}
+.account-default-label{display:inline-block; background:#f8f0e9; color:#9a6539; font-size:12px; letter-spacing:.1em; font-weight:700; padding:.55rem .8rem; border-radius:.3rem}
+.account-filter-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:1.3rem; color:#887b74; font-size:13px}
+.account-filter-row select{border:1px solid #e8ded6; background:#fff; border-radius:.5rem; padding:.9rem 12px; color:#5d4b44; font:inherit}
+.account-all-orders .account-order-row{gap:1.2rem}
+.account-outline-button{border:1px solid #d9c3ae; background:#fff; color:#895b37; border-radius:.45rem; padding:.8rem 1rem; font:600 14px 'Figtree',sans-serif; white-space:nowrap; cursor:pointer}
+.account-form-heading{display:flex; align-items:center; gap:1.2rem; padding-bottom:2rem; border-bottom:1px solid #f0e8e2}
+.account-avatar-large{width:6rem; height:6rem; font-size:3rem}
+.account-photo-form{display:grid; justify-items:start; gap:.8rem; padding:1.6rem 0; border-bottom:1px solid #f0e8e2}
+.account-photo-form label{color:#66554d; font-weight:600}
+.account-photo-form input{max-width:100%; color:#6f625d; font:400 1.25rem 'Figtree',sans-serif}
+.account-photo-form input::file-selector-button{margin-right:1rem; border:1px solid #e8ded6; border-radius:.45rem; background:#fff; color:#6f625d; padding:.8rem 1rem; font:600 1.2rem 'Figtree',sans-serif; cursor:pointer}
+.account-photo-form small{color:#9a8b83}
+.account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top:2rem}
+.account-form-wide { grid-column: 1 / -1; }
+.account-form label{display:grid; gap:.7rem; color:#66554d; font-weight:600}
+.account-form input{width:100%; height:4.5rem; border:1px solid #e8ded6; border-radius:.5rem; padding:0 1.2rem; color:#4d3932; font:400 1.25rem 'Figtree',sans-serif; outline:none; background:#fff}
+.account-form input:focus{border-color:#b98555; box-shadow:0 0 0 3px #b985551c}
+.account-form-actions{grid-column:1/-1; display:flex; align-items:center; gap:1rem; margin-top:.5rem}
+.account-primary-button{display:inline-flex; align-items:center; justify-content:center; gap:.6rem; border:1px solid  var(--color-primary-dark); background: var(--color-primary-dark); color:#fff; border-radius:.45rem; padding:12px 1.7rem; font:600 15px 'Figtree',sans-serif; cursor:pointer; transition:.25s}
+.account-primary-button:hover{background:#4d1915; border-color:#4d1915}
+.account-cancel-button{border:0; background:transparent; color:#8c7c73; padding:1rem; font:600 15px 'Figtree',sans-serif; cursor:pointer}
+.account-add-address{white-space:nowrap}
+.account-add-address .material-symbols-outlined{font-size:1.8rem}
+.account-address-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.5rem}
+.account-address-card{margin:0}
+.account-address-card-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:1.6rem}
+.account-address-type{display:flex; align-items:center; gap:.5rem; color:#98663c; font-size:12px; font-weight:700; letter-spacing:.1em}
+.account-address-type .material-symbols-outlined{font-size:1.8rem}
+.account-address-card h3{font-size:1.35rem; color:#4b302a; margin:0}
+.account-address-card p{margin:.7rem 0}
+.account-address-actions{display:flex; gap:1.5rem; border-top:1px solid #f1eae5; padding-top:1.2rem; margin-top:1.2rem}
+.account-address-actions button{border:0; background:none; color:#95643e; font:600 12px 'Figtree',sans-serif; cursor:pointer; padding:0}
+.account-address-actions button+button{color:#a45d53}
+.account-address-count{color:#7b6c65;font-size:1.25rem;font-weight:700}
+.account-address-editor{margin:0 0 1.8rem;padding:1.4rem 1.6rem;border:1px solid #eadfd6;border-radius:.8rem;background:#fff}
+.account-address-editor>summary,.account-address-edit>summary{display:flex;align-items:center;gap:.6rem;color:var(--color-primary-dark);font-weight:700;cursor:pointer;list-style:none}
+.account-address-editor>summary::-webkit-details-marker,.account-address-edit>summary::-webkit-details-marker{display:none}
+.account-address-form{margin-top:1.5rem}
+.account-address-form input[type=checkbox]{width:1.8rem;height:1.8rem;accent-color:var(--color-primary-dark)}
+.account-address-primary-check{display:flex!important;align-items:center;gap:.7rem}
+.account-address-actions form{display:inline-flex;align-items:center}
+.account-address-edit{position:relative}
+.account-address-edit .account-address-form{position:absolute;top:2.6rem;right:0;z-index:3;width:min(48rem,80vw);padding:1.6rem;border:1px solid #eadfd6;border-radius:.8rem;background:#fff;box-shadow:0 1rem 3rem #3023211a}
+.account-address-notice,.account-address-limit{margin:0 0 1.5rem;padding:1.2rem 1.5rem;border-radius:.6rem;background:#f4f8f1;color:#3f6b3c}
+.account-address-errors{margin-bottom:1.5rem;padding:1.2rem 1.5rem;border:1px solid #fecaca;border-radius:.6rem;background:#fef2f2;color:#991b1b}
+.account-address-errors ul{margin:0;padding-left:2rem}
+.account-address-limit{background:#fdf6ea;color:#7c4d12}
+.account-wishlist-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.4rem}
+.account-wishlist-card{background:#fff; border:1px solid #eee5de; border-radius:.9rem; overflow:hidden}
+.account-wishlist-image{height:18rem; position:relative; background:#f7f1eb}
+.account-wishlist-image img{width:100%; height:100%; object-fit:cover}
+.account-wishlist-image>button{position:absolute;  top:.9rem;  right:.9rem;  width:2.53rem;  height:2.53rem;  border:0; border-radius:50%; background:#fff; color: var(--color-primary-dark); display:grid; place-items:center; cursor:pointer;  justify-content: center; }
+.account-wishlist-image>button span.material-symbols-outlined { font-size: 14px; }
+.account-wishlist-info{padding:1.3rem; display:grid; gap:.8rem}
+.account-wishlist-info h3{font-size:15px; line-height:1.4; color:#4b302a; margin:0; min-height:3.4rem}
+.account-wishlist-info strong{font-size:1.3rem; color: var(--color-primary-dark)}
+.account-wishlist-info .account-primary-button{width:100%; padding:.9rem .7rem; font-size:1.05rem}
+.account-toast{position:fixed; bottom:2.5rem; left:50%; transform:translate(-50%,2rem); background:#3d2924; color:#fff; padding:1.2rem 1.8rem; border-radius:.6rem; font-size:13px; opacity:0; visibility:hidden; transition:.25s; z-index:10000}
+.account-toast.is-visible{opacity:1; visibility:visible; transform:translate(-50%,0)}
+@media(max-width:1050px){.account-layout{grid-template-columns:23rem minmax(0,1fr); gap:1.5rem}
+.account-sidebar{padding:1.5rem}
+.account-stat-grid{gap:1rem}
+.account-stat-card{padding:1.4rem}
+.account-wishlist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.account-page{padding:3.5rem 0 5rem}
+
+.account-page-heading{align-items:flex-start; margin-bottom:2rem}
+.account-page-heading h1{font-size:3.5rem}
+.account-member-note{display:none}
+.account-layout{grid-template-columns:1fr; gap:1.5rem}
+.account-sidebar{position:static; padding:1rem; border-radius:.8rem}
+.account-user-card{padding:.5rem .5rem 1.2rem}
+.account-avatar{width:4.2rem; height:4.2rem}
+.account-menu{display:flex; overflow-x:auto; gap:.5rem; padding:1rem 0 .2rem; scrollbar-width:none}
+.account-menu::-webkit-scrollbar{display:none}
+.account-menu-link{width:auto; flex:none; gap:.6rem; padding:.9rem 1rem; font-size:12px; white-space:nowrap; background:#faf7f4}
+.account-menu-link>.material-symbols-outlined{font-size:1.8rem}
+.account-menu-count,.account-menu-divider,.account-sidebar-help{display:none}
+.account-panel-heading{align-items:flex-start; flex-direction:column; margin-bottom:1.5rem}
+.account-panel-heading h2{font-size:2.8rem}
+.account-stat-grid{grid-template-columns:1fr; gap:.8rem}
+.account-stat-card{grid-template-columns:4rem 1fr auto; padding:1.2rem}
+.account-stat-icon{grid-row:span 2}
+.account-stat-card strong{grid-column:3; grid-row:1/3; align-self:center}
+.account-stat-card small{grid-column:2}
+.account-section-card{padding:1.5rem}
+.account-order-row{gap:.9rem; flex-wrap:wrap}
+.account-order-thumb{width:5.2rem; height:5.2rem}
+.account-order-info{flex-basis:calc(100% - 6.5rem)}
+.account-order-price{margin-left:6.1rem}
+.account-status{margin-left:auto}
+.account-bottom-grid,.account-address-grid{grid-template-columns:1fr}
+.account-form{grid-template-columns:1fr; gap:1.3rem}
+.account-form-actions{grid-column:auto}
+.account-filter-row{gap:1rem}
+.account-all-orders .account-order-row{align-items:flex-start}
+.account-all-orders .account-order-price{margin-left:6.1rem}
+.account-outline-button{margin-left:auto}
+.account-wishlist-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem}
+.account-wishlist-image{height:15rem}
+.account-add-address{font-size:12px; padding:.9rem 1rem}
+.account-address-card{padding:1.5rem}}
+@media(max-width:420px){
+    .account-page-heading h1{font-size:3rem}
+    .account-wishlist-grid{grid-template-columns:1fr 1fr}
+    .account-wishlist-image{height:12.5rem}
+    .account-wishlist-info{padding:1rem}
+    .account-order-price{margin-left:0}
+    .account-status{margin-left:0}
+    .account-all-orders .account-order-price{margin-left:0}
+    .account-outline-button{margin-left:0}}
+
+/* =========================================
+   RESPONSIVE REFINEMENT
+   Append-safe overrides for tablet and mobile
+========================================= */
+.account-page,
+.account-page * {
+    box-sizing: border-box; 
+}
+
+.account-menu > form { margin: 0; }
+.account-status.status-processing,
+.account-status.status-pending { background: #fdf2df; color: #9a6a27; }
+.account-status.status-delivered { background: #edf4ed; color: #547451; }
+.account-status.status-cancelled { background: #fbe9e7; color: #9a4b42; }
+.account-wishlist-image > form { position: absolute; top: .9rem; right: .9rem; }
+.account-wishlist-image > form button { width: 2.53rem; height: 2.53rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--color-primary-dark); display: grid; place-items: center; cursor: pointer; }
+.account-wishlist-info h3 a { color: inherit; text-decoration: none; }
+.account-empty-state { margin: 1rem 0; color: #887a73; font-size: 1.35rem; line-height: 1.6; }
+.account-empty-state a { color: var(--color-primary-dark); font-weight: 600; }
+.account-phone-note { grid-column: 1 / -1; margin-top: -1rem; color: #95877f; font-size: 1.2rem; }
+.account-toast.is-error { background: #8f342c; }
+.account-form button:disabled { opacity: .65; cursor: wait; }
+
+.account-content,
+.account-panel,
+.account-section-card,
+.account-order-info {
+    min-width: 0; 
+}
+.account-order-row,
+.account-section-heading,
+.account-panel-heading,
+.account-page-heading {
+    min-width: 0; 
+}
+.account-order-info strong,
+.account-order-info span,
+.account-detail-line strong {
+    overflow-wrap: anywhere; 
+}
+.account-wishlist-image img,
+.account-order-thumb img {
+    display: block; 
+}
+.account-form input,
+.account-filter-row select {
+    max-width: 100%; 
+    min-width: 0; 
+}
+
+.account-form input[type=file] { line-height: 4.5rem; }
+
+/* Small desktop and tablets */
+@media (max-width: 1100px) {
+
+    .account-layout {
+        grid-template-columns: 22rem minmax(0, 1fr); 
+        gap: 1.6rem; 
+    }
+    .account-sidebar {
+        padding: 1.4rem; 
+    }
+    .account-stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)); 
+    }
+    .account-stat-card {
+        grid-template-columns: 3.4rem minmax(0, 1fr); 
+        padding: 1.3rem; 
+    }
+    .account-stat-icon {
+        width: 3.4rem; 
+        height: 3.4rem; 
+    }
+    .account-stat-card strong {
+        font-size: 2.1rem; 
+    }
+    .account-order-row {
+        flex-wrap: wrap; 
+    }
+    .account-order-info {
+        flex: 1 1 calc(100% - 7rem); 
+    }
+}
+
+/* Tablet portrait and mobile */
+@media (max-width: 800px) {
+    .account-page {
+        padding: 3.2rem 0 5rem; 
+    }
+
+    .account-page-heading {
+        align-items: flex-start; 
+        flex-direction: column; 
+        gap: .8rem; 
+        padding-bottom: 1.8rem; 
+        margin-bottom: 1.8rem; 
+    }
+    .account-page-heading h1 {
+        font-size: clamp(2.9rem, 7vw, 3.8rem); 
+    }
+    .account-member-note {
+        display: none; 
+    }
+    .account-layout {
+        display: flex; 
+        flex-direction: column; 
+        gap: 1.6rem; 
+    }
+    .account-sidebar {
+        width: 100%; 
+        position: static; 
+        padding: 1.2rem; 
+    }
+    .account-user-card {
+        padding: .3rem .3rem 1.2rem; 
+    }
+    .account-menu {
+        display: flex; 
+        flex-wrap: nowrap; 
+        gap: .6rem; 
+        overflow-x: auto; 
+        overflow-y: hidden; 
+        padding: 1.2rem 0 .2rem; 
+        margin: 0; 
+        -webkit-overflow-scrolling: touch; 
+        scrollbar-width: none; 
+    }
+    .account-menu::-webkit-scrollbar {
+        display: none; 
+    }
+    .account-menu-link {
+        width: auto; 
+        min-height: 4rem; 
+        flex: 0 0 auto; 
+        white-space: nowrap; 
+        padding: .9rem 12px; 
+        font-size: 15px; 
+        background: #faf7f4; 
+    }
+    .account-menu-count,
+    .account-menu-divider,
+    .account-sidebar-help {
+        display: none; 
+    }
+    .account-content {
+        width: 100%; 
+    }
+    .account-panel-heading {
+        align-items: flex-start; 
+        flex-direction: column; 
+        gap: .8rem; 
+        margin-bottom: 1.6rem; 
+    }
+    .account-panel-heading h2 {
+        font-size: clamp(2.5rem, 6vw, 3rem); 
+    }
+    .account-stat-grid {
+        grid-template-columns: 1fr; 
+        gap: .9rem; 
+    }
+    .account-stat-card {
+        grid-template-columns: 4rem minmax(0, 1fr) auto; 
+        padding: 1.25rem; 
+    }
+    .account-stat-icon {
+        width: 4rem; 
+        height: 4rem; 
+        grid-row: 1 / span 2; 
+    }
+    .account-stat-label {
+        grid-column: 2; 
+    }
+    .account-stat-card strong {
+        grid-column: 3; 
+        grid-row: 1 / span 2; 
+        align-self: center; 
+        font-size: 2.2rem; 
+    }
+    .account-stat-card small {
+        grid-column: 2; 
+    }
+    .account-bottom-grid,
+    .account-address-grid {
+        grid-template-columns: 1fr; 
+    }
+    .account-form {
+        grid-template-columns: 1fr; 
+    }
+    .account-form-wide {
+        grid-column: 1;
+    }
+    .account-form-actions {
+        grid-column: 1; 
+    }
+    .account-wishlist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    }
+    .account-wishlist-image {
+        height: auto; 
+        aspect-ratio: 1 / 1; 
+    }
+    .account-add-address {
+        align-self: flex-start; 
+    }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+
+    .account-page {
+        padding-top: 2.6rem; 
+    }
+    .account-page-heading h1 {
+        font-size: 3rem; 
+    }
+    .account-page-heading p {
+        line-height: 1.5; 
+    }
+    .account-section-card {
+        padding: 1.35rem; 
+        border-radius: .9rem; 
+    }
+    .account-section-heading {
+        align-items: flex-start; 
+    }
+
+    .account-text-button {
+        font-size: 15px; 
+        white-space: nowrap; 
+    }
+    .account-order-row {
+        display: grid; 
+        grid-template-columns: 5.2rem minmax(0, 1fr); 
+        gap: .8rem 1rem; 
+        align-items: center; 
+    }
+    .account-order-thumb {
+        width: 5.2rem; 
+        height: 5.2rem; 
+        grid-column: 1; 
+        grid-row: 1 / span 2; 
+    }
+    .account-order-info {
+        grid-column: 2; 
+        flex: initial; 
+        min-width: 0; 
+    }
+    .account-order-info strong {
+        font-size: 15px; 
+        line-height: 1.35; 
+    }
+    .account-order-info span,
+    .account-order-info small {
+        line-height: 1.35; 
+    }
+    .account-order-price {
+        grid-column: 2; 
+        margin: 0; 
+        font-size: 12px; 
+    }
+    .account-status {
+        grid-column: 1 / -1; 
+        justify-self: start; 
+        margin: 0; 
+    }
+    .account-outline-button {
+        grid-column: 1 / -1; 
+        justify-self: start; 
+        margin: 0; 
+    }
+    .account-filter-row {
+        align-items: center; 
+        flex-wrap: wrap; 
+    }
+    .account-filter-row select {
+        width: 100%; 
+    }
+    .account-detail-line {
+        align-items: flex-start; 
+        flex-direction: column; 
+        gap: .35rem; 
+    }
+    .account-detail-line strong {
+        text-align: left; 
+    }
+    .account-form-heading {
+        align-items: flex-start; 
+    }
+    .account-form-heading p {
+        line-height: 1.5; 
+    }
+    .account-form input {
+        height: 4.4rem; 
+        font-size: 14px; 
+    }
+    .account-form-actions {
+        flex-wrap: wrap; 
+    }
+    .account-panel-heading > .account-primary-button {
+        width: 100%; 
+    }
+    .account-wishlist-grid {
+        gap: .9rem; 
+    }
+    .account-wishlist-info {
+        padding: 1rem; 
+    }
+    .account-wishlist-info h3 {
+        font-size: 1.05rem; 
+        min-height: 3rem; 
+    }
+    .account-wishlist-info .account-primary-button {
+        font-size: .98rem; 
+        padding: .85rem .5rem; 
+    }
+    .account-address-card p {
+        overflow-wrap: anywhere; 
+    }
+}
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+
+    .account-menu-link {
+        padding: .8rem .9rem; 
+        font-size: 1.05rem; 
+    }
+    .account-wishlist-grid {
+        grid-template-columns: 1fr; 
+    }
+    .account-wishlist-image {
+        aspect-ratio: 4 / 3; 
+    }
+}

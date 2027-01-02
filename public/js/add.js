@@ -580,11 +580,15 @@
     dropzone.setAttribute("aria-label", `Choose ${label}`);
     const fileDescription = dropzone.querySelector("p.text-xs");
     const originalDescription = fileDescription && fileDescription.textContent;
-    const previewImage = dropzone.querySelector("[data-primary-image-preview]");
+    const previewImage = main.querySelector("[data-primary-image-preview]");
+    const noPrimaryImage = main.querySelector("[data-no-primary-image]");
+    const additionalPreviews = main.querySelector("[data-additional-image-previews]");
+    const videoPreviews = main.querySelector("[data-product-video-preview]");
 
     if (previewImage) {
       previewImage.addEventListener("error", () => {
         previewImage.classList.add("hidden");
+        if (noPrimaryImage) noPrimaryImage.classList.remove("hidden");
       });
     }
 
@@ -592,6 +596,26 @@
       if (!fileDescription || !input.files.length) {
         if (fileDescription) {
           fileDescription.textContent = originalDescription;
+        }
+        if (additionalPreviews) {
+          additionalPreviews.querySelectorAll("[data-selected-preview]").forEach((preview) => {
+            URL.revokeObjectURL(preview.dataset.previewUrl);
+            preview.remove();
+          });
+          const emptyMessage = additionalPreviews.querySelector("[data-no-additional-images]");
+          if (emptyMessage) {
+            emptyMessage.hidden = false;
+          }
+        }
+        if (videoPreviews) {
+          videoPreviews.querySelectorAll("[data-selected-preview]").forEach((preview) => {
+            URL.revokeObjectURL(preview.dataset.previewUrl);
+            preview.remove();
+          });
+          const emptyMessage = videoPreviews.querySelector("[data-no-product-video]");
+          if (emptyMessage) {
+            emptyMessage.hidden = false;
+          }
         }
         return;
       }
@@ -604,7 +628,67 @@
         const objectUrl = URL.createObjectURL(input.files[0]);
         previewImage.src = objectUrl;
         previewImage.classList.remove("hidden");
+        if (noPrimaryImage) noPrimaryImage.classList.add("hidden");
         previewImage.onload = () => URL.revokeObjectURL(objectUrl);
+      }
+
+      if (additionalPreviews && input.matches("[data-additional-images]")) {
+        additionalPreviews.querySelectorAll("[data-selected-preview]").forEach((preview) => {
+          URL.revokeObjectURL(preview.dataset.previewUrl);
+          preview.remove();
+        });
+        Array.from(input.files)
+          .filter((file) => file.type.startsWith("image/"))
+          .forEach((file) => {
+            const objectUrl = URL.createObjectURL(file);
+            const figure = document.createElement("figure");
+            figure.className = "min-w-0 overflow-hidden rounded-xl border border-primary bg-white";
+            figure.dataset.selectedPreview = "";
+            figure.dataset.previewUrl = objectUrl;
+            const image = document.createElement("img");
+            image.src = objectUrl;
+            image.alt = `Selected additional image: ${file.name}`;
+            image.className = "h-32 w-full bg-gray-50 object-contain";
+            const caption = document.createElement("figcaption");
+            caption.className = "truncate px-2 py-1.5 text-xs text-light-secondary-text";
+            caption.textContent = file.name;
+            figure.append(image, caption);
+            additionalPreviews.append(figure);
+          });
+        const emptyMessage = additionalPreviews.querySelector("[data-no-additional-images]");
+        if (emptyMessage) {
+          emptyMessage.hidden = input.files.length > 0;
+        }
+      }
+
+      if (videoPreviews && input.matches("[data-product-videos]")) {
+        videoPreviews.querySelectorAll("[data-selected-preview]").forEach((preview) => {
+          URL.revokeObjectURL(preview.dataset.previewUrl);
+          preview.remove();
+        });
+        const videoFile = input.files[0];
+        if (videoFile) {
+          const objectUrl = URL.createObjectURL(videoFile);
+          const figure = document.createElement("figure");
+          figure.className = "min-w-0 overflow-hidden rounded-xl border border-primary bg-white";
+          figure.dataset.selectedPreview = "";
+          figure.dataset.previewUrl = objectUrl;
+          const video = document.createElement("video");
+          video.controls = true;
+          video.preload = "metadata";
+          video.className = "h-32 w-full bg-black object-contain";
+          video.setAttribute("aria-label", `Selected product video: ${videoFile.name}`);
+          video.src = objectUrl;
+          const caption = document.createElement("figcaption");
+          caption.className = "truncate px-3 py-2 text-xs text-light-secondary-text";
+          caption.textContent = videoFile.name;
+          figure.append(video, caption);
+          videoPreviews.append(figure);
+        }
+        const emptyMessage = videoPreviews.querySelector("[data-no-product-video]");
+        if (emptyMessage) {
+          emptyMessage.hidden = Boolean(videoFile);
+        }
       }
     };
 

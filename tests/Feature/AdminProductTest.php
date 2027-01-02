@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -118,7 +119,7 @@ class AdminProductTest extends TestCase
         ])->assertRedirect(route('admin.products.index'));
 
         $this->assertSame('<h2>Details</h2><p><span style="font-size: 20px">Large text</span></p>', $product->fresh()->description);
-        $this->get(route('customer.product', $product))->assertOk()
+        $this->get(route('customer.product', $product->fresh()->publicSlug()))->assertOk()
             ->assertSee('<h2>Details</h2>', false)
             ->assertDontSee('onclick=', false)
             ->assertDontSee('<script>alert(1)</script>', false);
@@ -211,6 +212,8 @@ class AdminProductTest extends TestCase
     public function test_admin_can_create_a_product_from_the_supplied_form(): void
     {
         $admin = Admin::factory()->create();
+        $travelTag = Tag::factory()->create(['name' => 'travel']);
+        $canvasTag = Tag::factory()->create(['name' => 'canvas']);
 
         $this->actingAs($admin, 'admin')
             ->post(route('admin.products.store'), [
@@ -224,7 +227,7 @@ class AdminProductTest extends TestCase
                 'sku' => 'BAG-100',
                 'stock_quantity' => 12,
                 'manage_stock' => '1',
-                'tags' => 'travel, canvas',
+                'tag_ids' => [$travelTag->id, $canvasTag->id],
                 'variants' => [
                     ['option' => 'Size', 'value' => 'Large'],
                     ['option' => 'Color', 'value' => 'Blue'],
@@ -241,7 +244,7 @@ class AdminProductTest extends TestCase
             'stock_quantity' => 12,
             'status' => 'draft',
         ]);
-        $this->assertSame(['travel', 'canvas'], Product::where('slug', 'canvas-backpack')->firstOrFail()->tags);
+        $this->assertSame(['canvas', 'travel'], Product::where('slug', 'canvas-backpack')->firstOrFail()->tags);
         $this->assertSame([
             ['option' => 'Size', 'value' => 'Large'],
             ['option' => 'Color', 'value' => 'Blue'],
@@ -287,6 +290,44 @@ class AdminProductTest extends TestCase
             'sale_price' => 70,
             'product_type' => 'variable',
         ]);
+    }
+
+    public function test_admin_can_upload_primary_image_when_editing_and_missing_image_is_hidden(): void
+    {
+        Storage::fake('public');
+
+        $admin = Admin::factory()->create();
+        $product = Product::factory()->create([
+            'primary_image' => 'products/missing-legacy-image.jpg',
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertDontSee('products/missing-legacy-image.jpg', false);
+
+        $this->actingAs($admin, 'admin')
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'seo_slug' => $product->slug,
+                'product_type' => 'simple',
+                'regular_price' => 50,
+                'discount_type' => 'none',
+                'status' => 'published',
+                'primary_image' => UploadedFile::fake()->image('necklace.png', 200, 200),
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $product->refresh();
+        $this->assertNotNull($product->primary_image);
+        $this->assertStringEndsWith('.webp', $product->primary_image);
+        Storage::disk('public')->assertExists($product->primary_image);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($product->primary_image), false);
     }
 
     public function test_admin_can_save_multiple_variation_attributes_and_their_combinations(): void
@@ -792,7 +833,7 @@ class AdminProductTest extends TestCase
             ->get(route('admin.products.review'))
             ->assertOk()
             ->assertSeeText('Product Reviews')
-            ->assertSeeText('Matching Reviews')
+            ->assertSeeText('Total Reviews')
             ->assertSee(route('admin.products.review'), false);
     }
 
