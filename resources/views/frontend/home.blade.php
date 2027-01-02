@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/homeCategory.min.css') }}?v={{ filemtime(public_path('frontend/css/homeCategory.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu.min.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/mobile-menu-modal.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('frontend/css/home-skeleton.css') }}?v={{ filemtime(public_path('frontend/css/home-skeleton.css')) }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/home-skeleton.min.css') }}?v={{ filemtime(public_path('frontend/css/home-skeleton.min.css')) }}">
 
     <link rel="preload" href="{{ asset('frontend/images/hero/slide_image_02.webp') }}" as="image" fetchpriority="high">
     <link rel="preload" href="{{ asset('frontend/images/hero/slide_video_01.mp4') }}" as="video" type="video/mp4" media="(min-width: 768px)">
@@ -201,12 +201,17 @@
     <script src="{{ asset('frontend/js/header.min.js') }}" defer></script>
     <script src="{{ asset('frontend/js/mobile-menu.min.js') }}" defer></script>
     <script src="{{ asset('frontend/js/search-modal.min.js') }}" defer></script>
-    <script src="{{ asset('frontend/js/hero.js') }}?v={{ filemtime(public_path('frontend/js/hero.js')) }}" defer></script>
-    <script src="{{ asset('frontend/js/shoppable-reels.js') }}?v={{ filemtime(public_path('frontend/js/shoppable-reels.js')) }}" defer></script>
+    {{-- <script src="{{ asset('frontend/js/hero.js') }}?v={{ filemtime(public_path('frontend/js/hero.js')) }}" defer></script> --}}
+    <script src="{{ asset('frontend/js/hero.min.js') }}" defer></script>
+    {{-- <script src="{{ asset('frontend/js/shoppable-reels.js') }}?v={{ filemtime(public_path('frontend/js/shoppable-reels.js')) }}" defer></script> --}}
+    <script src="{{ asset('frontend/js/shoppable-reels.min.js') }}" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
-    <script src="{{ asset('frontend/js/home.js') }}?v={{ filemtime(public_path('frontend/js/home.js')) }}" defer></script>
-    <script src="{{ asset('frontend/js/productCard.js') }}?v={{ filemtime(public_path('frontend/js/productCard.js')) }}" defer></script>
-    <script src="{{ asset('frontend/js/frontend-optimizer.js') }}?v={{ filemtime(public_path('frontend/js/frontend-optimizer.js')) }}" defer></script>
+    {{-- <script src="{{ asset('frontend/js/home.js') }}?v={{ filemtime(public_path('frontend/js/home.js')) }}" defer></script> --}}
+    <script src="{{ asset('frontend/js/home.min.js') }}" defer></script>
+    {{-- <script src="{{ asset('frontend/js/productCard.js') }}?v={{ filemtime(public_path('frontend/js/productCard.js')) }}" defer></script> --}}
+    <script src="{{ asset('frontend/js/productCard.min.js') }}" defer></script>
+    {{-- <script src="{{ asset('frontend/js/frontend-optimizer.js') }}?v={{ filemtime(public_path('frontend/js/frontend-optimizer.js')) }}" defer></script> --}}
+    <script src="{{ asset('frontend/js/frontend-optimizer.js') }}" defer></script>
 </body>
 
 </html>

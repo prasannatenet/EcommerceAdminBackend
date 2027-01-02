@@ -329,7 +329,7 @@ background: linear-gradient(120deg, #e5c99391, #c4823d73);
     .coupon-card__icon { width: 34px; height: 34px; flex-basis: 34px; }
     .coupon-card__copy { padding: 7px 9px; }
     .combo-offer { gap: 8px; padding: 9px; }
-    .sticky-buy-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); }
+    .sticky-buy-bar { display: none; flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); }
     .sticky-buy-bar__product { gap: 8px; }
     .sticky-buy-bar__image { width: 40px; height: 40px; flex-basis: 40px; }
     .sticky-buy-bar__price { min-width: 0; gap: 2px 8px; font-size: 10px; }
